@@ -1,0 +1,196 @@
+import type { Card, Tx, Deposit, Service, CashCat, RatePair } from './types';
+
+const h = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
+
+export const USER = {
+  name: 'Дмитро',
+  fullName: 'Дмитро Н.',
+  initials: 'ДН',
+  phone: '+380 67 123 45 67',
+};
+
+export const CARDS: Card[] = [
+  {
+    id: 'black',
+    kind: 'black',
+    name: 'Чорна картка',
+    number: '5375 •• 4127',
+    balance: 128_543.21,
+    currency: 'UAH',
+    exp: '12/29',
+    full: '5375 4127 8812 4127',
+    cvv: '314',
+    network: 'visa',
+  },
+  {
+    id: 'white',
+    kind: 'white',
+    name: 'Біла картка',
+    number: '4874 •• 0962',
+    balance: 19.87,
+    currency: 'UAH',
+    exp: '03/28',
+    full: '4874 6200 7741 0962',
+    cvv: '207',
+    network: 'visa',
+  },
+  {
+    id: 'eur',
+    kind: 'navy',
+    name: 'Єврова картка',
+    number: '4441 •• 6674',
+    balance: 0,
+    currency: 'EUR',
+    exp: '08/27',
+    full: '4441 7702 3319 6674',
+    cvv: '942',
+    network: 'visa',
+  },
+  {
+    id: 'cashback',
+    kind: 'cashback',
+    name: 'Національний кешбек',
+    number: '5375 •• 2876',
+    balance: 0,
+    currency: 'UAH',
+    exp: '05/29',
+    full: '5375 5510 7723 2876',
+    cvv: '118',
+    network: 'visa',
+  },
+  {
+    id: 'jar',
+    kind: 'jar',
+    name: 'Скарбничка «Відпустка»',
+    number: '',
+    balance: 8_450,
+    currency: 'UAH',
+  },
+];
+
+export const JAR_GOAL = 25_000;
+
+type TxT = [number, string, string, string, number, string, number?];
+const TEMPLATES: TxT[] = [
+  [2, '☕', 'Aroma Kava', 'Кафе', -86, 'black', 2.58],
+  [1.2, '🤖', 'OpenAI', 'Підписки', -321.03, 'white'],
+  [5, '🛒', 'Сільпо', 'Продукти', -1247.3, 'black', 12.47],
+  [7, '🍦', 'Львівські пляцки', 'Кафе', -120, 'white'],
+  [9, '🚕', 'Bolt', 'Таксі', -214.5, 'black', 6.43],
+  [26, '💰', 'Зарплата, ТОВ «Ромашка»', 'Надходження', 42500, 'black'],
+  [27, '🛍', 'Rozetka', 'Техніка', -4599, 'black', 45.99],
+  [28, '📱', 'Київстар', "Зв'язок", -300, 'white'],
+  [30, '⛽', 'WOG', 'АЗС', -1350, 'black', 40.5],
+  [49, '🍔', 'МакДональдс', 'Кафе', -312, 'black', 9.36],
+  [50, '📦', 'Нова Пошта', 'Доставка', -95, 'black'],
+  [55, '🛒', 'АТБ', 'Продукти', -534.8, 'white', 5.35],
+  [57, '💊', 'АНЦ Аптека', 'Аптека', -289.7, 'black', 8.69],
+  [74, '🎁', 'Кешбэк за жовтень', 'Кешбэк', 386.5, 'black'],
+  [76, '💡', 'Київенерго', 'Комунальні', -1845.22, 'black'],
+  [78, '▶️', 'YouTube Premium', 'Підписки', -13.99, 'white'],
+  [80, '🎬', 'Multiplex', 'Кіно', -420, 'black', 12.6],
+  [96, '🏋️', 'Sport Life', 'Спорт', -799, 'white'],
+  [98, '🛒', 'Сільпо', 'Продукти', -892.15, 'black', 26.76],
+  [100, '💌', 'Переказ від Ірина', 'Переказ', 1500, 'black'],
+  [122, '🚕', 'Uber', 'Таксі', -186.4, 'black', 5.59],
+  [124, '🛒', 'Amazon', 'Покупки', -45.2, 'black'],
+  [146, '⛽', 'OKKO', 'АЗС', -1120, 'black', 33.6],
+  [147, '🍕', 'Dodo Pizza', 'Кафе', -285, 'cashback'],
+  [170, '🛒', 'Сільпо', 'Продукти', -1530.6, 'black', 45.92],
+  [171, '🌐', 'Інтернет Volia', 'Інтернет', -250, 'white'],
+  [194, '🏠', 'Оренда квартири', 'Житло', -12000, 'black'],
+  [196, '☕', 'Starbucks', 'Кафе', -6.4, 'white'],
+  [218, '🧁', 'Мафін', 'Кафе', -145, 'black', 4.35],
+  [220, '⬆️', 'Поповнення картки', 'Поповнення', 3000, 'white'],
+  [242, '🛒', 'Ашан', 'Продукти', -2244.1, 'white', 22.44],
+  [244, '📦', 'Укрпошта', 'Доставка', -68, 'black'],
+  [266, '🚕', 'Bolt', 'Таксі', -156.8, 'black', 4.7],
+  [290, '🎮', 'PlayStation Store', 'Ігри', -499, 'black'],
+];
+
+export const TXS: Tx[] = TEMPLATES.map((t, i) => ({
+  id: `tx${i}`,
+  cardId: t[5],
+  date: h(t[0]),
+  emoji: t[1],
+  merchant: t[2],
+  category: t[3],
+  amount: t[4],
+  cashback: t[6],
+})).sort((a, b) => +new Date(b.date) - +new Date(a.date));
+
+const declinedTx = TXS.find((t) => t.merchant === 'OpenAI');
+if (declinedTx) declinedTx.declined = true;
+
+export const DEPOSITS: Deposit[] = [
+  {
+    id: 'dep1',
+    name: 'Депозит «Мій скарб»',
+    amount: 45_000,
+    rate: 13.5,
+    opened: '12.05.2026',
+    termMonths: 6,
+    monthsPassed: 6,
+    earned: 3251.4,
+  },
+];
+
+export const SERVICES: Service[] = [
+  { emoji: '📱', name: "Мобільний зв'язок" },
+  { emoji: '🏠', name: 'Комунальні' },
+  { emoji: '🌐', name: 'Інтернет і ТВ' },
+  { emoji: '🚆', name: 'Транспорт' },
+  { emoji: '🚨', name: 'Штрафи ПДР' },
+  { emoji: '❤️', name: 'Благодійність' },
+  { emoji: '🎮', name: 'Ігри' },
+  { emoji: '✈️', name: 'Подорожі' },
+  { emoji: '🎓', name: 'Освіта' },
+  { emoji: '💪', name: 'Фітнес' },
+  { emoji: '🐶', name: 'Зоотовари' },
+  { emoji: '🎬', name: 'Кіно і музика' },
+];
+
+export const CASH_CATS: CashCat[] = [
+  { emoji: '☕', name: 'Кафе і ресторани', selected: true },
+  { emoji: '⛽', name: 'АЗС', selected: true },
+  { emoji: '🛒', name: 'Продукти', selected: true },
+  { emoji: '🚕', name: 'Таксі', selected: false },
+  { emoji: '🎬', name: 'Кіно', selected: false },
+  { emoji: '💊', name: 'Аптеки', selected: false },
+  { emoji: '🏋️', name: 'Фітнес', selected: false },
+  { emoji: '👕', name: 'Одяг', selected: false },
+  { emoji: '📦', name: 'Доставка', selected: false },
+];
+
+export const RATES: Record<'USD' | 'EUR', RatePair> = {
+  USD: { buy: 42.3, sell: 42.85, nbu: 42.61 },
+  EUR: { buy: 46.1, sell: 46.75, nbu: 46.42 },
+};
+
+export const CASHBACK_LIMIT = 500;
+
+export const CASHBACK_HISTORY = [
+  { month: 'Жовтень', amount: 386.5 },
+  { month: 'Вересень', amount: 412.1 },
+  { month: 'Серпень', amount: 355.0 },
+];
+
+export const TG_BADGE = 15;
+
+export const MARKET_CATS: Service[] = [
+  { emoji: '📱', name: 'Смартфони' },
+  { emoji: '🧺', name: 'Техніка' },
+  { emoji: '🔋', name: 'Електроживлення' },
+  { emoji: '🏃', name: 'Спорт' },
+  { emoji: '💻', name: 'Ноутбуки' },
+  { emoji: '📺', name: 'ТВ і аудіо' },
+  { emoji: '🚗', name: 'Автотовари' },
+  { emoji: '🔎', name: 'Усі категорії' },
+];
+
+export const MARKET_PRODUCTS = [
+  { emoji: '📱', name: 'Смартфон Apple iPhone 18 Pro 512 GB', price: 90_999, per10: 9_100 },
+  { emoji: '💻', name: 'Ноутбук MacBook Air 13" M5 256 GB', price: 49_999, per10: 5_000 },
+  { emoji: '🧊', name: 'Холодильник Hansa 350L', price: 21_499, per10: 2_150 },
+  { emoji: '🛴', name: 'Електросамокат Xiaomi Pro 5', price: 14_999, per10: 1_500 },
+];

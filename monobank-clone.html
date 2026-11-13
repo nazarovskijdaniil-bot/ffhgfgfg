@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>monobank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #6B3FA0 0%, #4A5EB5 100%);
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .left-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #2C2C2E;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .notification-icon {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #6B3FA0;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #FF3B30;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            border: 2px solid #6B3FA0;
+        }
+
+        .right-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .balance-icon {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .gift-icon {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .balance-text {
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #6B3FA0;
+        }
+
+        .main-balance {
+            text-align: center;
+            margin-top: 60px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .add-button {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-180px);
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .add-button svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        .balance-amount {
+            font-size: 80px;
+            font-weight: 300;
+            color: white;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .card-container {
+            margin-top: 80px;
+            padding: 0 20px;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            aspect-ratio: 1.586;
+            background: linear-gradient(135deg, #E8E8ED 0%, #F5F5FA 100%);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.15),
+                0 8px 16px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transform: rotateX(8deg) rotateY(0deg);
+        }
+
+        .card-logo {
+            font-size: 20px;
+            font-weight: 500;
+            color: #1C1C1E;
+            margin-bottom: auto;
+        }
+
+        .card-number {
+            font-size: 28px;
+            font-weight: 400;
+            color: #1C1C1E;
+            letter-spacing: 4px;
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Courier New', monospace;
+        }
+
+        .visa-logo {
+            position: absolute;
+            bottom: 32px;
+            right: 32px;
+            font-size: 40px;
+            font-weight: 700;
+            color: #1A1F71;
+            font-style: italic;
+        }
+
+        .all-cards-btn {
+            margin: 24px auto 0;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .actions-row {
+            display: flex;
+            justify-content: space-around;
+            padding: 40px 20px;
+            margin-top: 20px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .action-icon {
+            width: 68px;
+            height: 68px;
+            background: #1C1C1E;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        .action-label {
+            color: #1C1C1E;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .operations-section {
+            background: white;
+            border-radius: 32px 32px 0 0;
+            padding: 28px 20px;
+            margin-top: 20px;
+        }
+
+        .operations-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .operations-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1C1C1E;
+        }
+
+        .operations-all {
+            color: #007AFF;
+            font-size: 17px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 0.5px solid #E5E5EA;
+        }
+
+        .transaction-icon {
+            width: 52px;
+            height: 52px;
+            background: #F2F2F7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .transaction-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #1C1C1E;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-name {
+            font-size: 17px;
+            font-weight: 500;
+            color: #1C1C1E;
+            margin-bottom: 4px;
+        }
+
+        .transaction-status {
+            font-size: 15px;
+            color: #8E8E93;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .error-icon {
+            width: 18px;
+            height: 18px;
+            background: #FF3B30;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .error-icon::before {
+            content: '×';
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .transaction-amount {
+            font-size: 19px;
+            font-weight: 500;
+            color: #FF3B30;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 32px 32px 0 0;
+            padding: 12px 20px 32px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .nav-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .nav-item.active .nav-label {
+            color: #FF3B30;
+        }
+
+        .nav-item.active .nav-icon svg {
+            fill: #FF3B30;
+        }
+
+        .nav-item:not(.active) .nav-label {
+            color: #8E8E93;
+        }
+
+        .nav-item:not(.active) .nav-icon svg {
+            fill: #8E8E93;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF3B30;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .nav-item:nth-child(3) .nav-icon {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="left-icons">
+            <div class="avatar">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%232C5F6F' width='100' height='100'/%3E%3C/svg%3E" alt="Avatar">
+            </div>
+            <div class="notification-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
+                </svg>
+                <div class="notification-badge">15</div>
+            </div>
+        </div>
+        <div class="right-icons">
+            <div class="balance-icon">
+                <svg class="gift-icon" viewBox="0 0 24 24">
+                    <path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/>
+                </svg>
+                <span class="balance-text">3.60 ₴</span>
+            </div>
+            <div class="icon-btn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                </svg>
+            </div>
+            <div class="icon-btn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-balance">
+        <div class="add-button">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+        </div>
+        <div class="balance-amount">19.87 ₴</div>
+    </div>
+
+    <div class="card-container">
+        <div class="card">
+            <div class="card-logo">monobank</div>
+            <div class="card-number">
+                <span>4874</span>
+                <span>****</span>
+                <span>****</span>
+                <span>0962</span>
+            </div>
+            <div class="visa-logo">VISA</div>
+        </div>
+        <button class="all-cards-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                <path d="M21 5c0-1.1-.9-2-2-2H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5zM5 5h14v3H5V5zm0 5h14v2H5v-2zm0 4h14v5H5v-5z"/>
+            </svg>
+            Усі картки
+        </button>
+    </div>
+
+    <div class="actions-row">
+        <div class="action-item">
+            <div class="action-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                </svg>
+            </div>
+            <div class="action-label">Переказати<br>на картку</div>
+        </div>
+        <div class="action-item">
+            <div class="action-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/>
+                </svg>
+            </div>
+            <div class="action-label">Платіж<br>за IBAN</div>
+        </div>
+        <div class="action-item">
+            <div class="action-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/>
+                </svg>
+            </div>
+            <div class="action-label">Інші<br>платежі</div>
+        </div>
+    </div>
+
+    <div class="operations-section">
+        <div class="operations-header">
+            <h2 class="operations-title">Операції</h2>
+            <a href="#" class="operations-all">Усі ›</a>
+        </div>
+
+        <div class="transaction-item">
+            <div class="transaction-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z"/>
+                </svg>
+            </div>
+            <div class="transaction-info">
+                <div class="transaction-name">OpenAI</div>
+                <div class="transaction-status">
+                    <span class="error-icon"></span>
+                    <span>Недостатньо коштів...</span>
+                </div>
+            </div>
+            <div class="transaction-amount">-321.03 ₴</div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                </svg>
+            </div>
+            <div class="nav-label">Картки</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                </svg>
+            </div>
+            <div class="nav-label">Кредити</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+                <div class="nav-badge">16</div>
+            </div>
+            <div class="nav-label">Накопичення</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                </svg>
+            </div>
+            <div class="nav-label">Ще</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+            </div>
+            <div class="nav-label">Маркет</div>
+        </div>
+    </div>
+</body>
+</html>
