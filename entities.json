@@ -1,5 +1,7 @@
 {
-  "people": [],
+  "people": [
+    "John Doe"
+  ],
   "projects": [
     "mono-clone"
   ],
