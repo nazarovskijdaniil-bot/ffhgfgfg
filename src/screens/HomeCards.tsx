@@ -57,12 +57,18 @@ export function HomeCards({
   const [swipeX, setSwipeX] = useState<number | null>(null);
 
   const lightFace = card.kind === 'white';
-  const gradient = lightFace
-    ? 'linear-gradient(180deg,#43386b 0%,#5446b2 32%,#5b53cd 58%,#4f63da 100%)'
-    : 'linear-gradient(180deg,#42305e 0%,#412c5e 40%,#2c2347 78%,#1e1930 100%)';
+  const GRADIENTS: Record<string, string> = {
+    white: 'linear-gradient(180deg,#4a3a7e 0%,#5446b8 28%,#5952d2 52%,#4c62e6 100%)',
+    black:
+      'linear-gradient(180deg,#463361 0%,#3d2b56 40%,#2a2144 78%,#201933 100%)',
+    navy: 'linear-gradient(180deg,#2c3a72 0%,#28407e 40%,#1f2f63 78%,#172242 100%)',
+    cashback: 'linear-gradient(180deg,#453a25 0%,#3c3222 40%,#292215 78%,#1d1810 100%)',
+    jar: 'linear-gradient(180deg,#1e5c45 0%,#17513f 40%,#0f3a2e 78%,#0a2a21 100%)',
+  };
+  const gradient = GRADIENTS[card.kind] ?? GRADIENTS.black;
 
   const balanceStr = hidden ? '••••' : fmtDot(card.balance, s);
-  const bigFont = balanceStr.length > 10 ? 'text-[40px]' : 'text-[64px]';
+  const bigFont = balanceStr.length > 11 ? 'text-[36px]' : 'text-[42px]';
 
   const actions: { key: string; label: string }[] =
     card.currency === 'EUR'
@@ -132,12 +138,12 @@ export function HomeCards({
       </div>
 
       {/* Баланс */}
-      <div className="mt-20 flex items-center justify-center gap-4 px-4">
+      <div className="mt-[75px] flex items-center justify-center gap-3 px-4">
         <button
           onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
-          className="w-10 h-10 rounded-full bg-white/25 grid place-items-center text-white active:scale-95 transition-transform shrink-0"
+          className="w-8 h-8 rounded-full bg-white/25 grid place-items-center text-white active:scale-95 transition-transform shrink-0"
         >
-          <Icon name="plus" size={17} />
+          <Icon name="plus" size={14} />
         </button>
         <span className={`font-bold text-white tracking-tight leading-none num whitespace-nowrap ${bigFont}`}>
           {balanceStr}
@@ -146,7 +152,7 @@ export function HomeCards({
 
       {/* 3D-карусель */}
       <div
-        className="relative mt-12 h-[200px] overflow-x-clip"
+        className="relative mt-2 h-[152px] overflow-x-clip"
         onTouchStart={(e) => setSwipeX(e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (swipeX === null) return;
@@ -156,7 +162,9 @@ export function HomeCards({
           setSel((v) => (v + (dx < 0 ? 1 : -1) + CARDS.length) % CARDS.length);
         }}
       >
-        <div className="absolute inset-0 [perspective:900px]">
+        <div className="absolute inset-0 [perspective:430px]">
+          {/* мягкая тень под активной карткой */}
+          <div className="absolute left-1/2 top-[112px] h-[46px] w-[250px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
           {CARDS.map((c, i) => {
             const len = CARDS.length;
             let d = (i - sel + len) % len;
@@ -164,8 +172,8 @@ export function HomeCards({
             if (Math.abs(d) > 1) return null;
             const t =
               d === 0
-                ? 'rotateX(40deg)'
-                : `translateX(${d * 312}px) rotateX(40deg) rotateY(${d > 0 ? -42 : 42}deg)`;
+                ? 'rotateX(58deg)'
+                : `translate3d(${d * 386}px, 40px, -260px) rotateY(${d > 0 ? 20 : -20}deg) rotateX(58deg)`;
             return (
               <button
                 key={c.id}
@@ -174,12 +182,12 @@ export function HomeCards({
                   else if (c.kind === 'jar') setAllOpen(true);
                   else onOpenCard(c.id);
                 }}
-                className={`absolute left-1/2 w-[340px] transition-all duration-300 ${
-                  d === 0 ? 'top-[18px] z-[2] active:scale-[0.985]' : 'top-[26px] z-[1]'
+                className={`absolute left-1/2 w-[272px] transition-all duration-300 ${
+                  d === 0 ? 'top-[30px] z-[2] active:scale-[0.985]' : 'top-[30px] z-[1]'
                 }`}
-                style={{ marginLeft: '-170px', transform: t }}
+                style={{ marginLeft: '-136px', transform: t }}
               >
-                <CardTile card={c} />
+                <CardTile card={c} plain={d !== 0} />
               </button>
             );
           })}
@@ -187,10 +195,10 @@ export function HomeCards({
       </div>
 
       {/* Усі картки */}
-      <div className="flex justify-center mt-2">
+      <div className="flex justify-center mt-3">
         <button
           onClick={() => setAllOpen(true)}
-          className="flex items-center gap-2 bg-[#565370]/60 backdrop-blur rounded-full px-4 py-2 text-white text-[14px] font-medium active:scale-[0.97] transition-transform"
+          className="flex items-center gap-2 bg-[#453d68]/70 backdrop-blur rounded-full px-4 py-2 text-white text-[14px] font-medium active:scale-[0.97] transition-transform"
         >
           <Icon name="tabCards" size={15} />
           Усі картки
@@ -199,19 +207,19 @@ export function HomeCards({
 
       {/* Быстрые действия — тёмные круги */}
       <div
-        className={`mt-7 px-4 grid gap-3 ${actions.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}
+        className={`mt-6 px-4 grid gap-3 ${actions.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}
       >
         {actions.map((a) => (
           <button
             key={a.key}
             onClick={() => toast('🙂', 'Демо: платіж недоступний')}
-            className="flex flex-col items-center gap-3.5 active:scale-[0.95] transition-transform"
+            className="flex flex-col items-center gap-3 active:scale-[0.95] transition-transform"
           >
             <span className="w-[56px] h-[56px] rounded-full bg-[#17161d] grid place-items-center text-[#dcd6f8]">
               <Icon name={ACT_ICONS[a.key]} size={24} />
             </span>
             <span
-              className={`text-[16px] leading-tight font-medium text-center whitespace-pre-line ${
+              className={`text-[14px] leading-[1.25] font-medium text-center whitespace-pre-line ${
                 lightFace ? 'text-[#241d45]' : 'text-white/95'
               }`}
             >
@@ -223,7 +231,7 @@ export function HomeCards({
 
       {/* Панель операций */}
       <div
-        className={`mt-6 flex-1 rounded-t-[30px] pt-5 pb-[calc(100px+env(safe-area-inset-bottom))] ${
+        className={`mt-4 flex-1 rounded-t-[30px] pt-5 pb-[calc(100px+env(safe-area-inset-bottom))] ${
           sysDark ? 'bg-[#232228]' : 'bg-[#fdfdfe]'
         }`}
       >

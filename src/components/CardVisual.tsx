@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Card } from '../data/types';
-import { curSymbol, fmt } from '../lib/format';
+import { curSymbol, fmt, fmtDot } from '../lib/format';
 import { JAR_GOAL } from '../data/mock';
 import { useLayout } from '../state';
 
@@ -242,39 +242,156 @@ export function CardVisual({
 
 /* ---------- плоские карточки нового дизайна (3D-карусель, списки) ---------- */
 
-const RIM: Partial<Record<Card['kind'], string>> = {
-  black: 'rgba(226,74,64,0.9)',
-  navy: 'rgba(226,74,64,0.9)',
-  kid: 'rgba(255,158,44,0.9)',
+interface Face {
+  bg: string;
+  sheen: string;
+  word: string;
+  bank: string;
+  uni: string;
+  num: string;
+  visa: string;
+  rim?: string;
+}
+
+const FACES: Record<Card['kind'], Face> = {
+  black: {
+    bg: 'linear-gradient(152deg,#2c2c34 0%,#1a1a20 34%,#0d0d11 76%,#08080b 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 52%)',
+    word: '#ffffff',
+    bank: 'rgba(255,255,255,0.55)',
+    uni: 'rgba(255,255,255,0.35)',
+    num: '#ffffff',
+    visa: '#ffffff',
+    rim: 'rgba(255,64,44,0.85)',
+  },
+  white: {
+    bg: 'linear-gradient(152deg,#ffffff 0%,#f5f5f7 42%,#e6e7eb 78%,#d7d8de 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 55%)',
+    word: '#2b2c34',
+    bank: 'rgba(43,44,52,0.5)',
+    uni: 'rgba(43,44,52,0.4)',
+    num: '#42455c',
+    visa: '#1e2470',
+  },
+  navy: {
+    bg: 'linear-gradient(152deg,#26385f 0%,#17273f 46%,#0d1727 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(130,175,255,0.2) 0%, rgba(130,175,255,0) 55%)',
+    word: '#ffffff',
+    bank: 'rgba(255,255,255,0.55)',
+    uni: 'rgba(255,255,255,0.35)',
+    num: '#ffffff',
+    visa: '#ffffff',
+  },
+  kid: {
+    bg: 'linear-gradient(152deg,#ffd85e 0%,#ffb943 52%,#ff9b2e 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 55%)',
+    word: '#3a2400',
+    bank: 'rgba(58,36,0,0.55)',
+    uni: 'rgba(58,36,0,0.45)',
+    num: '#3a2400',
+    visa: '#3a2400',
+    rim: 'rgba(255,122,0,0.9)',
+  },
+  jar: {
+    bg: 'linear-gradient(152deg,#3fd97d 0%,#1cc063 48%,#0da24f 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 55%)',
+    word: '#05301a',
+    bank: 'rgba(5,48,26,0.55)',
+    uni: 'rgba(5,48,26,0.45)',
+    num: '#05301a',
+    visa: '#05301a',
+  },
+  cashback: {
+    bg: 'linear-gradient(152deg,#2c2c34 0%,#1a1a20 34%,#0d0d11 76%,#08080b 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,214,10,0.18) 0%, rgba(255,214,10,0) 55%)',
+    word: '#ffffff',
+    bank: 'rgba(255,255,255,0.55)',
+    uni: 'rgba(255,255,255,0.35)',
+    num: '#ffffff',
+    visa: '#ffffff',
+  },
 };
+
+function TileFace({ card, f }: { card: Card; f: Face }) {
+  return (
+    <>
+      <div className="absolute inset-0" style={{ background: f.sheen }} />
+
+      {/* вордмарк */}
+      <div className="absolute left-[18px] top-[10px] leading-none">
+        <div className="text-[16.5px] font-extrabold tracking-tight" style={{ color: f.word }}>
+          mono<span style={{ color: f.bank }}>bank</span>
+        </div>
+        <div
+          className="mt-[3px] text-[6px] font-semibold uppercase tracking-[0.32em]"
+          style={{ color: f.uni }}
+        >
+          Universal Bank
+        </div>
+      </div>
+
+      {card.currency === 'EUR' && (
+        <div
+          className="absolute right-[18px] top-[15px] text-[9px] font-bold tracking-[0.3em]"
+          style={{ color: f.num, opacity: 0.55 }}
+        >
+          EUR
+        </div>
+      )}
+
+      {/* номер */}
+      <div
+        className="num absolute left-[18px] top-[46%] -translate-y-1/2 whitespace-nowrap text-[22px] font-semibold tracking-[0.1em]"
+        style={{ color: f.num }}
+      >
+        {card.number ? card.number.replace(' •• ', ' **** **** ') : ''}
+      </div>
+
+      {/* VISA */}
+      <div
+        className="absolute bottom-[16px] right-[18px] text-[17px] italic font-black leading-none tracking-tight"
+        style={{ color: f.visa }}
+      >
+        VISA
+      </div>
+    </>
+  );
+}
 
 export function CardTile({
   card,
   className = '',
   small,
+  plain,
 }: {
   card: Card;
   className?: string;
   small?: boolean;
+  /** боковая карта в 3D-карусели: только пластик без надписей (как в оригинале) */
+  plain?: boolean;
 }) {
-  const lightFace = card.kind === 'white';
-  const rim = RIM[card.kind];
+  const f = FACES[card.kind];
+
   if (small) {
     return (
       <div
         className={`w-full aspect-[1.586] rounded-[10px] px-2 pt-1.5 pb-1.5 flex flex-col justify-between select-none text-left ${className}`}
         style={{
-          background: lightFace
-            ? 'linear-gradient(165deg,#ffffff 0%,#eceef1 55%,#cfd2d8 100%)'
-            : 'linear-gradient(165deg,#232329 0%,#101014 100%)',
-          color: lightFace ? '#56565c' : 'rgba(255,255,255,0.9)',
-          boxShadow: rim
-            ? `0 6px 14px rgba(0,0,0,0.4), inset 0 -2px 0 ${rim}`
+          background: f.bg,
+          color: f.word,
+          boxShadow: f.rim
+            ? `0 6px 14px rgba(0,0,0,0.4), inset 0 -2px 0 ${f.rim}`
             : '0 6px 14px rgba(0,0,0,0.3)',
         }}
       >
         <span className="font-extrabold text-[9px] tracking-tight leading-none">
-          mono<span className="opacity-60">bank</span>
+          mono<span style={{ color: f.bank }}>bank</span>
         </span>
         <span className="flex items-center justify-between">
           {card.kind === 'cashback' ? (
@@ -286,10 +403,8 @@ export function CardTile({
             <span />
           )}
           <span
-            className={`italic font-black text-[10px] leading-none tracking-tight ${
-              lightFace ? 'text-[#eef0f3]' : 'text-white'
-            }`}
-            style={lightFace ? { textShadow: '0 1px 1px rgba(0,0,0,0.18)' } : undefined}
+            className="italic font-black text-[10px] leading-none tracking-tight"
+            style={{ color: f.visa }}
           >
             VISA
           </span>
@@ -297,69 +412,77 @@ export function CardTile({
       </div>
     );
   }
+
+  if (card.kind === 'jar') {
+    if (plain) {
+      return (
+        <div
+          className={`relative w-full aspect-[2.27] rounded-[16px] overflow-hidden select-none text-left ${className}`}
+          style={{
+            background: f.bg,
+            boxShadow: '0 26px 46px -10px rgba(8,6,26,0.55)',
+          }}
+        >
+          <div className="absolute inset-0" style={{ background: f.sheen }} />
+        </div>
+      );
+    }
+    return (
+      <div
+        className={`relative w-full aspect-[2.27] rounded-[16px] overflow-hidden select-none text-left ${className}`}
+        style={{
+          background: f.bg,
+          boxShadow: '0 26px 46px -10px rgba(8,6,26,0.55)',
+        }}
+      >
+        <div className="absolute inset-0" style={{ background: f.sheen }} />
+        <div className="absolute left-[18px] top-[12px] text-[11.5px] font-semibold truncate pr-14" style={{ color: f.uni }}>
+          {card.name}
+        </div>
+        <div
+          className="num absolute left-[18px] top-[52%] -translate-y-1/2 text-[24px] font-bold tracking-tight"
+          style={{ color: f.num }}
+        >
+          {fmtDot(card.balance)}
+        </div>
+        <div className="absolute left-[18px] right-[64px] bottom-[14px] h-[5px] rounded-full bg-black/20 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-white/85"
+            style={{ width: `${Math.min(100, (card.balance / JAR_GOAL) * 100)}%` }}
+          />
+        </div>
+        <span className="absolute right-[16px] bottom-[10px] text-[20px] leading-none">🍯</span>
+      </div>
+    );
+  }
+
+  if (plain) {
+    return (
+      <div
+        className={`relative w-full aspect-[2.27] rounded-[16px] overflow-hidden select-none text-left ${className}`}
+        style={{
+          background: f.bg,
+          boxShadow: f.rim
+            ? `0 26px 46px -10px rgba(8,6,26,0.55), inset 0 -2px 0 ${f.rim}`
+            : '0 26px 46px -10px rgba(8,6,26,0.55)',
+        }}
+      >
+        <div className="absolute inset-0" style={{ background: f.sheen }} />
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`w-full aspect-[1.586] rounded-[20px] px-[20px] pt-[16px] pb-[18px] flex flex-col select-none relative overflow-hidden text-left ${className}`}
+      className={`relative w-full aspect-[2.27] rounded-[16px] overflow-hidden select-none text-left ${className}`}
       style={{
-        background: lightFace
-          ? 'linear-gradient(168deg,#ffffff 0%,#f4f5f7 42%,#d6d9de 78%,#c3c6cd 100%)'
-          : 'linear-gradient(168deg,#26262c 0%,#151519 55%,#0c0c10 100%)',
-        boxShadow: rim
-          ? `0 18px 40px rgba(10,8,30,0.5), inset 0 -3px 0 ${rim}`
-          : '0 18px 40px rgba(10,8,30,0.45)',
+        background: f.bg,
+        boxShadow: f.rim
+          ? `0 26px 46px -10px rgba(8,6,26,0.55), inset 0 -2px 0 ${f.rim}, inset 0 1px 0 rgba(255,255,255,0.06)`
+          : '0 26px 46px -10px rgba(8,6,26,0.55), inset 0 1px 0 rgba(255,255,255,0.05)',
       }}
     >
-      {/* вордмарк */}
-      <div>
-        <div
-          className="font-extrabold text-[17px] tracking-tight leading-none"
-          style={{ color: lightFace ? '#34343b' : 'rgba(255,255,255,0.92)' }}
-        >
-          mono
-          <span style={{ color: lightFace ? '#9a9aa2' : 'rgba(255,255,255,0.5)' }}>bank</span>
-        </div>
-        <div
-          className="text-[6px] tracking-[0.28em] uppercase mt-[3px] font-medium"
-          style={{ color: lightFace ? 'rgba(52,52,59,0.4)' : 'rgba(255,255,255,0.28)' }}
-        >
-          Universal Bank
-        </div>
-      </div>
-
-      {card.currency === 'EUR' && card.kind === 'navy' && (
-        <span
-          className="absolute top-[16px] right-[18px] text-[12px] font-semibold tracking-[0.22em]"
-          style={{ color: 'rgba(255,255,255,0.6)' }}
-        >
-          EUR
-        </span>
-      )}
-
-      {/* номер + VISA — тон в тон */}
-      <div className="mt-auto">
-        <div
-          className="num font-semibold text-[16px] tracking-[0.2em] whitespace-nowrap text-white"
-          style={{ textShadow: lightFace ? '0 1px 2px rgba(120,122,132,0.35)' : 'none' }}
-        >
-          {card.number ? card.number.replace(' •• ', ' **** **** ') : ''}
-        </div>
-        <div className="flex items-end justify-between mt-[5px]">
-          {card.kind === 'cashback' ? (
-            <span className="flex items-center gap-1.5 pb-[2px]">
-              <span className="w-[10px] h-[10px] rounded-full bg-[#ffd60a]" />
-              <span className="w-[18px] h-[10px] rounded-full bg-white/40" />
-            </span>
-          ) : (
-            <span />
-          )}
-          <span
-            className="italic font-black text-[20px] leading-none tracking-tight text-white"
-            style={lightFace ? { textShadow: '0 1px 2px rgba(120,122,132,0.3)' } : undefined}
-          >
-            VISA
-          </span>
-        </div>
-      </div>
+      <TileFace card={card} f={f} />
     </div>
   );
 }
