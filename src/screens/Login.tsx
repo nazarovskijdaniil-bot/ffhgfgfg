@@ -65,16 +65,10 @@ export function Login({ onDone }: { onDone: () => void }) {
           <button
             onClick={() => setPin((p) => p.slice(0, -1))}
             aria-label="Видалити"
-            className="w-[80px] h-[80px] rounded-full grid place-items-center justify-self-center text-[#16181d] active:bg-[#e2e3e7]"
+            className="w-[80px] h-[80px] rounded-full grid place-items-center justify-self-center text-white bg-[#16181d] active:bg-[#2a2a2e] transition-colors"
           >
-            <svg width="34" height="26" viewBox="0 0 34 26" fill="currentColor" aria-hidden>
-              <path d="M10.5 1h19A4.5 4.5 0 0 1 34 5.5v15a4.5 4.5 0 0 1-4.5 4.5h-19a3 3 0 0 1-2.3-1.1L0 13l8.2-10.9A3 3 0 0 1 10.5 1z" />
-              <path
-                d="M15.5 8.5l9 9M24.5 8.5l-9 9"
-                stroke="#f7f7f9"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </button>
         </div>

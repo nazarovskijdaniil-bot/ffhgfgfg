@@ -1,20 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #000000;
-  --color-surface: #1c1c1e;
-  --color-surface2: #2c2c2e;
-  --color-line: #3a3a3c;
-  --color-txt: #ffffff;
-  --color-txt2: #98989e;
-  --color-good: #30d158;
-  --color-bad: #ff453a;
-  --color-sun: #ffd60a;
-  --color-violet: #7b61ff;
+  --color-bg: 0 0 0;
+  --color-surface: 28 28 30;
+  --color-surface2: 44 44 46;
+  --color-line: 58 58 60;
+  --color-txt: 255 255 255;
+  --color-txt2: 152 152 158;
+  --color-good: 48 209 88;
+  --color-bad: 255 69 58;
+  --color-sun: 255 214 10;
+  --color-violet: 123 97 255;
 }
 
 :root {
   color-scheme: dark;
+}
+
+:root.light {
+  --color-bg: 242 243 247;
+  --color-surface: 255 255 255;
+  --color-surface2: 249 249 251;
+  --color-line: 226 227 231;
+  --color-txt: 22 24 29;
+  --color-txt2: 142 146 151;
+  --color-good: 48 209 88;
+  --color-bad: 255 59 48;
+  --color-sun: 255 214 10;
+  --color-violet: 123 97 255;
+  color-scheme: light;
 }
 
 html,
@@ -30,6 +44,11 @@ body {
     'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+}
+
+html.light body {
+  background: #f2f3f7;
+  color: #16181d;
 }
 
 button {
@@ -71,6 +90,10 @@ input {
   background: linear-gradient(90deg, #1a1a1c 25%, #2a2a2e 37%, #1a1a1c 63%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
+}
+
+html.light .skeleton {
+  background: linear-gradient(90deg, #e2e3e7 25%, #f0f0f2 37%, #e2e3e7 63%);
 }
 
 /* --- entrance animations --- */
@@ -149,6 +172,10 @@ body {
 
 ::selection {
   background: rgba(255, 255, 255, 0.25);
+}
+
+html.light ::selection {
+  background: rgba(0, 0, 0, 0.15);
 }
 
 @keyframes shake {

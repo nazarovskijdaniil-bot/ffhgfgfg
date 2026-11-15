@@ -28,6 +28,8 @@ import { CARDS } from './data/mock';
 const MOBILE_ONLY: Screen[] = ['cards', 'credits', 'savings', 'market', 'more'];
 const DESKTOP_ONLY: Screen[] = ['home', 'payments', 'deposits', 'cashback', 'currency', 'settings'];
 
+type Theme = 'light' | 'dark';
+
 export default function App() {
   const vw = useWindowWidth();
   const narrow = vw < 1024;
@@ -43,10 +45,26 @@ export default function App() {
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [toasts, push] = useToastHost();
   const [tabDark, setTabDark] = useState(false);
+  const [theme, setTheme] = useLocalBool('mono-dark-theme', true) as [boolean, (v: boolean) => void];
 
   useEffect(() => {
-    document.body.style.background = desktop ? '#000' : '#f2f3f7';
-  }, [desktop]);
+    const isDark = theme;
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+      document.body.style.background = '#000';
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.body.style.background = '#f2f3f7';
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (session) {
+      setTheme(true); // Switch to dark theme when logged in
+    } else {
+      setTheme(false); // Switch to light theme on login screen
+    }
+  }, [session, setTheme]);
 
   useEffect(() => {
     if (desktop && MOBILE_ONLY.includes(screen)) setScreen('home');
