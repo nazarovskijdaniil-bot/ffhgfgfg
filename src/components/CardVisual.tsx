@@ -324,12 +324,12 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
       <div className="absolute inset-0" style={{ background: f.sheen }} />
 
       {/* вордмарк */}
-      <div className="absolute left-[18px] top-[10px] leading-none">
-        <div className="text-[16.5px] font-extrabold tracking-tight" style={{ color: f.word }}>
+      <div className="absolute left-[17px] top-[9.4px] leading-none">
+        <div className="text-[15.5px] font-extrabold tracking-tight" style={{ color: f.word }}>
           mono<span style={{ color: f.bank }}>bank</span>
         </div>
         <div
-          className="mt-[3px] text-[6px] font-semibold uppercase tracking-[0.32em]"
+          className="mt-[3px] text-[5.7px] font-semibold uppercase tracking-[0.32em]"
           style={{ color: f.uni }}
         >
           Universal Bank
@@ -338,7 +338,7 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {card.currency === 'EUR' && (
         <div
-          className="absolute right-[18px] top-[15px] text-[9px] font-bold tracking-[0.3em]"
+          className="absolute right-[17px] top-[14px] text-[8.5px] font-bold tracking-[0.3em]"
           style={{ color: f.num, opacity: 0.55 }}
         >
           EUR
@@ -347,7 +347,7 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {/* номер */}
       <div
-        className="num absolute left-[18px] top-[46%] -translate-y-1/2 whitespace-nowrap text-[22px] font-semibold tracking-[0.1em]"
+        className="num absolute left-[17px] top-[46%] -translate-y-1/2 whitespace-nowrap text-[20.5px] font-semibold tracking-[0.1em]"
         style={{ color: f.num }}
       >
         {card.number ? card.number.replace(' •• ', ' **** **** ') : ''}
@@ -355,7 +355,7 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {/* VISA */}
       <div
-        className="absolute bottom-[16px] right-[18px] text-[17px] italic font-black leading-none tracking-tight"
+        className="absolute bottom-[15px] right-[17px] text-[16px] italic font-black leading-none tracking-tight"
         style={{ color: f.visa }}
       >
         VISA

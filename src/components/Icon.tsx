@@ -34,6 +34,7 @@ export type IconName =
   | 'pie'
   | 'jar'
   | 'tabCards'
+  | 'tabCardsFill'
   | 'backspace'
   | 'tgBubble'
   | 'cat'
@@ -54,7 +55,15 @@ export type IconName =
   | 'cardPerson'
   | 'tabPie'
   | 'tabJar'
-  | 'tabBag';
+  | 'tabBag'
+  | 'giftFill'
+  | 'headphones'
+  | 'question'
+  | 'scanner'
+  | 'bank'
+  | 'globe'
+  | 'paw'
+  | 'searchBig';
 
 const P: Record<IconName, ReactElement> = {
   home: (
@@ -238,6 +247,18 @@ const P: Record<IconName, ReactElement> = {
       <path d="M6.5 14.5h4" />
     </>
   ),
+  tabCardsFill: (
+    <>
+      <rect x="2.2" y="5.4" width="17.2" height="12.4" rx="3.2" fill="currentColor" stroke="none" />
+      <path
+        d="M6.2 20.4h12.4a3.2 3.2 0 0 0 3.2-3.2V9.6a3.1 3.1 0 0 0-.5-1.7v8.9a2.4 2.4 0 0 1-2.4 2.4H5.2c.3.7.6 1.2 1 1.2z"
+        fill="currentColor"
+        stroke="none"
+        opacity="0.9"
+      />
+      <rect x="5" y="12.1" width="7.4" height="2.2" rx="1.1" fill="#2b2b2b" stroke="none" />
+    </>
+  ),
   backspace: (
     <>
       <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7 6-7z" />
@@ -391,6 +412,102 @@ const P: Record<IconName, ReactElement> = {
       stroke="none"
       fillRule="evenodd"
     />
+  ),
+  giftFill: (
+    <>
+      <rect x="3" y="8.3" width="18" height="4.2" rx="1.4" fill="currentColor" stroke="none" />
+      <path
+        d="M4.9 13.2h14.2v6.1a2.2 2.2 0 0 1-2.2 2.2H7.1a2.2 2.2 0 0 1-2.2-2.2v-6.1z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path
+        d="M9.1 3.4c1.9 0 2.9 2.2 2.9 4.9 0-2.7 1-4.9 2.9-4.9 1.6 0 2.7 1.2 2.7 2.7 0 2.2-2.5 3-5.6 3s-5.6-.8-5.6-3c0-1.5 1.1-2.7 2.7-2.7z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d="M12 8.4v13" stroke="#2c1b42" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
+  headphones: (
+    <>
+      <path d="M4.2 14.5v-2.2a7.8 7.8 0 0 1 15.6 0v2.2" />
+      <rect x="2.6" y="13.4" width="5.2" height="7.4" rx="2.6" fill="currentColor" stroke="none" />
+      <rect x="16.2" y="13.4" width="5.2" height="7.4" rx="2.6" fill="currentColor" stroke="none" />
+    </>
+  ),
+  question: (
+    <>
+      <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
+      <path
+        d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.2v.4"
+        stroke="#fff"
+        strokeWidth="2.1"
+      />
+      <circle cx="12" cy="17.2" r="1.25" fill="#fff" stroke="none" />
+    </>
+  ),
+  scanner: (
+    <>
+      <rect
+        x="3.2"
+        y="4.4"
+        width="17.6"
+        height="15.2"
+        rx="4"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path
+        d="M8.1 12.4l2.6 2.6 5.2-5.2"
+        stroke="#272727"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  bank: (
+    <>
+      <path d="M2.6 9.1L12 3.7l9.4 5.4H2.6z" fill="currentColor" stroke="none" />
+      <rect x="4.4" y="10.8" width="2.4" height="7.2" rx="0.8" fill="currentColor" stroke="none" />
+      <rect x="8.6" y="10.8" width="2.4" height="7.2" rx="0.8" fill="currentColor" stroke="none" />
+      <rect x="12.9" y="10.8" width="2.4" height="7.2" rx="0.8" fill="currentColor" stroke="none" />
+      <rect x="17.2" y="10.8" width="2.4" height="7.2" rx="0.8" fill="currentColor" stroke="none" />
+      <rect x="3.2" y="19.1" width="17.6" height="1.9" rx="0.95" fill="currentColor" stroke="none" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9.6" fill="currentColor" stroke="none" />
+      <path
+        d="M5.1 8.2c1-.5 2.2-.4 3 .3.8.7 1.9.7 2.8.2.5-.3 1.2-.2 1.6.3.4.5.4 1.2.1 1.8-.4.7-1.3.8-1.9 1.3-.7.6-.8 1.6-.2 2.3.8 1 .8 2.5-.1 3.4-.6.6-1.5.9-2.4.9M14.9 3.3c-.5.9-.3 2.1.5 2.7.7.5 1.7.5 2.4-.1.7-.6 1.7-.7 2.5-.3M15.5 14.7c.4-.8 1.2-1.3 2.1-1.3h1.2M12.2 21.6c-.5-1.2-.2-2.6.8-3.4.7-.6 1.7-.8 2.6-.5"
+        stroke="#272727"
+        strokeWidth="1.15"
+        fill="none"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  paw: (
+    <>
+      <ellipse cx="6.6" cy="8.2" rx="2.1" ry="2.7" transform="rotate(-18 6.6 8.2)" fill="currentColor" stroke="none" />
+      <ellipse cx="11.9" cy="6.5" rx="2.2" ry="2.8" fill="currentColor" stroke="none" />
+      <ellipse cx="17.2" cy="8.1" rx="2.1" ry="2.7" transform="rotate(18 17.2 8.1)" fill="currentColor" stroke="none" />
+      <path
+        d="M6.1 14.2c.4-2 2.4-3.4 5.8-3.4 3.5 0 5.7 1.4 6.3 3.5 1 3.4-2 6.2-6.1 6.2-4.1 0-7-2.8-6-6.3z"
+        fill="currentColor"
+        stroke="none"
+        transform="translate(0.6 1.4)"
+      />
+    </>
+  ),
+  searchBig: (
+    <>
+      <path d="M3.4 5.7h10.4M3.4 10.4h7.1" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="14.1" cy="15.2" r="4.5" stroke="currentColor" strokeWidth="2.4" fill="none" />
+      <path d="M17.6 18.7l3.1 3.1" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </>
   ),
 };
 

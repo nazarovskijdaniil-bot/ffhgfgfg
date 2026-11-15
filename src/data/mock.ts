@@ -28,7 +28,7 @@ export const CARDS: Card[] = [
     name: 'Біла картка',
     number: '4874 •• 0962',
     balance: 19.87,
-    currency: 'UAH',
+    currency: 'EUR',
     exp: '03/28',
     full: '4874 6200 7741 0962',
     cvv: '207',
@@ -74,6 +74,8 @@ type TxT = [number, string, string, string, number, string, number?];
 const TEMPLATES: TxT[] = [
   [2, '☕', 'Aroma Kava', 'Кафе', -86, 'black', 2.58],
   [1.2, '🤖', 'OpenAI', 'Підписки', -321.03, 'white'],
+  [1.3, '🤖', 'OpenAI', 'Підписки', -321.03, 'white'],
+  [1.4, '🤖', 'OpenAI', 'Підписки', -321.31, 'white'],
   [5, '🛒', 'Сільпо', 'Продукти', -1247.3, 'black', 12.47],
   [7, '🍦', 'Львівські пляцки', 'Кафе', -120, 'white'],
   [9, '🚕', 'Bolt', 'Таксі', -214.5, 'black', 6.43],
@@ -119,8 +121,9 @@ export const TXS: Tx[] = TEMPLATES.map((t, i) => ({
   cashback: t[6],
 })).sort((a, b) => +new Date(b.date) - +new Date(a.date));
 
-const declinedTx = TXS.find((t) => t.merchant === 'OpenAI');
-if (declinedTx) declinedTx.declined = true;
+for (const tx of TXS) {
+  if (tx.merchant === 'OpenAI') tx.declined = true;
+}
 
 export const DEPOSITS: Deposit[] = [
   {
@@ -175,7 +178,7 @@ export const CASHBACK_HISTORY = [
   { month: 'Серпень', amount: 355.0 },
 ];
 
-export const TG_BADGE = 15;
+export const TG_BADGE = 16;
 
 export const MARKET_CATS: Service[] = [
   { emoji: '📱', name: 'Смартфони' },

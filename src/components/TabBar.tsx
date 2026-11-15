@@ -1,8 +1,8 @@
 import { Icon, type IconName } from './Icon';
 import type { Screen } from '../state';
 
-const TABS: { id: Screen; icon: IconName; label: string }[] = [
-  { id: 'cards', icon: 'tabCards', label: 'Картки' },
+const TABS: { id: Screen; icon: IconName; iconActive?: IconName; label: string }[] = [
+  { id: 'cards', icon: 'tabCards', iconActive: 'tabCardsFill', label: 'Картки' },
   { id: 'credits', icon: 'tabPie', label: 'Кредити' },
   { id: 'savings', icon: 'tabJar', label: 'Накопичення' },
   { id: 'more', icon: 'dots', label: 'Ще' },
@@ -17,53 +17,50 @@ export function TabBar({
   go: (s: Screen) => void;
   dark?: boolean;
 }) {
-  const pill = dark
-    ? 'bg-[#33333a] shadow-[0_12px_32px_rgba(0,0,0,0.5)]'
-    : 'bg-white shadow-[0_12px_32px_rgba(25,25,60,0.22)]';
-  const on = 'text-[#f5483d]';
-  const off = dark ? 'text-[#9d9fa8]' : 'text-[#8e8e93]';
-  const labelOff = dark ? 'text-[#c4c6cd]' : 'text-[#6d6d72]';
-
+  void dark;
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] flex items-end justify-center gap-2 pointer-events-none">
-      <div className={`pointer-events-auto flex items-end gap-0.5 rounded-[30px] px-1.5 pt-1.5 pb-1 ${pill}`}>
-        {TABS.map((t) => {
-          const active = screen === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => go(t.id)}
-              className={`w-[64px] flex flex-col items-center gap-0.5 py-1 rounded-[24px] transition-colors ${
-                active ? on : off
-              }`}
-            >
-              <Icon name={t.icon} size={24} />
-              <span
-                className={`text-[10px] font-medium leading-none ${
-                  active ? '' : labelOff
-                }`}
+    <div
+      className="fixed bottom-0 inset-x-0 z-40 pointer-events-none"
+      style={{ paddingBottom: 'max(39px, env(safe-area-inset-bottom))' }}
+    >
+      <div className="flex justify-center items-end gap-[9.3px]">
+        <div className="pointer-events-auto w-[308.1px] h-[70.2px] rounded-full bg-[#292929] shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex pl-[33px]">
+          {TABS.map((t) => {
+            const active = screen === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => go(t.id)}
+                className="w-[72.2px] shrink-0 h-full flex flex-col items-center pt-[14px] transition-colors"
               >
-                {t.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <button
-        onClick={() => go('market')}
-        className={`pointer-events-auto w-[64px] flex flex-col items-center gap-0.5 py-2 rounded-[30px] transition-colors ${pill} ${
-          screen === 'market' ? on : off
-        }`}
-      >
-        <Icon name="tabBag" size={24} />
-        <span
-          className={`text-[10px] font-medium leading-none ${
-            screen === 'market' ? '' : labelOff
+                <Icon name={active && t.iconActive ? t.iconActive : t.icon} size={25} />
+                <span
+                  className={`mt-[4.7px] text-[12px] font-medium leading-[15px] ${
+                    active ? 'text-[#fb4d54]' : 'text-[#8a8a8a]'
+                  }`}
+                >
+                  {t.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <button
+          onClick={() => go('market')}
+          className={`pointer-events-auto w-[70.3px] h-[70.2px] rounded-full bg-[#292929] shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex flex-col items-center pt-[16px] transition-colors ${
+            screen === 'market' ? 'text-[#fb4d54]' : 'text-[#9b9b9b]'
           }`}
         >
-          Маркет
-        </span>
-      </button>
+          <Icon name="tabBag" size={21} />
+          <span
+            className={`mt-[4.7px] text-[12px] font-medium leading-[15px] ${
+              screen === 'market' ? 'text-[#fb4d54]' : 'text-[#8a8a8a]'
+            }`}
+          >
+            Маркет
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
