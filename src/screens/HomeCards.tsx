@@ -267,7 +267,7 @@ export function HomeCards({
             </span>
             <button
               onClick={() => toast('🙂', 'Повна виписка — демо')}
-              className="absolute right-[17.4px] -top-[2.5px] h-[26.5px] flex items-center gap-[6px] rounded-full bg-[#32323a] px-[13px] text-[13.5px] font-medium text-[#b8b6f2] active:scale-95 transition-transform"
+              className="absolute right-[16px] -top-[2.5px] h-[26.5px] flex items-center gap-[6px] rounded-full bg-[#32323a] px-[17px] text-[14px] font-medium text-[#b8b6f2] active:scale-95 transition-transform"
             >
               Усі
               <Icon name="chevron" size={9} />
@@ -309,8 +309,8 @@ export function HomeCards({
                     )}
                   </span>
 
-                  <span className="flex-1 min-w-0 ml-[19.5px]">
-                    <span className="block text-[16.7px] font-medium leading-[21px] text-white truncate">
+                  <span className="flex-1 min-w-0 ml-[18.7px]">
+                    <span className="block text-[16.5px] font-medium leading-[21px] text-white truncate">
                       {tx.merchant}
                     </span>
                     {tx.declined ? (
@@ -337,7 +337,7 @@ export function HomeCards({
                   </span>
 
                   <span
-                    className={`shrink-0 mt-[10.5px] text-[19px] font-medium num ${
+                    className={`shrink-0 mt-[8px] text-[18.3px] font-medium num ${
                       tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : 'text-white'
                     }`}
                   >
