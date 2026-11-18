@@ -389,15 +389,24 @@ const P: Record<IconName, ReactElement> = {
   ),
   tabJar: (
     <>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="4.4" stroke="#f7f8fb" strokeWidth="1.6" fill="none" />
+      <rect
+        x="3.2"
+        y="3.2"
+        width="17.6"
+        height="17.6"
+        rx="5.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <circle cx="12" cy="12" r="3.6" fill="#f7f8fb" stroke="none" />
       <text
         x="12"
-        y="13.9"
-        fontSize="5.4"
+        y="13.7"
+        fontSize="4.4"
         fontWeight="700"
         textAnchor="middle"
-        fill="#f7f8fb"
+        fill="#292929"
         stroke="none"
         fontFamily="inherit"
       >

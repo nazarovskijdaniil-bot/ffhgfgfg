@@ -22,7 +22,7 @@ const CATEGORIES = [
   { img: 'cat-laptops.png', label: "Ноутбуки та\nкомп'ютери" },
   { img: 'cat-tv.png', label: 'ТВ, Аудіо та\nФото' },
   { img: 'cat-tires.png', label: 'Шини та\nавтовари' },
-  { img: 'cat-all.png', label: 'Всі категорії', center: true },
+  { label: 'Усі', center: true },
 ];
 
 const PRODUCTS = [
@@ -96,7 +96,7 @@ export function HomeCards({
 
   return (
     <div className="min-h-screen" style={{ background: PAGE_GRADIENT, backgroundColor: '#121212' }}>
-      <div className="mx-auto w-full max-w-[430px] pb-[120px]">
+      <div className="mx-auto w-full max-w-[430px] pb-[138.5px]">
         {/* ── шапка ── */}
         <div
           className="flex h-[39px] items-center px-[18px] text-white"
@@ -179,7 +179,7 @@ export function HomeCards({
 
         {/* ── 3D-карусель ── */}
         <div
-          className="relative mt-[41.7px] h-[131px]"
+          className="relative mt-[41.7px] h-[131px] overflow-hidden"
           onTouchStart={(e) => setSwipeX(e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (swipeX === null) return;
@@ -194,10 +194,11 @@ export function HomeCards({
             {next && (
               <button
                 onClick={() => setSel((v) => Math.min(ordered.length - 1, v + 1))}
-                className="absolute left-1/2 top-[8px] z-[1] w-[315.3px] -ml-[157.6px]"
+                className="absolute left-1/2 top-[-7.4px] z-[1] w-[315.3px] -ml-[157.6px]"
                 style={{
-                  transform: 'translate3d(340px,-4px,-135px) rotateX(64.4deg) rotateY(42deg)',
+                  transform: 'translate3d(61px,62.6px,-54.2px) rotateX(45deg) rotateY(-30deg)',
                   transformStyle: 'preserve-3d',
+                  clipPath: 'polygon(98.6% 0, 100% 0, 100% 100%, 88.1% 100%)',
                 }}
                 aria-label="Наступна картка"
               >
@@ -206,7 +207,7 @@ export function HomeCards({
             )}
 
             <div
-              className="absolute left-1/2 top-[-4px] z-[2] w-[315.3px] -ml-[157.6px]"
+              className="absolute left-1/2 top-[-7.4px] z-[2] w-[315.3px] -ml-[157.6px]"
               style={{
                 transform: 'rotateX(64.4deg)',
                 transformStyle: 'preserve-3d',
@@ -218,7 +219,7 @@ export function HomeCards({
               </button>
               {/* торец карточки */}
               <div
-                className="w-full h-[22px]"
+                className="w-full h-[23.5px]"
                 style={{
                   transformOrigin: 'top',
                   transform: 'rotateX(-90deg)',
@@ -228,6 +229,14 @@ export function HomeCards({
               />
             </div>
           </div>
+          {/* красный торец следующей карты (слайвер) */}
+          <div
+            className="absolute left-[395px] top-[121.9px] w-[35px] h-[7.1px]"
+            style={{
+              background: 'linear-gradient(180deg,#a3263a 0%,#fb4d54 100%)',
+              borderRadius: '0 0 9px 0',
+            }}
+          />
         </div>
 
         {/* ── все карты ── */}
@@ -252,7 +261,7 @@ export function HomeCards({
               <span className="w-[60.5px] h-[60.5px] rounded-full bg-[#06060e] grid place-items-center text-[#d8c9ff]">
                 <Icon name={a.icon} size={29} />
               </span>
-              <span className="mt-[12.2px] text-[14.3px] leading-[17.7px] font-medium text-center whitespace-pre-line text-[#e6e3f5]">
+              <span className="mt-[12.2px] text-[14px] leading-[17.7px] font-medium tracking-[-0.03em] text-center whitespace-pre-line text-[#e6e3f5]">
                 {a.label}
               </span>
             </button>
@@ -260,9 +269,9 @@ export function HomeCards({
         </div>
 
         {/* ── операции ── */}
-        <div className="mx-[18px] mt-[15.3px] h-[290px] rounded-[28px] bg-[#272727] pt-[27.9px] overflow-hidden">
+        <div className="mx-[18px] mt-[13.3px] h-[290px] rounded-[28px] bg-[#272727] pt-[27.9px] overflow-hidden">
           <div className="relative flex h-[22px] items-center justify-between px-[18.3px]">
-            <span className="text-[17.2px] font-bold leading-[22px] text-white">
+            <span className="text-[16.5px] font-bold leading-[22px] text-white">
               Операції
             </span>
             <button
@@ -325,7 +334,7 @@ export function HomeCards({
                             />
                           </svg>
                         </span>
-                        <span className="text-[15.3px] leading-[18px] text-[#aeaeae] truncate">
+                        <span className="text-[14.7px] leading-[18px] text-[#aeaeae] truncate">
                           Недостатньо коштів…
                         </span>
                       </span>
@@ -360,20 +369,20 @@ export function HomeCards({
           <div className="h-full rounded-[20px] bg-[#272727] grid grid-cols-2 items-center">
             <button
               onClick={() => toast('🏦', 'Ліміти та обмеження — демо')}
-              className="flex h-full items-center pl-[41.9px] pr-[6px] text-left active:opacity-70"
+              className="flex h-full items-center pl-[36.7px] pr-[6px] text-left active:opacity-70"
             >
-              <Icon name="bank" size={21} className="text-[#a13dff] shrink-0" />
-              <span className="ml-[13.4px] text-[14px] font-medium leading-[17.5px] text-white whitespace-pre-line">
+              <Icon name="bank" size={26} className="text-[#a13dff] shrink-0 -translate-y-[2px]" />
+              <span className="ml-[11.5px] text-[14px] font-medium leading-[16px] text-white whitespace-pre-line">
                 {'Ліміти та\nобмеження'}
               </span>
             </button>
             <button
               onClick={() => toast('🌍', 'Тим, хто за кордоном — демо')}
-              className="relative flex h-full items-center pl-[14px] pr-[6px] text-left active:opacity-70"
+              className="relative flex h-full items-center pl-[12.1px] pr-[6px] text-left active:opacity-70"
             >
               <span className="absolute left-0 top-1/2 h-[37px] w-px -translate-y-1/2 bg-white/20" />
-              <Icon name="globe" size={21.4} className="text-[#00cbb0] shrink-0" />
-              <span className="ml-[12px] text-[14px] font-medium leading-[17.5px] text-white whitespace-pre-line">
+              <Icon name="globe" size={26} className="text-[#00cbb0] shrink-0" />
+              <span className="ml-[9.1px] text-[14px] font-medium leading-[16px] text-white whitespace-pre-line">
                 {'Тим, хто за\nкордоном'}
               </span>
             </button>
@@ -382,31 +391,31 @@ export function HomeCards({
 
         {/* ── корисне ── */}
         <div className="mx-[18px] mt-[18.2px] rounded-[28px] bg-[#272727] px-[17.4px] pt-[17px] pb-[20px]">
-          <h2 className="pl-[1.5px] text-[19.5px] font-bold leading-[24px] text-white">
+          <h2 className="pl-[1.5px] text-[18.9px] font-bold leading-[24px] text-white">
             Корисне
           </h2>
 
           <div className="mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] bg-[#343434]">
             <button
               onClick={() => toast('💵', 'Курси валют — демо')}
-              className="flex h-full items-center pl-[19.8px] text-left active:opacity-70"
+              className="flex h-full items-center pl-[50px] text-left active:opacity-70"
             >
               <img src="/img/mono/flag-us.png" alt="" className="w-[32px] h-[32px] rounded-full shrink-0" />
-              <span className="ml-[13px]">
-                <span className="block text-[14.5px] leading-[17px] text-[#a2a2a2]">Долар США</span>
-                <span className="mt-[1px] block text-[16px] font-medium leading-[19px] text-white num">
+              <span className="ml-[13.3px] self-start mt-[16.4px]">
+                <span className="block text-[13.5px] leading-[13px] text-[#a2a2a2]">Долар</span>
+                <span className="block text-[17.8px] font-medium leading-[18px] text-white num whitespace-nowrap">
                   45.43 / 45.83
                 </span>
               </span>
             </button>
             <button
               onClick={() => toast('💶', 'Курси валют — демо')}
-              className="flex h-full items-center pl-[11px] text-left active:opacity-70"
+              className="flex h-full items-center pl-[31px] text-left active:opacity-70"
             >
               <img src="/img/mono/flag-eu.png" alt="" className="w-[32px] h-[32px] rounded-full shrink-0" />
-              <span className="ml-[13px]">
-                <span className="block text-[14.5px] leading-[17px] text-[#a2a2a2]">Євро</span>
-                <span className="mt-[1px] block text-[16px] font-medium leading-[19px] text-white num">
+              <span className="ml-[13.3px] self-start mt-[16.4px]">
+                <span className="block text-[13.5px] leading-[13px] text-[#a2a2a2]">Євро</span>
+                <span className="block text-[17.8px] font-medium leading-[18px] text-white num whitespace-nowrap">
                   50.25 / 50.95
                 </span>
               </span>
@@ -430,7 +439,7 @@ export function HomeCards({
                 <span style={{ color: t.color }}>
                   <Icon name={t.icon} size={30} />
                 </span>
-                <span className="mt-[16px] text-[15px] font-medium leading-[17.7px] text-white text-center">
+                <span className="mt-[16px] text-[14px] font-medium leading-[17.7px] text-white text-center">
                   {t.label}
                 </span>
               </button>
@@ -451,7 +460,7 @@ export function HomeCards({
                 className="h-[75.4px] rounded-[17px] bg-[#343434] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform"
               >
                 <img src={`/img/mono/${t.img}`} alt="" className="h-[24px] w-auto object-contain" />
-                <span className="mt-[8px] text-[15.5px] font-medium leading-[18px] text-white text-center">
+                <span className="mt-[8px] text-[15px] font-medium leading-[18px] text-white text-center">
                   {t.label}
                 </span>
               </button>
@@ -461,41 +470,41 @@ export function HomeCards({
 
         {/* ── маркет ── */}
         <div className="mx-[18px] mt-[20.6px] rounded-[28px] bg-[#272727] pt-[13.4px] pb-[17.4px]">
-          <h2 className="px-[18px] text-[18px] font-bold leading-[22px] text-white flex items-center gap-[7px]">
+          <h2 className="px-[18px] text-[16.5px] font-bold leading-[22px] text-white flex items-center gap-[7px]">
             В маркеті від 10 платежів на все
-            <span className="text-[20px] leading-none">😺</span>
+            <span className="text-[19px] leading-none">😺</span>
           </h2>
 
-          <div className="mt-[19px] px-[23px] flex justify-between">
+          <div className="mt-[18.8px] px-[23px] grid grid-cols-4 gap-x-[33.9px]">
             {CATEGORIES.map((c) => (
               <button
-                key={c.img}
+                key={c.label}
                 onClick={() => toast('🛍', `${c.label.replace('\n', ' ')} — демо`)}
                 className="w-[61.4px] flex flex-col items-center active:scale-[0.97] transition-transform"
               >
-                <img
-                  src={`/img/mono/${c.img}`}
-                  alt=""
-                  draggable={false}
-                  className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
-                />
-                <span
-                  className={`mt-[8.55px] text-[15px] font-medium leading-[17.6px] text-white text-center whitespace-pre-line ${
-                    c.center ? 'flex items-end justify-center flex-1 self-stretch' : ''
-                  }`}
-                >
+                {c.img ? (
+                  <img
+                    src={`/img/mono/${c.img}`}
+                    alt=""
+                    draggable={false}
+                    className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
+                  />
+                ) : (
+                  <span className="h-[61.8px] w-[61.4px] rounded-[14px] bg-[#343434]" />
+                )}
+                <span className="mt-[9.5px] relative -top-[0.3px] block w-[95.3px] h-[41.35px] shrink-0 text-[11.8px] font-medium leading-[16.5px] tracking-[-0.01em] text-white text-center whitespace-pre-line">
                   {c.label}
                 </span>
               </button>
             ))}
           </div>
 
-          <h2 className="px-[18px] mt-[13.9px] text-[18px] font-bold leading-[22px] text-white flex items-center gap-[6px]">
+          <h2 className="px-[18px] mt-[7.1px] text-[16.5px] font-bold leading-[22px] text-white flex items-center gap-[6px]">
             Найгарячіше на Маркеті
-            <span className="text-[19px] leading-none">🔥</span>
+            <span className="text-[18px] leading-none">🔥</span>
           </h2>
 
-          <div className="mt-[19.5px] pl-[17.4px] flex gap-[13.5px] overflow-x-auto no-scrollbar">
+          <div className="mt-[19.3px] pl-[17.4px] flex gap-[13.5px] overflow-x-auto no-scrollbar">
             {PRODUCTS.map((p) => (
               <button
                 key={p.img}
@@ -520,11 +529,11 @@ export function HomeCards({
                   )}
                 </span>
 
-                <span className="mt-[12.6px] block h-[32.7px] text-[15px] font-medium leading-[16.4px] text-white">
+                <span className="mt-[9.3px] block h-[32.7px] text-[12.2px] font-medium leading-[16.4px] text-white">
                   {p.name}
                 </span>
 
-                <span className="mt-[4.6px] flex h-[17.6px] items-center gap-[4.8px]">
+                <span className="mt-[10px] flex h-[17.6px] items-center gap-[4.8px]">
                   {p.colors.map((c, i) => (
                     <span
                       key={c + i}
@@ -542,17 +551,17 @@ export function HomeCards({
                   ))}
                 </span>
 
-                <span className="mt-[6px] block text-[19px] font-semibold leading-[21px] text-white num">
-                  {fmtDot(p.price)}
+                <span className="mt-[8.4px] block text-[17.8px] font-semibold leading-[21px] text-white num">
+                  {p.price.toLocaleString('uk-UA')} ₴
                 </span>
 
                 <span
-                  className="mt-[5.2px] flex h-[52.6px] items-center justify-between rounded-[10px] pl-[10px] pr-[11px]"
+                  className="mt-[5.4px] flex h-[52.6px] items-center justify-between rounded-[10px] pl-[8.7px] pr-[11px]"
                   style={{ background: 'linear-gradient(100deg,#444b5b 0%,#584c56 100%)' }}
                 >
                   <span>
                     <span className="block text-[16.5px] font-semibold leading-[18px] text-white num">
-                      {fmtDot(p.per10)}
+                      {p.per10.toLocaleString('uk-UA')} ₴
                     </span>
                     <span className="block text-[14.5px] leading-[15px] text-white/90">
                       × 10 платежів
