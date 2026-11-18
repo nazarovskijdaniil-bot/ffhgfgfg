@@ -109,6 +109,14 @@
   --color-bad: 255 69 58;
   --color-sun: 255 214 10;
   --color-violet: 123 97 255;
+
+  /* глобально более тонкие начертания */
+  --font-weight-normal: 300;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 800;
 }
 
 :root {
@@ -140,7 +148,7 @@ body {
   color: #fff;
   font-family: 'Geologica', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
-  font-weight: 400;
+  font-weight: 300;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
 }

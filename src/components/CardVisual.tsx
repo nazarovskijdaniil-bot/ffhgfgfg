@@ -263,7 +263,7 @@ const FACES: Record<Card['kind'], Face> = {
     uni: 'rgba(255,255,255,0.35)',
     num: '#ffffff',
     visa: '#ffffff',
-    rim: 'rgba(255,64,44,0.85)',
+    rim: 'rgba(44,44,54,0.6)',
   },
   white: {
     bg: 'linear-gradient(152deg,#ffffff 0%,#f5f5f7 42%,#e6e7eb 78%,#d7d8de 100%)',
@@ -274,6 +274,7 @@ const FACES: Record<Card['kind'], Face> = {
     uni: 'rgba(43,44,52,0.4)',
     num: '#42455c',
     visa: '#1e2470',
+    rim: 'rgba(43,44,52,0.22)',
   },
   navy: {
     bg: 'linear-gradient(152deg,#26385f 0%,#17273f 46%,#0d1727 100%)',
@@ -284,6 +285,7 @@ const FACES: Record<Card['kind'], Face> = {
     uni: 'rgba(255,255,255,0.35)',
     num: '#ffffff',
     visa: '#ffffff',
+    rim: 'rgba(255,64,44,0.85)',
   },
   kid: {
     bg: 'linear-gradient(152deg,#ffd85e 0%,#ffb943 52%,#ff9b2e 100%)',
@@ -294,7 +296,7 @@ const FACES: Record<Card['kind'], Face> = {
     uni: 'rgba(58,36,0,0.45)',
     num: '#3a2400',
     visa: '#3a2400',
-    rim: 'rgba(255,122,0,0.9)',
+    rim: 'rgba(140,64,0,0.55)',
   },
   jar: {
     bg: 'linear-gradient(152deg,#3fd97d 0%,#1cc063 48%,#0da24f 100%)',
@@ -305,6 +307,7 @@ const FACES: Record<Card['kind'], Face> = {
     uni: 'rgba(5,48,26,0.45)',
     num: '#05301a',
     visa: '#05301a',
+    rim: 'rgba(0,60,30,0.55)',
   },
   cashback: {
     bg: 'linear-gradient(152deg,#2c2c34 0%,#1a1a20 34%,#0d0d11 76%,#08080b 100%)',
@@ -315,6 +318,7 @@ const FACES: Record<Card['kind'], Face> = {
     uni: 'rgba(255,255,255,0.35)',
     num: '#ffffff',
     visa: '#ffffff',
+    rim: 'rgba(44,44,54,0.6)',
   },
 };
 
@@ -420,7 +424,7 @@ export function CardTile({
           className={`relative w-full aspect-[2.27] rounded-[16px] overflow-hidden select-none text-left ${className}`}
           style={{
             background: f.bg,
-            boxShadow: '0 26px 46px -10px rgba(8,6,26,0.55)',
+            boxShadow: `0 26px 46px -10px rgba(8,6,26,0.55), inset 0 -2px 0 ${f.rim}`,
           }}
         >
           <div className="absolute inset-0" style={{ background: f.sheen }} />
@@ -432,7 +436,7 @@ export function CardTile({
         className={`relative w-full aspect-[2.27] rounded-[16px] overflow-hidden select-none text-left ${className}`}
         style={{
           background: f.bg,
-          boxShadow: '0 26px 46px -10px rgba(8,6,26,0.55)',
+          boxShadow: `0 26px 46px -10px rgba(8,6,26,0.55), inset 0 -2px 0 ${f.rim}`,
         }}
       >
         <div className="absolute inset-0" style={{ background: f.sheen }} />

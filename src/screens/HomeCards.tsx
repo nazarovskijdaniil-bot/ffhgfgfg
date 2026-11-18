@@ -8,11 +8,12 @@ import { Icon, type IconName } from '../components/Icon';
 
 const CARD_ORDER = ['white', 'black', 'eur', 'cashback', 'jar'];
 
-const ACTIONS: { key: string; label: string; icon: IconName }[] = [
-  { key: 'transfer', label: 'Переказати\nна картку', icon: 'fillCard' },
-  { key: 'iban', label: 'Платіж\nза IBAN', icon: 'fillDoc' },
-  { key: 'other', label: 'Інші\nплатежі', icon: 'fillLayers' },
-];
+const ACT_IMGS: Record<string, string> = {
+  transfer: '/img/mono/ic-act-transfer.webp',
+  iban: '/img/mono/ic-act-iban.webp',
+  euro: '/img/mono/ic-act-euro.webp',
+  other: '/img/mono/ic-act-other.webp',
+};
 
 const CATEGORIES = [
   { img: 'cat-phone.png', label: 'Смартфони та\nгаджети' },
@@ -50,9 +51,6 @@ const PRODUCTS = [
   },
 ];
 
-const PAGE_GRADIENT =
-  'linear-gradient(180deg,#220e2a 0px,#2e1646 95px,#362365 235px,#292b64 375px,#222957 465px,#191d36 605px,#15151d 700px,#121212 750px)';
-
 export function HomeCards({
   onOpenCard,
   onTheme,
@@ -71,7 +69,6 @@ export function HomeCards({
     [],
   );
   const card = ordered[sel];
-  const next = ordered[sel + 1];
   const s = curSymbol(card.currency);
   const items = useMemo(
     () => TXS.filter((t) => t.cardId === card.id).slice(0, 3),
@@ -93,175 +90,190 @@ export function HomeCards({
   const [swipeX, setSwipeX] = useState<number | null>(null);
 
   const balanceStr = hidden ? '••••' : fmtDot(card.balance, s);
+  const lightFace = card.kind === 'white';
+  const GRADIENTS: Record<string, string> = {
+    white: 'linear-gradient(180deg,#4a3a7e 0%,#5446b8 28%,#5952d2 52%,#4c62e6 100%)',
+    black:
+      'linear-gradient(180deg,#463361 0%,#3d2b56 40%,#2a2144 78%,#201933 100%)',
+    navy: 'linear-gradient(180deg,#2c3a72 0%,#28407e 40%,#1f2f63 78%,#172242 100%)',
+    cashback: 'linear-gradient(180deg,#453a25 0%,#3c3222 40%,#292215 78%,#1d1810 100%)',
+    jar: 'linear-gradient(180deg,#1e5c45 0%,#17513f 40%,#0f3a2e 78%,#0a2a21 100%)',
+  };
+  const bigFont = balanceStr.length > 11 ? 'text-[36px]' : 'text-[42px]';
+  const actions: { key: string; label: string }[] =
+    card.currency === 'EUR'
+      ? [
+          { key: 'transfer', label: 'Переказати\nна картку' },
+          { key: 'iban', label: 'Платіж\nза IBAN' },
+          { key: 'euro', label: 'Купити\nєвро' },
+          { key: 'other', label: 'Інші\nплатежі' },
+        ]
+      : [
+          { key: 'transfer', label: 'Переказати\nна картку' },
+          { key: 'iban', label: 'Платіж\nза IBAN' },
+          { key: 'other', label: 'Інші\nплатежі' },
+        ];
 
   return (
-    <div className="min-h-screen" style={{ background: PAGE_GRADIENT, backgroundColor: '#121212' }}>
-      <div className="mx-auto w-full max-w-[430px] pb-[138.5px]">
-        {/* ── шапка ── */}
+    <div className="relative min-h-screen flex flex-col bg-[#121212]">
+      {Object.entries(GRADIENTS).map(([kind, bg]) => (
         <div
-          className="flex h-[39px] items-center px-[18px] text-white"
-          style={{ paddingTop: 0, marginTop: 'max(60.5px, env(safe-area-inset-top))' }}
+          key={kind}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out"
+          style={{ background: bg, opacity: card.kind === kind ? 1 : 0 }}
+        />
+      ))}
+      <div className="relative mx-auto w-full max-w-[430px] pb-[138.5px]">
+        {/* Шапка — иконки без подложек */}
+        <div
+          className="px-4 flex items-center gap-4 text-white"
+          style={{ paddingTop: 'calc(16px + env(safe-area-inset-top))' }}
         >
           <button
             onClick={() => toast('🙂', 'Профіль — демо')}
-            className="w-[39px] h-[39px] rounded-full overflow-hidden shrink-0 active:scale-95 transition-transform"
+            className="w-[32px] h-[32px] rounded-full bg-white/15 grid place-items-center text-[12.8px] shrink-0"
           >
-            <img
-              src="/img/mono/avatar.png"
-              alt=""
-              draggable={false}
-              className="w-full h-full object-cover"
-            />
+            🏋️
           </button>
-
           <button
             onClick={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
-            className="relative ml-[20.5px] w-[28px] h-[28px] shrink-0 active:scale-95 transition-transform"
+            className="shrink-0 active:scale-95 transition-transform"
           >
-            <Icon name="tgBubble" size={28} />
-            <span className="absolute -top-[4.7px] right-[-5.6px] min-w-[17.7px] h-[17.7px] px-[3px] rounded-full bg-[#ff453a] text-white text-[10.5px] font-semibold grid place-items-center leading-none">
-              16
-            </span>
+            <img
+              src="/img/mono/ic-tg.avif"
+              alt=""
+              draggable={false}
+              className="w-[32px] h-[32px] object-contain"
+            />
           </button>
-
           <div className="flex-1" />
-
           <button
             onClick={() => toast('🎁', 'Кешбэк нараховується щомісяця (демо)')}
-            className="relative flex items-center gap-[13.5px] shrink-0 active:scale-95 transition-transform"
+            className="relative flex items-center gap-2 shrink-0 active:scale-95 transition-transform"
           >
-            <span className="relative grid place-items-center w-[20px] h-[21px]">
-              <Icon name="giftFill" size={20} />
-              <span className="absolute -top-[6px] -right-[8px] w-[13px] h-[13px] rounded-full bg-[#ff453a]" />
-            </span>
-            <span className="text-[15.5px] font-semibold num tracking-[-0.01em] leading-none">
-              3.60 €
-            </span>
+            <img
+              src="/img/mono/ic-gift.webp"
+              alt=""
+              draggable={false}
+              className="w-[26px] h-[26px] object-contain"
+            />
+            <span className="text-[19px] font-semibold num">3.60 ₴</span>
           </button>
-
-          <span className="w-px h-[26.5px] bg-white/25 ml-[18.6px] mr-[23.7px] shrink-0" />
-
+          <span className="w-px h-[22px] bg-white/25 shrink-0" />
           <button
             onClick={() => toast('🐱', 'Мяу. Це демо')}
             className="shrink-0 active:scale-95 transition-transform"
           >
-            <Icon name="cat" size={24} />
-          </button>
-
-          <button
-            onClick={() => toast('📊', 'Аналітика витрат — демо')}
-            className="ml-[30.2px] shrink-0 active:scale-95 transition-transform"
-          >
-            <Icon name="statsSq" size={22} />
-          </button>
-        </div>
-
-        {/* ── баланс ── */}
-        <div className="mt-[113px] flex items-center justify-center gap-[14.9px] px-4">
-          <button
-            onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
-            className="relative w-[34.4px] h-[34.4px] rounded-full bg-white/[0.15] grid place-items-center shrink-0 active:scale-95 transition-transform"
-          >
-            <span className="absolute inset-0 m-auto w-[17.5px] h-[17.5px] rounded-full bg-white/[0.16]" />
-            <svg width="12" height="12" viewBox="0 0 12 12" className="relative" aria-hidden>
-              <path d="M6 1.6v8.8M1.6 6h8.8" stroke="#54469a" strokeWidth="2.1" strokeLinecap="round" />
-            </svg>
+            <img
+              src="/img/mono/ic-cat.webp"
+              alt=""
+              draggable={false}
+              className="w-[24px] h-[24px] object-contain"
+            />
           </button>
           <button
             onClick={() => setHidden((v) => !v)}
-            className={`font-bold text-white tracking-[-0.005em] leading-none whitespace-nowrap ${
-              balanceStr.length > 9 ? 'text-[46px]' : 'text-[52.5px]'
-            }`}
+            className="shrink-0 active:scale-95 transition-transform"
           >
-            {balanceStr}
+            <img
+              src="/img/mono/ic-chart.webp"
+              alt=""
+              draggable={false}
+              className="w-[24px] h-[24px] object-contain"
+            />
           </button>
         </div>
 
-        {/* ── 3D-карусель ── */}
+        {/* Баланс */}
+        <div className="mt-[75px] flex items-center justify-center gap-3 px-4">
+          <button
+            onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
+            className="w-8 h-8 rounded-full bg-white/25 grid place-items-center text-white active:scale-95 transition-transform shrink-0"
+          >
+            <Icon name="plus" size={14} />
+          </button>
+          <span className={`font-bold text-white tracking-tight leading-none num whitespace-nowrap ${bigFont}`}>
+            {balanceStr}
+          </span>
+        </div>
+
+        {/* 3D-карусель */}
         <div
-          className="relative mt-[41.7px] h-[131px] overflow-hidden"
+          className="relative mt-2 h-[152px] overflow-x-clip"
           onTouchStart={(e) => setSwipeX(e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (swipeX === null) return;
             const dx = e.changedTouches[0].clientX - swipeX;
             setSwipeX(null);
             if (Math.abs(dx) < 40) return;
-            setSel((v) => Math.min(ordered.length - 1, Math.max(0, v + (dx < 0 ? 1 : -1))));
+            setSel((v) => (v + (dx < 0 ? 1 : -1) + ordered.length) % ordered.length);
           }}
         >
-          <div className="absolute inset-0" style={{ perspective: '658px' }}>
-            {/* следующая карта — только край справа */}
-            {next && (
-              <button
-                onClick={() => setSel((v) => Math.min(ordered.length - 1, v + 1))}
-                className="absolute left-1/2 top-[-7.4px] z-[1] w-[315.3px] -ml-[157.6px]"
-                style={{
-                  transform: 'translate3d(61px,62.6px,-54.2px) rotateX(45deg) rotateY(-30deg)',
-                  transformStyle: 'preserve-3d',
-                  clipPath: 'polygon(98.6% 0, 100% 0, 100% 100%, 88.1% 100%)',
-                }}
-                aria-label="Наступна картка"
-              >
-                <CardTile card={next} plain />
-              </button>
-            )}
-
-            <div
-              className="absolute left-1/2 top-[-7.4px] z-[2] w-[315.3px] -ml-[157.6px]"
-              style={{
-                transform: 'rotateX(64.4deg)',
-                transformStyle: 'preserve-3d',
-                transformOrigin: '50% 50%',
-              }}
-            >
-              <button onClick={() => onOpenCard(card.id)} className="block w-full active:brightness-[0.98] transition-[filter]">
-                <CardTile card={card} />
-              </button>
-              {/* торец карточки */}
-              <div
-                className="w-full h-[23.5px]"
-                style={{
-                  transformOrigin: 'top',
-                  transform: 'rotateX(-90deg)',
-                  background: 'linear-gradient(180deg,#c3c2d0 0%,#e9e8ee 55%,#efeef4 100%)',
-                  borderRadius: '0 0 10px 10px',
-                }}
-              />
-            </div>
+          <div className="absolute inset-0 [perspective:430px]">
+            {/* мягкая тень под активной карткой */}
+            <div className="absolute left-1/2 top-[112px] h-[46px] w-[250px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
+            {ordered.map((c, i) => {
+              const len = ordered.length;
+              let d = (i - sel + len) % len;
+              if (d === len - 1) d = -1; // сосед слева через «круг»
+              if (Math.abs(d) > 1) return null;
+              const t =
+                d === 0
+                  ? 'rotateX(58deg)'
+                  : `translate3d(${d * 386}px, 40px, -260px) rotateY(${d > 0 ? 20 : -20}deg) rotateX(58deg)`;
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    if (d !== 0) setSel(i);
+                    else if (c.kind === 'jar') setAllOpen(true);
+                    else onOpenCard(c.id);
+                  }}
+                  className={`absolute left-1/2 w-[272px] transition-all duration-300 ${
+                    d === 0 ? 'top-[30px] z-[2] active:scale-[0.985]' : 'top-[30px] z-[1]'
+                  }`}
+                  style={{ marginLeft: '-136px', transform: t }}
+                >
+                  <CardTile card={c} plain={d !== 0} />
+                </button>
+              );
+            })}
           </div>
-          {/* красный торец следующей карты (слайвер) */}
-          <div
-            className="absolute left-[395px] top-[121.9px] w-[35px] h-[7.1px]"
-            style={{
-              background: 'linear-gradient(180deg,#a3263a 0%,#fb4d54 100%)',
-              borderRadius: '0 0 9px 0',
-            }}
-          />
         </div>
 
-        {/* ── все карты ── */}
-        <div className="flex justify-center mt-[30.5px]">
+        {/* Усі картки */}
+        <div className="flex justify-center mt-3">
           <button
             onClick={() => setAllOpen(true)}
-            className="h-[26.7px] flex items-center gap-[6.9px] rounded-full bg-black/40 px-[12.2px] text-white text-[13.5px] font-medium active:scale-[0.97] transition-transform"
+            className="flex items-center gap-2 bg-[#453d68]/70 backdrop-blur rounded-full px-4 py-2 text-white text-[14px] font-medium active:scale-[0.97] transition-transform"
           >
-            <Icon name="tabCards" size={13} />
+            <Icon name="tabCards" size={15} />
             Усі картки
           </button>
         </div>
 
-        {/* ── быстрые действия ── */}
-        <div className="mt-[28.5px] px-[16px] grid grid-cols-3">
-          {ACTIONS.map((a) => (
+        {/* Быстрые действия — тёмные круги */}
+        <div
+          className={`mt-6 px-4 grid gap-3 ${actions.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}
+        >
+          {actions.map((a) => (
             <button
               key={a.key}
               onClick={() => toast('🙂', 'Демо: платіж недоступний')}
-              className="flex flex-col items-center active:scale-[0.95] transition-transform"
+              className="flex flex-col items-center gap-3 active:scale-[0.95] transition-transform"
             >
-              <span className="w-[60.5px] h-[60.5px] rounded-full bg-[#06060e] grid place-items-center text-[#d8c9ff]">
-                <Icon name={a.icon} size={29} />
-              </span>
-              <span className="mt-[12.2px] text-[14px] leading-[17.7px] font-medium tracking-[-0.03em] text-center whitespace-pre-line text-[#e6e3f5]">
+              <img
+                src={ACT_IMGS[a.key]}
+                alt=""
+                draggable={false}
+                className="w-[56px] h-[56px] object-contain"
+              />
+              <span
+                className={`text-[14px] leading-[1.25] font-medium text-center whitespace-pre-line ${
+                  lightFace ? 'text-[#241d45]' : 'text-white/95'
+                }`}
+              >
                 {a.label}
               </span>
             </button>
