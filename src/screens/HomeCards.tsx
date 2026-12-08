@@ -23,7 +23,6 @@ const CATEGORIES = [
   { img: 'cat-laptops.png', label: "Ноутбуки та\nкомп'ютери" },
   { img: 'cat-tv.png', label: 'ТВ, Аудіо та\nФото' },
   { img: 'cat-tires.png', label: 'Шини та\nавтовари' },
-  { label: 'Усі', center: true },
 ];
 
 const PRODUCTS = [
@@ -410,24 +409,32 @@ export function HomeCards({
           <div className="mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] bg-[#343434]">
             <button
               onClick={() => toast('💵', 'Курси валют — демо')}
-              className="flex h-full items-center pl-[50px] text-left active:opacity-70"
+              className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
-              <img src="/img/mono/flag-us.png" alt="" className="w-[32px] h-[32px] rounded-full shrink-0" />
-              <span className="ml-[13.3px] self-start mt-[16.4px]">
+              <img
+                src="/img/mono/flag-us.png"
+                alt=""
+                className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
+              />
+              <span className="flex min-w-0 flex-col justify-center">
                 <span className="block text-[13.5px] leading-[13px] text-[#a2a2a2]">Долар</span>
-                <span className="block text-[17.8px] font-medium leading-[18px] text-white num whitespace-nowrap">
+                <span className="block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] text-white num whitespace-nowrap max-[340px]:text-[12.5px]">
                   45.43 / 45.83
                 </span>
               </span>
             </button>
             <button
               onClick={() => toast('💶', 'Курси валют — демо')}
-              className="flex h-full items-center pl-[31px] text-left active:opacity-70"
+              className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
-              <img src="/img/mono/flag-eu.png" alt="" className="w-[32px] h-[32px] rounded-full shrink-0" />
-              <span className="ml-[13.3px] self-start mt-[16.4px]">
+              <img
+                src="/img/mono/flag-eu.png"
+                alt=""
+                className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
+              />
+              <span className="flex min-w-0 flex-col justify-center">
                 <span className="block text-[13.5px] leading-[13px] text-[#a2a2a2]">Євро</span>
-                <span className="block text-[17.8px] font-medium leading-[18px] text-white num whitespace-nowrap">
+                <span className="block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] text-white num whitespace-nowrap max-[340px]:text-[12.5px]">
                   50.25 / 50.95
                 </span>
               </span>

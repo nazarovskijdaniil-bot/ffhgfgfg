@@ -49,6 +49,7 @@ export default function App() {
 
   useEffect(() => {
     const isDark = theme;
+    document.documentElement.style.background = isDark ? '#000' : '#f2f3f7';
     if (isDark) {
       document.documentElement.classList.add('dark');
       document.body.style.background = '#000';
@@ -101,12 +102,10 @@ export default function App() {
 
   if (!session) {
     return (
-      <div style={zoom !== 1 ? ({ zoom } as CSSProperties) : undefined}>
-        <ToastCtx.Provider value={push}>
-          <ToastHost toasts={toasts} />
-          <Login onDone={() => setSession(true)} />
-        </ToastCtx.Provider>
-      </div>
+      <ToastCtx.Provider value={push}>
+        <ToastHost toasts={toasts} />
+        <Login onDone={() => setSession(true)} />
+      </ToastCtx.Provider>
     );
   }
 

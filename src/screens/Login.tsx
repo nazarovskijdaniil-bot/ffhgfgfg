@@ -23,18 +23,18 @@ export function Login({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f9] flex flex-col px-6 pt-[max(56px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
-      <div className="flex-1 flex flex-col items-center justify-center max-w-[380px] w-full mx-auto">
-        <div className="w-[96px] h-[96px] rounded-full bg-[#dfe3e8] overflow-hidden ring-4 ring-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] grid place-items-center text-[34px]">
+    <div className="pin-screen bg-[#f7f7f9] flex flex-col px-6 pt-[max(20px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center max-w-[380px] w-full mx-auto">
+        <div className="pin-avatar rounded-full bg-[#dfe3e8] overflow-hidden ring-4 ring-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] grid place-items-center">
           🏋️
         </div>
 
-        <h1 className="mt-6 text-[23px] font-bold text-[#16181d] text-center tracking-tight">
+        <h1 className="pin-title font-bold text-[#16181d] text-center tracking-tight">
           {greet}, Д. Н.!
         </h1>
         <p className="mt-1.5 text-[15px] text-[#8e9297]">Уведіть ПІН-код</p>
 
-        <div className={`mt-6 flex gap-4 ${error ? 'animate-[shake_0.4s]' : ''}`}>
+        <div className={`pin-dots flex gap-4 ${error ? 'animate-[shake_0.4s]' : ''}`}>
           {[0, 1, 2, 3].map((i) => (
             <span
               key={i}
@@ -45,12 +45,12 @@ export function Login({ onDone }: { onDone: () => void }) {
           ))}
         </div>
 
-        <div className="mt-12 grid grid-cols-3 gap-x-6 gap-y-3 w-full max-w-[320px]">
+        <div className="pin-pad grid grid-cols-3 gap-x-6 w-full max-w-[320px]">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
             <button
               key={d}
               onClick={() => press(d)}
-              className="w-[80px] h-[80px] rounded-full bg-[#f0f0f2] active:bg-[#e2e3e7] text-[30px] font-medium text-[#16181d] transition-colors justify-self-center"
+              className="pin-key rounded-full bg-[#f0f0f2] active:bg-[#e2e3e7] font-medium text-[#16181d] transition-colors justify-self-center"
             >
               {d}
             </button>
@@ -58,14 +58,14 @@ export function Login({ onDone }: { onDone: () => void }) {
           <span />
           <button
             onClick={() => press('0')}
-            className="w-[80px] h-[80px] rounded-full bg-[#f0f0f2] active:bg-[#e2e3e7] text-[30px] font-medium text-[#16181d] transition-colors justify-self-center"
+            className="pin-key rounded-full bg-[#f0f0f2] active:bg-[#e2e3e7] font-medium text-[#16181d] transition-colors justify-self-center"
           >
             0
           </button>
           <button
             onClick={() => setPin((p) => p.slice(0, -1))}
             aria-label="Видалити"
-            className="w-[80px] h-[80px] rounded-full grid place-items-center justify-self-center text-white bg-[#16181d] active:bg-[#2a2a2e] transition-colors"
+            className="pin-key rounded-full grid place-items-center justify-self-center text-white bg-[#16181d] active:bg-[#2a2a2e] transition-colors"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -74,8 +74,8 @@ export function Login({ onDone }: { onDone: () => void }) {
         </div>
       </div>
 
-      <button className="self-center text-[16px] text-[#16181d] py-3">Забули ПІН-код?</button>
-      <p className="text-center text-[11px] text-[#b6b8bd] mt-1">Демо-копія для розваги</p>
+      <button className="pin-forgot self-center text-[15px] text-[#16181d] py-2">Забули ПІН-код?</button>
+      <p className="pin-demo text-center text-[11px] text-[#b6b8bd] mt-0.5">Демо-копія для розваги</p>
     </div>
   );
 }

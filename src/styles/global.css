@@ -143,6 +143,19 @@ body,
   height: 100%;
 }
 
+html {
+  background: #000;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-x pan-y;
+}
+
+html.dark {
+  background: #000;
+}
+
 body {
   background: #000;
   color: #fff;
@@ -150,7 +163,32 @@ body {
     'Helvetica Neue', Arial, sans-serif;
   font-weight: 300;
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+  /* PWA: як застосунок — без виділення/копіювання та callout */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x pan-y;
+}
+
+/* дозволяємо введення/виділення лише в текстових полях */
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+img,
+svg,
+video,
+canvas {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 html.light body {
@@ -290,4 +328,76 @@ html.light ::selection {
   20%, 80% { transform: translateX(4px); }
   30%, 50%, 70% { transform: translateX(-6px); }
   40%, 60% { transform: translateX(6px); }
+}
+
+/* --- PIN login screen: fills and always fits the viewport --- */
+.pin-screen {
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+  --pin-vh: 1vh;
+  --pin-avatar: clamp(56px, calc(11 * var(--pin-vh)), 96px);
+  --pin-title-mt: clamp(12px, calc(2.6 * var(--pin-vh)), 24px);
+  --pin-dots-mt: clamp(14px, calc(2.8 * var(--pin-vh)), 24px);
+  --pin-pad-mt: clamp(16px, calc(4 * var(--pin-vh)), 48px);
+  --pin-key: clamp(48px, min(21vw, calc(8.8 * var(--pin-vh))), 80px);
+  --pin-key-gap: clamp(6px, calc(1.4 * var(--pin-vh)), 12px);
+  --pin-key-font: clamp(22px, calc(3.8 * var(--pin-vh)), 30px);
+}
+
+@supports (height: 100dvh) {
+  .pin-screen {
+    --pin-vh: 1dvh;
+  }
+}
+
+.pin-avatar {
+  width: var(--pin-avatar);
+  height: var(--pin-avatar);
+  font-size: clamp(26px, calc(5 * var(--pin-vh)), 34px);
+}
+
+.pin-title {
+  margin-top: var(--pin-title-mt);
+  font-size: clamp(19px, calc(2.8 * var(--pin-vh)), 23px);
+}
+
+.pin-dots {
+  margin-top: var(--pin-dots-mt);
+}
+
+.pin-pad {
+  margin-top: var(--pin-pad-mt);
+  row-gap: var(--pin-key-gap);
+}
+
+.pin-key {
+  width: var(--pin-key);
+  height: var(--pin-key);
+  font-size: var(--pin-key-font);
+}
+
+/* very short screens (landscape phones, small windows) */
+@media (max-height: 560px) {
+  .pin-avatar {
+    display: none;
+  }
+  .pin-screen {
+    --pin-title-mt: 4px;
+    --pin-dots-mt: 8px;
+    --pin-pad-mt: 10px;
+    --pin-key: clamp(40px, min(18vw, calc(8 * var(--pin-vh))), 64px);
+    --pin-key-gap: 4px;
+    --pin-key-font: 22px;
+  }
+}
+
+@media (max-height: 400px) {
+  .pin-demo {
+    display: none;
+  }
+  .pin-forgot {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
 }
