@@ -15,13 +15,27 @@ if (typeof window !== 'undefined') {
     document.addEventListener('dragstart', (e) => e.preventDefault());
   }
 
-  // service worker — встановлення PWA та робота офлайн
+  // service worker — тільки в production (GitHub Pages).
+  // У dev прибираємо старі SW/кеші, щоб localhost не показував стару версію.
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
-        /* у звичайному http-браузері SW недоступний — це нормально */
+    if (import.meta.env.PROD) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+          /* у звичайному http-браузері SW недоступний — це нормально */
+        });
       });
-    });
+    } else {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((r) => r.unregister()))
+        .catch(() => undefined);
+      if ('caches' in window) {
+        caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+          .catch(() => undefined);
+      }
+    }
   }
 }
 

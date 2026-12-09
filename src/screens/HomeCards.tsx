@@ -228,7 +228,7 @@ export function HomeCards({
         </div>
 
         {/* Баланс */}
-        <div className="mt-[75px] flex items-center justify-center gap-3 px-4">
+        <div className="mt-[118px] flex items-center justify-center gap-3 px-4">
           <button
             onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
             className="w-8 h-8 rounded-full bg-white/25 grid place-items-center text-white active:scale-95 transition-transform shrink-0"
@@ -242,7 +242,7 @@ export function HomeCards({
 
         {/* 3D-карусель */}
         <div
-          className="relative mt-2 h-[152px] overflow-x-clip"
+          className="relative mt-2 h-[192px] overflow-x-clip"
           onTouchStart={(e) => setSwipeX(e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (swipeX === null) return;
@@ -254,14 +254,14 @@ export function HomeCards({
         >
           <div className="absolute inset-0 [perspective:430px]">
             {/* мягкая тень под активной карткой */}
-            <div className="absolute left-1/2 top-[112px] h-[46px] w-[250px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
+            <div className="absolute left-1/2 top-[148px] h-[48px] w-[292px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
             {ordered.map((c, i) => {
               const d = i - sel;
               if (Math.abs(d) > 1) return null;
               const t =
                 d === 0
-                  ? 'rotateX(58deg)'
-                  : `translate3d(${d * 386}px, 40px, -260px) rotateY(${d > 0 ? 20 : -20}deg) rotateX(58deg)`;
+                  ? 'rotateX(47deg)'
+                  : `translate3d(${d * 446}px, 40px, -260px) rotateY(${d > 0 ? 20 : -20}deg) rotateX(47deg)`;
               return (
                 <button
                   key={c.id}
@@ -270,12 +270,21 @@ export function HomeCards({
                     else if (c.kind === 'jar') setAllOpen(true);
                     else onOpenCard(c.id);
                   }}
-                  className={`absolute left-1/2 w-[272px] transition-all duration-300 ${
-                    d === 0 ? 'top-[30px] z-[2] active:scale-[0.985]' : 'top-[30px] z-[1]'
+                  className={`absolute left-1/2 w-[314px] transition-all duration-300 ${
+                    d === 0 ? 'top-[47px] z-[2] active:scale-[0.985]' : 'top-[47px] z-[1]'
                   }`}
-                  style={{ marginLeft: '-136px', transform: t }}
+                  style={{ marginLeft: '-157px', transform: t }}
                 >
-                  <CardTile card={c} plain={d !== 0} />
+                  <div
+                    style={{
+                      width: 272,
+                      margin: '0 auto',
+                      transform: 'scale(1.154)',
+                      transformOrigin: 'center center',
+                    }}
+                  >
+                    <CardTile card={c} plain={d !== 0} />
+                  </div>
                 </button>
               );
             })}
