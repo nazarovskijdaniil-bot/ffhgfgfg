@@ -2,10 +2,54 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
-    />
+    <script>
+      /*
+       * Правило мобільного макета: телефони у портреті відкриваються
+       * з фіксованою шириною 430px, і браузер сам масштабує макет під
+       * екран. Деталі — у AGENTS.md. Не міняйте без причини.
+       */
+      (function () {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        document.head.appendChild(meta);
+
+        var mode = null;
+        function apply() {
+          var next = screen.width > 0 && screen.width <= 500 ? 'phone' : 'wide';
+          if (next === mode) return;
+          mode = next;
+          meta.content =
+            next === 'phone'
+              ? 'width=430, user-scalable=no, viewport-fit=cover'
+              : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+        }
+
+        apply();
+        window.addEventListener('orientationchange', function () {
+          setTimeout(apply, 100);
+        });
+        window.addEventListener('resize', apply);
+      })();
+    </script>
+    <script>
+      /*
+       * Тема до першого рендера React: світла/темна/як у системі.
+       * Щоб не було спалаху неправильної теми.
+       */
+      (function () {
+        try {
+          var mode = localStorage.getItem('mono-theme-mode') || 'system';
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('light', !dark);
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {
+          /* ignore */
+        }
+      })();
+    </script>
     <meta name="theme-color" content="#000000" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

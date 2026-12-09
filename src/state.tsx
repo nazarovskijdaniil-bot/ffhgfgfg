@@ -12,12 +12,16 @@ export type Screen =
   | 'savings'
   | 'market'
   | 'more'
+  | 'personal'
+  | 'appSettings'
   | 'home'
   | 'payments'
   | 'deposits'
   | 'cashback'
   | 'currency'
   | 'settings';
+
+export type ThemeMode = 'light' | 'dark' | 'system';
 
 /* ---------- Layout ---------- */
 

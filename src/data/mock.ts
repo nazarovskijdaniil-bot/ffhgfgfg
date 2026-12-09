@@ -4,9 +4,11 @@ const h = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
 
 export const USER = {
   name: 'Дмитро',
-  fullName: 'Дмитро Н.',
+  fullName: 'Дмитро Новак',
+  profileName: 'Дмитро Новак',
   initials: 'ДН',
-  phone: '+380 67 123 45 67',
+  phone: '+380 67 555 01 23',
+  email: 'demo.mono@example.com',
 };
 
 export const CARDS: Card[] = [
@@ -28,7 +30,7 @@ export const CARDS: Card[] = [
     name: 'Біла картка',
     number: '4874 •• 0962',
     balance: 19.87,
-    currency: 'EUR',
+    currency: 'UAH',
     exp: '03/28',
     full: '4874 6200 7741 0962',
     cvv: '207',

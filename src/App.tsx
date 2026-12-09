@@ -10,6 +10,8 @@ import { Settings } from './screens/Settings';
 import { Credits, Savings } from './screens/Credits';
 import { Market } from './screens/Market';
 import { More } from './screens/More';
+import { PersonalData } from './screens/PersonalData';
+import { AppSettings } from './screens/AppSettings';
 import { Sidebar } from './components/Sidebar';
 import { TabBar } from './components/TabBar';
 import { CardSheet } from './components/CardSheet';
@@ -22,13 +24,20 @@ import {
   useToastHost,
   useWindowWidth,
   type Screen,
+  type ThemeMode,
 } from './state';
 import { CARDS } from './data/mock';
 
-const MOBILE_ONLY: Screen[] = ['cards', 'credits', 'savings', 'market', 'more'];
+const MOBILE_ONLY: Screen[] = [
+  'cards',
+  'credits',
+  'savings',
+  'market',
+  'more',
+  'personal',
+  'appSettings',
+];
 const DESKTOP_ONLY: Screen[] = ['home', 'payments', 'deposits', 'cashback', 'currency', 'settings'];
-
-type Theme = 'light' | 'dark';
 
 export default function App() {
   const vw = useWindowWidth();
@@ -45,27 +54,47 @@ export default function App() {
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [toasts, push] = useToastHost();
   const [tabDark, setTabDark] = useState(false);
-  const [theme, setTheme] = useLocalBool('mono-dark-theme', true) as [boolean, (v: boolean) => void];
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('mono-theme-mode');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+    } catch {
+      /* ignore */
+    }
+    return 'system';
+  });
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  const dark = themeMode === 'system' ? systemDark : themeMode === 'dark';
 
   useEffect(() => {
-    const isDark = theme;
-    document.documentElement.style.background = isDark ? '#000' : '#f2f3f7';
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-      document.body.style.background = '#000';
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.body.style.background = '#f2f3f7';
+    try {
+      localStorage.setItem('mono-theme-mode', themeMode);
+    } catch {
+      /* ignore */
     }
-  }, [theme]);
+  }, [themeMode]);
 
   useEffect(() => {
-    if (session) {
-      setTheme(true); // Switch to dark theme when logged in
-    } else {
-      setTheme(false); // Switch to light theme on login screen
-    }
-  }, [session, setTheme]);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => setSystemDark(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('light', !dark);
+    root.classList.toggle('dark', dark);
+    const bg = dark ? '#000' : '#f2f3f7';
+    root.style.background = bg;
+    document.body.style.background = bg;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#000000' : '#f2f3f7');
+  }, [dark]);
 
   useEffect(() => {
     if (desktop && MOBILE_ONLY.includes(screen)) setScreen('home');
@@ -119,8 +148,18 @@ export default function App() {
         return <Market />;
       case 'more':
         return <More full={full} setFull={setFull} onLogout={logout} />;
+      case 'personal':
+        return <PersonalData onBack={() => go('cards')} />;
+      case 'appSettings':
+        return (
+          <AppSettings
+            onBack={() => go('cards')}
+            themeMode={themeMode}
+            onThemeMode={setThemeMode}
+          />
+        );
       default:
-        return <HomeCards onOpenCard={setOpenCardId} onTheme={setTabDark} />;
+        return <HomeCards onOpenCard={setOpenCardId} onTheme={setTabDark} go={go} />;
     }
   })();
 
@@ -165,7 +204,9 @@ export default function App() {
           ) : (
             <div className="min-h-screen">
               {mobileNode}
-              <TabBar screen={screen} go={go} dark={tabDark} />
+              {screen !== 'personal' && screen !== 'appSettings' && (
+                <TabBar screen={screen} go={go} dark={tabDark} />
+              )}
             </div>
           )}
 

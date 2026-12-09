@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CARDS, TXS } from '../data/mock';
+import { CARDS, TXS, USER } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
-import { useToast } from '../state';
+import { useToast, type Screen } from '../state';
 import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
+import { ProfileSheet } from '../components/ProfileSheet';
 
 const CARD_ORDER = ['white', 'black', 'eur', 'cashback', 'jar'];
 
@@ -53,14 +54,17 @@ const PRODUCTS = [
 export function HomeCards({
   onOpenCard,
   onTheme,
+  go,
 }: {
   onOpenCard: (id: string) => void;
   onTheme: (dark: boolean) => void;
+  go: (s: Screen) => void;
 }) {
   const toast = useToast();
   const [sel, setSel] = useState(0);
   const [allOpen, setAllOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const ordered = useMemo(
     () =>
@@ -127,13 +131,14 @@ export function HomeCards({
         {/* Шапка — иконки без подложек */}
         <div
           className="px-4 flex items-center gap-4 text-white"
-          style={{ paddingTop: 'calc(16px + env(safe-area-inset-top))' }}
+          style={{ paddingTop: 'calc(16px + var(--safe-top))' }}
         >
           <button
-            onClick={() => toast('🙂', 'Профіль — демо')}
-            className="w-[32px] h-[32px] rounded-full bg-white/15 grid place-items-center text-[12.8px] shrink-0"
+            onClick={() => setProfileOpen(true)}
+            aria-label="Профіль"
+            className="w-[32px] h-[32px] rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-[11px] font-bold text-white shrink-0 active:scale-95 transition-transform"
           >
-            🏋️
+            {USER.initials}
           </button>
           <button
             onClick={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
@@ -206,16 +211,14 @@ export function HomeCards({
             const dx = e.changedTouches[0].clientX - swipeX;
             setSwipeX(null);
             if (Math.abs(dx) < 40) return;
-            setSel((v) => (v + (dx < 0 ? 1 : -1) + ordered.length) % ordered.length);
+            setSel((v) => Math.min(ordered.length - 1, Math.max(0, v + (dx < 0 ? 1 : -1))));
           }}
         >
           <div className="absolute inset-0 [perspective:430px]">
             {/* мягкая тень под активной карткой */}
             <div className="absolute left-1/2 top-[112px] h-[46px] w-[250px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
             {ordered.map((c, i) => {
-              const len = ordered.length;
-              let d = (i - sel + len) % len;
-              if (d === len - 1) d = -1; // сосед слева через «круг»
+              const d = i - sel;
               if (Math.abs(d) > 1) return null;
               const t =
                 d === 0
@@ -280,24 +283,24 @@ export function HomeCards({
         </div>
 
         {/* ── операции ── */}
-        <div className="mx-[18px] mt-[13.3px] h-[290px] rounded-[28px] bg-[#272727] pt-[27.9px] overflow-hidden">
-          <div className="relative flex h-[22px] items-center justify-between px-[18.3px]">
-            <span className="text-[16.5px] font-bold leading-[22px] text-white">
+        <div className="mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] bg-[#272727] pt-[26px] overflow-hidden">
+          <div className="relative flex h-[21px] items-center justify-between px-[17px]">
+            <span className="text-[15.5px] font-bold leading-[20px] text-white">
               Операції
             </span>
             <button
               onClick={() => toast('🙂', 'Повна виписка — демо')}
-              className="absolute right-[16px] -top-[2.5px] h-[26.5px] flex items-center gap-[6px] rounded-full bg-[#32323a] px-[17px] text-[14px] font-medium text-[#b8b6f2] active:scale-95 transition-transform"
+              className="absolute right-[15px] -top-[2px] h-[25px] flex items-center gap-[5.5px] rounded-full bg-[#32323a] px-[16px] text-[13.2px] font-medium text-[#b8b6f2] active:scale-95 transition-transform"
             >
               Усі
-              <Icon name="chevron" size={9} />
+              <Icon name="chevron" size={8} />
             </button>
           </div>
 
-          <div className="mt-[29.6px]">
+          <div className="mt-[27px]">
             {items.length === 0 ? (
-              <div className="h-[180px] grid place-items-center">
-                <span className="text-[17px] font-medium text-white/60">
+              <div className="h-[170px] grid place-items-center">
+                <span className="text-[16px] font-medium text-white/60">
                   Тут буде ваша виписка 🏄
                 </span>
               </div>
@@ -313,30 +316,30 @@ export function HomeCards({
                         : `${tx.merchant} · ${tx.category} — демо-операція`,
                     )
                   }
-                  className="w-full h-[79.5px] flex items-start pl-[17.4px] pr-[18.3px] text-left active:opacity-70"
+                  className="w-full h-[74px] flex items-start pl-[16px] pr-[17px] text-left active:opacity-70"
                 >
                   <span
-                    className={`w-[43.3px] h-[43.3px] rounded-full grid place-items-center shrink-0 ${
+                    className={`w-[40px] h-[40px] rounded-full grid place-items-center shrink-0 ${
                       tx.merchant === 'OpenAI'
                         ? 'bg-white text-[#101014]'
                         : 'bg-white/10 text-white'
                     }`}
                   >
                     {tx.merchant === 'OpenAI' ? (
-                      <Icon name="openai" size={26} />
+                      <Icon name="openai" size={24} />
                     ) : (
-                      <span className="text-[20px]">{tx.emoji}</span>
+                      <span className="text-[19px]">{tx.emoji}</span>
                     )}
                   </span>
 
-                  <span className="flex-1 min-w-0 ml-[18.7px]">
-                    <span className="block text-[16.5px] font-medium leading-[21px] text-white truncate">
+                  <span className="flex-1 min-w-0 ml-[17px]">
+                    <span className="block text-[15.5px] font-medium leading-[20px] text-white truncate">
                       {tx.merchant}
                     </span>
                     {tx.declined ? (
-                      <span className="mt-[4.5px] flex items-center gap-[6.1px]">
-                        <span className="w-[16.8px] h-[16.8px] rounded-full bg-[#fb5a60] text-white grid place-items-center shrink-0">
-                          <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden>
+                      <span className="mt-[4px] flex items-center gap-[5.5px]">
+                        <span className="w-[15.5px] h-[15.5px] rounded-full bg-[#fb5a60] text-white grid place-items-center shrink-0">
+                          <svg width="8.5" height="8.5" viewBox="0 0 12 12" fill="none" aria-hidden>
                             <path
                               d="M2.5 2.5l7 7M9.5 2.5l-7 7"
                               stroke="currentColor"
@@ -345,19 +348,19 @@ export function HomeCards({
                             />
                           </svg>
                         </span>
-                        <span className="text-[14.7px] leading-[18px] text-[#aeaeae] truncate">
+                        <span className="text-[13.7px] leading-[17px] text-[#aeaeae] truncate">
                           Недостатньо коштів…
                         </span>
                       </span>
                     ) : (
-                      <span className="mt-[4.5px] block text-[14px] leading-[18px] text-[#aeaeae] truncate">
+                      <span className="mt-[4px] block text-[13px] leading-[17px] text-[#aeaeae] truncate">
                         {tx.category}
                       </span>
                     )}
                   </span>
 
                   <span
-                    className={`shrink-0 mt-[8px] text-[18.3px] font-medium num ${
+                    className={`shrink-0 mt-[7.5px] text-[17px] font-medium num ${
                       tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : 'text-white'
                     }`}
                   >
@@ -600,7 +603,7 @@ export function HomeCards({
           className="fixed inset-0 z-[60] flex flex-col fade-in"
           style={{
             background: 'linear-gradient(180deg,#281f3d 0%,#1b1528 55%,#141019 100%)',
-            paddingTop: 'calc(18px + env(safe-area-inset-top))',
+            paddingTop: 'calc(18px + var(--safe-top))',
           }}
         >
           <button
@@ -645,7 +648,7 @@ export function HomeCards({
 
           <div
             className="fixed bottom-0 inset-x-0 flex justify-center"
-            style={{ paddingBottom: 'calc(30px + env(safe-area-inset-bottom))' }}
+            style={{ paddingBottom: 'calc(30px + var(--safe-bottom))' }}
           >
             <button
               onClick={() => toast('🙂', 'Демо: нову картку не відкриваємо — ти й так міліонер')}
@@ -659,6 +662,19 @@ export function HomeCards({
           </div>
         </div>
       )}
+
+      <ProfileSheet
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        onPersonal={() => {
+          setProfileOpen(false);
+          go('personal');
+        }}
+        onSettings={() => {
+          setProfileOpen(false);
+          go('appSettings');
+        }}
+      />
     </div>
   );
 }

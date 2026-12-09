@@ -195,8 +195,8 @@ function MobileCardDetail({
       className="fixed inset-0 z-50 overflow-y-auto no-scrollbar fade-in"
       style={{
         background: 'linear-gradient(180deg,#2e3552 0%,#2a3149 45%,#232a41 100%)',
-        paddingTop: 'calc(14px + env(safe-area-inset-top))',
-        paddingBottom: 'calc(32px + env(safe-area-inset-bottom))',
+        paddingTop: 'calc(14px + var(--safe-top))',
+        paddingBottom: 'calc(32px + var(--safe-bottom))',
       }}
     >
       <button

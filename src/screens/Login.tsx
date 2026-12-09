@@ -23,23 +23,23 @@ export function Login({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="pin-screen bg-[#f7f7f9] flex flex-col px-6 pt-[max(20px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))]">
+    <div className="pin-screen bg-bg flex flex-col px-6 pt-[max(20px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))]">
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center max-w-[380px] w-full mx-auto">
-        <div className="pin-avatar rounded-full bg-[#dfe3e8] overflow-hidden ring-4 ring-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] grid place-items-center">
+        <div className="pin-avatar rounded-full bg-surface2 overflow-hidden ring-4 ring-surface shadow-[0_8px_24px_rgba(0,0,0,0.12)] grid place-items-center">
           🏋️
         </div>
 
-        <h1 className="pin-title font-bold text-[#16181d] text-center tracking-tight">
+        <h1 className="pin-title font-bold text-txt text-center tracking-tight">
           {greet}, Д. Н.!
         </h1>
-        <p className="mt-1.5 text-[15px] text-[#8e9297]">Уведіть ПІН-код</p>
+        <p className="mt-1.5 text-[15px] text-txt2">Уведіть ПІН-код</p>
 
         <div className={`pin-dots flex gap-4 ${error ? 'animate-[shake_0.4s]' : ''}`}>
           {[0, 1, 2, 3].map((i) => (
             <span
               key={i}
               className={`w-[14px] h-[14px] rounded-full transition-all ${
-                error ? 'bg-[#ff3b30]' : pin.length > i ? 'bg-[#16181d] scale-110' : 'bg-[#e2e3e7]'
+                error ? 'bg-[#ff3b30]' : pin.length > i ? 'bg-txt scale-110' : 'bg-line'
               }`}
             />
           ))}
@@ -50,7 +50,7 @@ export function Login({ onDone }: { onDone: () => void }) {
             <button
               key={d}
               onClick={() => press(d)}
-              className="pin-key rounded-full bg-[#f0f0f2] active:bg-[#e2e3e7] font-medium text-[#16181d] transition-colors justify-self-center"
+              className="pin-key rounded-full bg-surface active:bg-surface2 font-medium text-txt transition-colors justify-self-center"
             >
               {d}
             </button>
@@ -58,14 +58,14 @@ export function Login({ onDone }: { onDone: () => void }) {
           <span />
           <button
             onClick={() => press('0')}
-            className="pin-key rounded-full bg-[#f0f0f2] active:bg-[#e2e3e7] font-medium text-[#16181d] transition-colors justify-self-center"
+            className="pin-key rounded-full bg-surface active:bg-surface2 font-medium text-txt transition-colors justify-self-center"
           >
             0
           </button>
           <button
             onClick={() => setPin((p) => p.slice(0, -1))}
             aria-label="Видалити"
-            className="pin-key rounded-full grid place-items-center justify-self-center text-white bg-[#16181d] active:bg-[#2a2a2e] transition-colors"
+            className="pin-key rounded-full grid place-items-center justify-self-center text-bg bg-txt active:opacity-80 transition-opacity"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -74,8 +74,8 @@ export function Login({ onDone }: { onDone: () => void }) {
         </div>
       </div>
 
-      <button className="pin-forgot self-center text-[15px] text-[#16181d] py-2">Забули ПІН-код?</button>
-      <p className="pin-demo text-center text-[11px] text-[#b6b8bd] mt-0.5">Демо-копія для розваги</p>
+      <button className="pin-forgot self-center text-[15px] text-txt py-2">Забули ПІН-код?</button>
+      <p className="pin-demo text-center text-[11px] text-txt2 opacity-70 mt-0.5">Демо-копія для розваги</p>
     </div>
   );
 }

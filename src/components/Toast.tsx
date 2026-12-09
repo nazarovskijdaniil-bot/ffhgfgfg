@@ -4,7 +4,7 @@ export function ToastHost({ toasts }: { toasts: Toast[] }) {
   return (
     <div
       className="fixed inset-x-0 z-[100] flex flex-col items-center gap-2 px-3 pointer-events-none"
-      style={{ top: 'calc(10px + env(safe-area-inset-top))' }}
+      style={{ top: 'calc(10px + var(--safe-top))' }}
     >
       {toasts.map((t) => (
         <div
