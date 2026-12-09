@@ -53,12 +53,12 @@ const PRODUCTS = [
 
 export function HomeCards({
   onOpenCard,
-  onTheme,
   go,
+  dark,
 }: {
   onOpenCard: (id: string) => void;
-  onTheme: (dark: boolean) => void;
   go: (s: Screen) => void;
+  dark: boolean;
 }) {
   const toast = useToast();
   const [sel, setSel] = useState(0);
@@ -79,11 +79,6 @@ export function HomeCards({
   );
 
   useEffect(() => {
-    onTheme(true);
-    return () => onTheme(false);
-  }, [onTheme]);
-
-  useEffect(() => {
     if (!allOpen) return;
     const f = (e: KeyboardEvent) => e.key === 'Escape' && setAllOpen(false);
     window.addEventListener('keydown', f);
@@ -93,14 +88,41 @@ export function HomeCards({
   const [swipeX, setSwipeX] = useState<number | null>(null);
 
   const balanceStr = hidden ? '••••' : fmtDot(card.balance, s);
-  const lightFace = card.kind === 'white';
-  const GRADIENTS: Record<string, string> = {
-    white: 'linear-gradient(180deg,#4a3a7e 0%,#5446b8 28%,#5952d2 52%,#4c62e6 100%)',
+
+  const DARK_GRADIENTS: Record<string, string> = {
+    white:
+      'linear-gradient(180deg,#240f2f 0%,#281239 6%,#2e1646 10%,#331a53 14%,#381d60 18%,#362365 25%,#2d2763 35%,#232d62 45%,#1e264b 55%,#181c35 65%,#15151d 75%,#121212 88%)',
     black:
-      'linear-gradient(180deg,#463361 0%,#3d2b56 40%,#2a2144 78%,#201933 100%)',
-    navy: 'linear-gradient(180deg,#2c3a72 0%,#28407e 40%,#1f2f63 78%,#172242 100%)',
-    cashback: 'linear-gradient(180deg,#453a25 0%,#3c3222 40%,#292215 78%,#1d1810 100%)',
-    jar: 'linear-gradient(180deg,#1e5c45 0%,#17513f 40%,#0f3a2e 78%,#0a2a21 100%)',
+      'linear-gradient(180deg,#463361 0%,#3d2b56 40%,#2a2144 75%,#121212 88%)',
+    navy:
+      'linear-gradient(180deg,#1d052d 0%,#2b0a39 6%,#360e43 10%,#441250 14%,#52175b 18%,#571a5f 25%,#541b5f 35%,#4e1b5b 45%,#3d1945 55%,#2d1632 65%,#1a121d 75%,#121212 88%)',
+    cashback:
+      'linear-gradient(180deg,#170748 0%,#240c58 6%,#321168 10%,#3c1778 14%,#4a1c88 18%,#541d92 25%,#581f94 35%,#5a1891 45%,#46196f 55%,#311648 65%,#1f1327 75%,#121212 88%)',
+    jar: 'linear-gradient(180deg,#1e5c45 0%,#17513f 40%,#0f3a2e 75%,#121212 88%)',
+  };
+
+  const LIGHT_GRADIENTS: Record<string, string> = {
+    white:
+      'linear-gradient(180deg,#4a255a 0%,#532c6d 4%,#59337e 7%,#613992 10%,#6a40a4 13%,#6548b2 18%,#5651b8 25%,#465bc2 32%,#7383d0 39%,#9fabde 46%,#ccd2ea 52%,#e5e8f1 58%,#ffffff 66%)',
+    black:
+      'linear-gradient(180deg,#2c2c34 0%,#3b3b48 12%,#5c5c6d 28%,#8b8b9b 44%,#c0c0c9 58%,#e8e8ec 68%,#ffffff 78%)',
+    navy:
+      'linear-gradient(180deg,#290b45 0%,#3d1355 4%,#511d68 7%,#662579 10%,#7a2f8a 13%,#8a3998 18%,#9146a1 25%,#9550a5 32%,#af7dbf 39%,#c3a8d4 46%,#d7d2e8 52%,#e5e8f1 58%,#ffffff 66%)',
+    cashback:
+      'linear-gradient(180deg,#28116d 0%,#381684 4%,#461c97 7%,#5722ab 10%,#6827c1 13%,#772ccf 18%,#8235d3 25%,#8c39d6 32%,#a76ce2 39%,#bf9de7 46%,#d7ccee 52%,#e5e8f1 58%,#ffffff 66%)',
+    jar:
+      'linear-gradient(180deg,#0f3a2e 0%,#1e5c45 12%,#2f8a6a 30%,#6bb89a 46%,#a8d8c4 58%,#d9eee5 68%,#ffffff 78%)',
+  };
+
+  const gradients = dark ? DARK_GRADIENTS : LIGHT_GRADIENTS;
+  const th = {
+    page: dark ? '#121212' : '#ffffff',
+    card: dark ? 'bg-[#272727]' : 'bg-[#f7f8fa] ring-1 ring-black/[0.03]',
+    text: dark ? 'text-white' : 'text-[#16181d]',
+    sub: dark ? 'text-[#aeaeae]' : 'text-[#8e9297]',
+    tile: dark ? 'bg-[#343434]' : 'bg-[#eef0f5]',
+    line: dark ? 'bg-white/20' : 'bg-black/10',
+    chip: 'bg-black/20 text-white',
   };
   const bigFont = balanceStr.length > 11 ? 'text-[36px]' : 'text-[42px]';
   const actions: { key: string; label: string }[] =
@@ -118,12 +140,15 @@ export function HomeCards({
         ];
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#121212]">
-      {Object.entries(GRADIENTS).map(([kind, bg]) => (
+    <div
+      className="relative min-h-screen flex flex-col"
+      style={{ background: th.page }}
+    >
+      {Object.entries(gradients).map(([kind, bg]) => (
         <div
           key={kind}
           aria-hidden
-          className="pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] transition-opacity duration-700 ease-out"
           style={{ background: bg, opacity: card.kind === kind ? 1 : 0 }}
         />
       ))}
@@ -248,7 +273,7 @@ export function HomeCards({
         <div className="flex justify-center mt-3">
           <button
             onClick={() => setAllOpen(true)}
-            className="flex items-center gap-2 bg-[#453d68]/70 backdrop-blur rounded-full px-4 py-2 text-white text-[14px] font-medium active:scale-[0.97] transition-transform"
+            className={`flex items-center gap-2 backdrop-blur rounded-full px-4 py-2 text-[14px] font-medium active:scale-[0.97] transition-transform ${th.chip}`}
           >
             <Icon name="tabCards" size={15} />
             Усі картки
@@ -273,7 +298,7 @@ export function HomeCards({
               />
               <span
                 className={`text-[14px] leading-[1.25] font-medium text-center whitespace-pre-line ${
-                  lightFace ? 'text-[#241d45]' : 'text-white/95'
+                  dark ? 'text-white/95' : 'text-[#16181d]'
                 }`}
               >
                 {a.label}
@@ -283,14 +308,16 @@ export function HomeCards({
         </div>
 
         {/* ── операции ── */}
-        <div className="mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] bg-[#272727] pt-[26px] overflow-hidden">
+        <div className={`mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
-            <span className="text-[15.5px] font-bold leading-[20px] text-white">
+            <span className={`text-[15.5px] font-bold leading-[20px] ${th.text}`}>
               Операції
             </span>
             <button
               onClick={() => toast('🙂', 'Повна виписка — демо')}
-              className="absolute right-[15px] -top-[2px] h-[25px] flex items-center gap-[5.5px] rounded-full bg-[#32323a] px-[16px] text-[13.2px] font-medium text-[#b8b6f2] active:scale-95 transition-transform"
+              className={`absolute right-[15px] -top-[2px] h-[25px] flex items-center gap-[5.5px] rounded-full px-[16px] text-[13.2px] font-medium active:scale-95 transition-transform ${
+                dark ? 'bg-[#32323a] text-[#b8b6f2]' : 'bg-[#e9ebf5] text-[#5b4bb5]'
+              }`}
             >
               Усі
               <Icon name="chevron" size={8} />
@@ -300,7 +327,7 @@ export function HomeCards({
           <div className="mt-[27px]">
             {items.length === 0 ? (
               <div className="h-[170px] grid place-items-center">
-                <span className="text-[16px] font-medium text-white/60">
+                <span className={`text-[16px] font-medium ${th.sub}`}>
                   Тут буде ваша виписка 🏄
                 </span>
               </div>
@@ -321,8 +348,10 @@ export function HomeCards({
                   <span
                     className={`w-[40px] h-[40px] rounded-full grid place-items-center shrink-0 ${
                       tx.merchant === 'OpenAI'
-                        ? 'bg-white text-[#101014]'
-                        : 'bg-white/10 text-white'
+                        ? `bg-white text-[#101014] ${dark ? '' : 'ring-1 ring-black/[0.06]'}`
+                        : dark
+                          ? 'bg-white/10 text-white'
+                          : 'bg-[#eef0f5] text-[#16181d]'
                     }`}
                   >
                     {tx.merchant === 'OpenAI' ? (
@@ -333,7 +362,7 @@ export function HomeCards({
                   </span>
 
                   <span className="flex-1 min-w-0 ml-[17px]">
-                    <span className="block text-[15.5px] font-medium leading-[20px] text-white truncate">
+                    <span className={`block text-[15.5px] font-medium leading-[20px] truncate ${th.text}`}>
                       {tx.merchant}
                     </span>
                     {tx.declined ? (
@@ -348,12 +377,12 @@ export function HomeCards({
                             />
                           </svg>
                         </span>
-                        <span className="text-[13.7px] leading-[17px] text-[#aeaeae] truncate">
+                        <span className={`text-[13.7px] leading-[17px] truncate ${th.sub}`}>
                           Недостатньо коштів…
                         </span>
                       </span>
                     ) : (
-                      <span className="mt-[4px] block text-[13px] leading-[17px] text-[#aeaeae] truncate">
+                      <span className={`mt-[4px] block text-[13px] leading-[17px] truncate ${th.sub}`}>
                         {tx.category}
                       </span>
                     )}
@@ -361,7 +390,7 @@ export function HomeCards({
 
                   <span
                     className={`shrink-0 mt-[7.5px] text-[17px] font-medium num ${
-                      tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : 'text-white'
+                      tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : th.text
                     }`}
                   >
                     {tx.amount < 0 ? '-' : '+'}
@@ -380,13 +409,13 @@ export function HomeCards({
             background: 'linear-gradient(90deg,#8a12ff 0%,#4b3cff 48%,#00e0c6 100%)',
           }}
         >
-          <div className="h-full rounded-[20px] bg-[#272727] grid grid-cols-2 items-center">
+          <div className={`h-full rounded-[20px] grid grid-cols-2 items-center ${th.card}`}>
             <button
               onClick={() => toast('🏦', 'Ліміти та обмеження — демо')}
               className="flex h-full items-center pl-[36.7px] pr-[6px] text-left active:opacity-70"
             >
               <Icon name="bank" size={26} className="text-[#a13dff] shrink-0 -translate-y-[2px]" />
-              <span className="ml-[11.5px] text-[14px] font-medium leading-[16px] text-white whitespace-pre-line">
+              <span className={`ml-[11.5px] text-[14px] font-medium leading-[16px] whitespace-pre-line ${th.text}`}>
                 {'Ліміти та\nобмеження'}
               </span>
             </button>
@@ -394,9 +423,9 @@ export function HomeCards({
               onClick={() => toast('🌍', 'Тим, хто за кордоном — демо')}
               className="relative flex h-full items-center pl-[12.1px] pr-[6px] text-left active:opacity-70"
             >
-              <span className="absolute left-0 top-1/2 h-[37px] w-px -translate-y-1/2 bg-white/20" />
+              <span className={`absolute left-0 top-1/2 h-[37px] w-px -translate-y-1/2 ${th.line}`} />
               <Icon name="globe" size={26} className="text-[#00cbb0] shrink-0" />
-              <span className="ml-[9.1px] text-[14px] font-medium leading-[16px] text-white whitespace-pre-line">
+              <span className={`ml-[9.1px] text-[14px] font-medium leading-[16px] whitespace-pre-line ${th.text}`}>
                 {'Тим, хто за\nкордоном'}
               </span>
             </button>
@@ -404,12 +433,12 @@ export function HomeCards({
         </div>
 
         {/* ── корисне ── */}
-        <div className="mx-[18px] mt-[18.2px] rounded-[28px] bg-[#272727] px-[17.4px] pt-[17px] pb-[20px]">
-          <h2 className="pl-[1.5px] text-[18.9px] font-bold leading-[24px] text-white">
+        <div className={`mx-[18px] mt-[18.2px] rounded-[28px] px-[17.4px] pt-[17px] pb-[20px] ${th.card}`}>
+          <h2 className={`pl-[1.5px] text-[18.9px] font-bold leading-[24px] ${th.text}`}>
             Корисне
           </h2>
 
-          <div className="mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] bg-[#343434]">
+          <div className={`mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] ${th.tile}`}>
             <button
               onClick={() => toast('💵', 'Курси валют — демо')}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
@@ -420,8 +449,8 @@ export function HomeCards({
                 className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
-                <span className="block text-[13.5px] leading-[13px] text-[#a2a2a2]">Долар</span>
-                <span className="block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] text-white num whitespace-nowrap max-[340px]:text-[12.5px]">
+                <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Долар</span>
+                <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
                   45.43 / 45.83
                 </span>
               </span>
@@ -436,8 +465,8 @@ export function HomeCards({
                 className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
-                <span className="block text-[13.5px] leading-[13px] text-[#a2a2a2]">Євро</span>
-                <span className="block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] text-white num whitespace-nowrap max-[340px]:text-[12.5px]">
+                <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Євро</span>
+                <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
                   50.25 / 50.95
                 </span>
               </span>
@@ -456,12 +485,12 @@ export function HomeCards({
               <button
                 key={t.label}
                 onClick={() => toast('🙂', `${t.label} — демо`)}
-                className="h-[124.6px] rounded-[17px] bg-[#343434] flex flex-col items-center pt-[21.2px] active:scale-[0.98] transition-transform"
+                className={`h-[124.6px] rounded-[17px] flex flex-col items-center pt-[21.2px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
                 <span style={{ color: t.color }}>
                   <Icon name={t.icon} size={30} />
                 </span>
-                <span className="mt-[16px] text-[14px] font-medium leading-[17.7px] text-white text-center">
+                <span className={`mt-[16px] text-[14px] font-medium leading-[17.7px] text-center ${th.text}`}>
                   {t.label}
                 </span>
               </button>
@@ -479,10 +508,10 @@ export function HomeCards({
               <button
                 key={t.label}
                 onClick={() => toast('📄', `${t.label} — демо`)}
-                className="h-[75.4px] rounded-[17px] bg-[#343434] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform"
+                className={`h-[75.4px] rounded-[17px] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
                 <img src={`/img/mono/${t.img}`} alt="" className="h-[24px] w-auto object-contain" />
-                <span className="mt-[8px] text-[15px] font-medium leading-[18px] text-white text-center">
+                <span className={`mt-[8px] text-[15px] font-medium leading-[18px] text-center ${th.text}`}>
                   {t.label}
                 </span>
               </button>
@@ -491,8 +520,8 @@ export function HomeCards({
         </div>
 
         {/* ── маркет ── */}
-        <div className="mx-[18px] mt-[20.6px] rounded-[28px] bg-[#272727] pt-[13.4px] pb-[17.4px]">
-          <h2 className="px-[18px] text-[16.5px] font-bold leading-[22px] text-white flex items-center gap-[7px]">
+        <div className={`mx-[18px] mt-[20.6px] rounded-[28px] pt-[13.4px] pb-[17.4px] ${th.card}`}>
+          <h2 className={`px-[18px] text-[16.5px] font-bold leading-[22px] flex items-center gap-[7px] ${th.text}`}>
             В маркеті від 10 платежів на все
             <span className="text-[19px] leading-none">😺</span>
           </h2>
@@ -512,16 +541,16 @@ export function HomeCards({
                     className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
                   />
                 ) : (
-                  <span className="h-[61.8px] w-[61.4px] rounded-[14px] bg-[#343434]" />
+                  <span className={`h-[61.8px] w-[61.4px] rounded-[14px] ${th.tile}`} />
                 )}
-                <span className="mt-[9.5px] relative -top-[0.3px] block w-[95.3px] h-[41.35px] shrink-0 text-[11.8px] font-medium leading-[16.5px] tracking-[-0.01em] text-white text-center whitespace-pre-line">
+                <span className={`mt-[9.5px] relative -top-[0.3px] block w-[95.3px] h-[41.35px] shrink-0 text-[11.8px] font-medium leading-[16.5px] tracking-[-0.01em] text-center whitespace-pre-line ${th.text}`}>
                   {c.label}
                 </span>
               </button>
             ))}
           </div>
 
-          <h2 className="px-[18px] mt-[7.1px] text-[16.5px] font-bold leading-[22px] text-white flex items-center gap-[6px]">
+          <h2 className={`px-[18px] mt-[7.1px] text-[16.5px] font-bold leading-[22px] flex items-center gap-[6px] ${th.text}`}>
             Найгарячіше на Маркеті
             <span className="text-[18px] leading-none">🔥</span>
           </h2>
@@ -551,7 +580,7 @@ export function HomeCards({
                   )}
                 </span>
 
-                <span className="mt-[9.3px] block h-[32.7px] text-[12.2px] font-medium leading-[16.4px] text-white">
+                <span className={`mt-[9.3px] block h-[32.7px] text-[12.2px] font-medium leading-[16.4px] ${th.text}`}>
                   {p.name}
                 </span>
 
@@ -573,7 +602,7 @@ export function HomeCards({
                   ))}
                 </span>
 
-                <span className="mt-[8.4px] block text-[17.8px] font-semibold leading-[21px] text-white num">
+                <span className={`mt-[8.4px] block text-[17.8px] font-semibold leading-[21px] num ${th.text}`}>
                   {p.price.toLocaleString('uk-UA')} ₴
                 </span>
 

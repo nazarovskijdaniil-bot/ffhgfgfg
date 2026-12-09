@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { BootSplash } from './components/BootSplash';
 import './styles/global.css';
 
 /* PWA: поводимось як застосунок, а не як звичайна веб-сторінка */
@@ -26,6 +27,7 @@ if (typeof window !== 'undefined') {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <BootSplash />
     <App />
   </StrictMode>,
 );

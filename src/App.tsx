@@ -53,7 +53,6 @@ export default function App() {
   );
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [toasts, push] = useToastHost();
-  const [tabDark, setTabDark] = useState(false);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('mono-theme-mode');
@@ -118,7 +117,6 @@ export default function App() {
   }, [session, push]);
 
   const go = useCallback((s: Screen) => {
-    setTabDark(false);
     setScreen(s);
   }, []);
   const logout = useCallback(() => {
@@ -159,7 +157,7 @@ export default function App() {
           />
         );
       default:
-        return <HomeCards onOpenCard={setOpenCardId} onTheme={setTabDark} go={go} />;
+        return <HomeCards onOpenCard={setOpenCardId} go={go} dark={dark} />;
     }
   })();
 
@@ -205,7 +203,7 @@ export default function App() {
             <div className="min-h-screen">
               {mobileNode}
               {screen !== 'personal' && screen !== 'appSettings' && (
-                <TabBar screen={screen} go={go} dark={tabDark} />
+                <TabBar screen={screen} go={go} dark={dark} />
               )}
             </div>
           )}
