@@ -1,13 +1,14 @@
 /* monobank PWA service worker: network-first, offline fallback */
-const CACHE = 'mono-pwa-v1';
+const BASE = new URL('./', self.location).pathname;
+const CACHE = 'mono-pwa-v2';
 const CORE = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icons/apple-touch-icon.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  BASE,
+  `${BASE}index.html`,
+  `${BASE}manifest.webmanifest`,
+  `${BASE}favicon.svg`,
+  `${BASE}icons/apple-touch-icon.png`,
+  `${BASE}icons/icon-192.png`,
+  `${BASE}icons/icon-512.png`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -54,7 +55,11 @@ self.addEventListener('fetch', (event) => {
         });
         if (cached) return cached;
         if (request.mode === 'navigate') {
-          return (await caches.match('/index.html')) || (await caches.match('/')) || Response.error();
+          return (
+            (await caches.match(`${BASE}index.html`)) ||
+            (await caches.match(BASE)) ||
+            Response.error()
+          );
         }
         return Response.error();
       }),

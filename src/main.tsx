@@ -18,7 +18,7 @@ if (typeof window !== 'undefined') {
   // service worker — встановлення PWA та робота офлайн
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
         /* у звичайному http-браузері SW недоступний — це нормально */
       });
     });

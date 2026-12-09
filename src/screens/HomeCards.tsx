@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { CARDS, TXS, USER } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
@@ -7,43 +7,43 @@ import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
 import { ProfileSheet } from '../components/ProfileSheet';
 
-const CARD_ORDER = ['white', 'black', 'eur', 'cashback', 'jar'];
+const CARD_ORDER = ['white', 'eur', 'cashback', 'black', 'jar'];
 
 const ACT_IMGS: Record<string, string> = {
-  transfer: '/img/mono/ic-act-transfer.webp',
-  iban: '/img/mono/ic-act-iban.webp',
-  euro: '/img/mono/ic-act-euro.webp',
-  other: '/img/mono/ic-act-other.webp',
+  transfer: 'img/mono/ic-act-transfer.webp',
+  iban: 'img/mono/ic-act-iban.webp',
+  euro: 'img/mono/ic-act-euro.webp',
+  other: 'img/mono/ic-act-other.webp',
 };
 
 const CATEGORIES = [
-  { img: 'cat-phone.png', label: 'Смартфони та\nгаджети' },
-  { img: 'cat-appliances.png', label: 'Побутова\nтехніка' },
-  { img: 'cat-power.png', label: 'Електро-\nживлення' },
-  { img: 'cat-sport.png', label: 'Спорт та\nтренажери' },
-  { img: 'cat-laptops.png', label: "Ноутбуки та\nкомп'ютери" },
-  { img: 'cat-tv.png', label: 'ТВ, Аудіо та\nФото' },
-  { img: 'cat-tires.png', label: 'Шини та\nавтовари' },
+  { img: 'cat-phone.png', label: 'РЎРјР°СЂС‚С„РѕРЅРё С‚Р°\nРіР°РґР¶РµС‚Рё' },
+  { img: 'cat-appliances.png', label: 'РџРѕР±СѓС‚РѕРІР°\nС‚РµС…РЅС–РєР°' },
+  { img: 'cat-power.png', label: 'Р•Р»РµРєС‚СЂРѕ-\nР¶РёРІР»РµРЅРЅСЏ' },
+  { img: 'cat-sport.png', label: 'РЎРїРѕСЂС‚ С‚Р°\nС‚СЂРµРЅР°Р¶РµСЂРё' },
+  { img: 'cat-laptops.png', label: "РќРѕСѓС‚Р±СѓРєРё С‚Р°\nРєРѕРјРї'СЋС‚РµСЂРё" },
+  { img: 'cat-tv.png', label: 'РўР’, РђСѓРґС–Рѕ С‚Р°\nР¤РѕС‚Рѕ' },
+  { img: 'cat-tires.png', label: 'РЁРёРЅРё С‚Р°\nР°РІС‚РѕРІР°СЂРё' },
 ];
 
 const PRODUCTS = [
   {
     img: 'prod-iphone1.png',
-    name: 'Смартфон Apple iPhone 18 Pro 512 GB…',
+    name: 'РЎРјР°СЂС‚С„РѕРЅ Apple iPhone 18 Pro 512 GBвЂ¦',
     price: 90_999,
     per10: 9_100,
     colors: ['#4d222c', '#9aa9c5', '#d7d5da', '#2d2e33'],
   },
   {
     img: 'prod-iphone2.png',
-    name: 'Смартфон Apple iPhone 18 Pro Max 25…',
+    name: 'РЎРјР°СЂС‚С„РѕРЅ Apple iPhone 18 Pro Max 25вЂ¦',
     price: 84_999,
     per10: 8_500,
     colors: ['#4d222c', '#9aa9c5', '#d7d5da', '#2d2e33'],
   },
   {
     img: 'prod-power-visible.png',
-    name: 'Зарядна станція EnerGen 2000, домашня…',
+    name: 'Р—Р°СЂСЏРґРЅР° СЃС‚Р°РЅС†С–СЏ EnerGen 2000, РґРѕРјР°С€РЅСЏвЂ¦',
     price: 69_999,
     per10: 7_000,
     colors: ['#3d3d45', '#8d8f96', '#d2d2d6', '#25262b'],
@@ -87,7 +87,7 @@ export function HomeCards({
 
   const [swipeX, setSwipeX] = useState<number | null>(null);
 
-  const balanceStr = hidden ? '••••' : fmtDot(card.balance, s);
+  const balanceStr = hidden ? 'вЂўвЂўвЂўвЂў' : fmtDot(card.balance, s);
 
   const DARK_GRADIENTS: Record<string, string> = {
     white:
@@ -115,6 +115,14 @@ export function HomeCards({
   };
 
   const gradients = dark ? DARK_GRADIENTS : LIGHT_GRADIENTS;
+  const [prevKind, setPrevKind] = useState(card.kind);
+
+  useEffect(() => {
+    if (prevKind === card.kind) return;
+    const t = setTimeout(() => setPrevKind(card.kind), 380);
+    return () => clearTimeout(t);
+  }, [card.kind, prevKind]);
+
   const th = {
     page: dark ? '#121212' : '#ffffff',
     card: dark ? 'bg-[#272727]' : 'bg-[#f7f8fa] ring-1 ring-black/[0.03]',
@@ -128,15 +136,15 @@ export function HomeCards({
   const actions: { key: string; label: string }[] =
     card.currency === 'EUR'
       ? [
-          { key: 'transfer', label: 'Переказати\nна картку' },
-          { key: 'iban', label: 'Платіж\nза IBAN' },
-          { key: 'euro', label: 'Купити\nєвро' },
-          { key: 'other', label: 'Інші\nплатежі' },
+          { key: 'transfer', label: 'РџРµСЂРµРєР°Р·Р°С‚Рё\nРЅР° РєР°СЂС‚РєСѓ' },
+          { key: 'iban', label: 'РџР»Р°С‚С–Р¶\nР·Р° IBAN' },
+          { key: 'euro', label: 'РљСѓРїРёС‚Рё\nС”РІСЂРѕ' },
+          { key: 'other', label: 'Р†РЅС€С–\nРїР»Р°С‚РµР¶С–' },
         ]
       : [
-          { key: 'transfer', label: 'Переказати\nна картку' },
-          { key: 'iban', label: 'Платіж\nза IBAN' },
-          { key: 'other', label: 'Інші\nплатежі' },
+          { key: 'transfer', label: 'РџРµСЂРµРєР°Р·Р°С‚Рё\nРЅР° РєР°СЂС‚РєСѓ' },
+          { key: 'iban', label: 'РџР»Р°С‚С–Р¶\nР·Р° IBAN' },
+          { key: 'other', label: 'Р†РЅС€С–\nРїР»Р°С‚РµР¶С–' },
         ];
 
   return (
@@ -144,33 +152,38 @@ export function HomeCards({
       className="relative min-h-screen flex flex-col"
       style={{ background: th.page }}
     >
-      {Object.entries(gradients).map(([kind, bg]) => (
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh]"
+        style={{ background: gradients[card.kind] }}
+      />
+      {prevKind !== card.kind && (
         <div
-          key={kind}
+          key={prevKind}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] transition-opacity duration-700 ease-out"
-          style={{ background: bg, opacity: card.kind === kind ? 1 : 0 }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] gradient-fade-out"
+          style={{ background: gradients[prevKind] }}
         />
-      ))}
+      )}
       <div className="relative mx-auto w-full max-w-[430px] pb-[138.5px]">
-        {/* Шапка — иконки без подложек */}
+        {/* РЁР°РїРєР° вЂ” РёРєРѕРЅРєРё Р±РµР· РїРѕРґР»РѕР¶РµРє */}
         <div
           className="px-4 flex items-center gap-4 text-white"
           style={{ paddingTop: 'calc(16px + var(--safe-top))' }}
         >
           <button
             onClick={() => setProfileOpen(true)}
-            aria-label="Профіль"
+            aria-label="РџСЂРѕС„С–Р»СЊ"
             className="w-[32px] h-[32px] rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-[11px] font-bold text-white shrink-0 active:scale-95 transition-transform"
           >
             {USER.initials}
           </button>
           <button
-            onClick={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
+            onClick={() => toast('вњ€пёЏ', 'Telegram-Р±РѕС‚: РЅРѕРІС– РїРѕРІС–РґРѕРјР»РµРЅРЅСЏ (РґРµРјРѕ)')}
             className="shrink-0 active:scale-95 transition-transform"
           >
             <img
-              src="/img/mono/ic-tg.avif"
+              src="img/mono/ic-tg.avif"
               alt=""
               draggable={false}
               className="w-[28px] h-[28px] object-contain"
@@ -178,24 +191,24 @@ export function HomeCards({
           </button>
           <div className="flex-1" />
           <button
-            onClick={() => toast('🎁', 'Кешбэк нараховується щомісяця (демо)')}
+            onClick={() => toast('рџЋЃ', 'РљРµС€Р±СЌРє РЅР°СЂР°С…РѕРІСѓС”С‚СЊСЃСЏ С‰РѕРјС–СЃСЏС†СЏ (РґРµРјРѕ)')}
             className="relative flex items-center gap-2 shrink-0 active:scale-95 transition-transform"
           >
             <img
-              src="/img/mono/ic-gift.webp"
+              src="img/mono/ic-gift.webp"
               alt=""
               draggable={false}
               className="w-[26px] h-[26px] object-contain"
             />
-            <span className="text-[19px] font-semibold num">3.60 ₴</span>
+            <span className="text-[19px] font-semibold num">3.60 в‚ґ</span>
           </button>
           <span className="w-px h-[22px] bg-white/25 shrink-0" />
           <button
-            onClick={() => toast('🐱', 'Мяу. Це демо')}
+            onClick={() => toast('рџђ±', 'РњСЏСѓ. Р¦Рµ РґРµРјРѕ')}
             className="shrink-0 active:scale-95 transition-transform"
           >
             <img
-              src="/img/mono/ic-cat.webp"
+              src="img/mono/ic-cat.webp"
               alt=""
               draggable={false}
               className="w-[24px] h-[24px] object-contain"
@@ -206,7 +219,7 @@ export function HomeCards({
             className="shrink-0 active:scale-95 transition-transform"
           >
             <img
-              src="/img/mono/ic-chart.webp"
+              src="img/mono/ic-chart.webp"
               alt=""
               draggable={false}
               className="w-[24px] h-[24px] object-contain"
@@ -214,10 +227,10 @@ export function HomeCards({
           </button>
         </div>
 
-        {/* Баланс */}
+        {/* Р‘Р°Р»Р°РЅСЃ */}
         <div className="mt-[75px] flex items-center justify-center gap-3 px-4">
           <button
-            onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
+            onClick={() => toast('рџ™‚', 'Р”РµРјРѕ: РїРѕРїРѕРІРЅРµРЅРЅСЏ РЅРµРґРѕСЃС‚СѓРїРЅРµ')}
             className="w-8 h-8 rounded-full bg-white/25 grid place-items-center text-white active:scale-95 transition-transform shrink-0"
           >
             <Icon name="plus" size={14} />
@@ -227,7 +240,7 @@ export function HomeCards({
           </span>
         </div>
 
-        {/* 3D-карусель */}
+        {/* 3D-РєР°СЂСѓСЃРµР»СЊ */}
         <div
           className="relative mt-2 h-[152px] overflow-x-clip"
           onTouchStart={(e) => setSwipeX(e.touches[0].clientX)}
@@ -240,7 +253,7 @@ export function HomeCards({
           }}
         >
           <div className="absolute inset-0 [perspective:430px]">
-            {/* мягкая тень под активной карткой */}
+            {/* РјСЏРіРєР°СЏ С‚РµРЅСЊ РїРѕРґ Р°РєС‚РёРІРЅРѕР№ РєР°СЂС‚РєРѕР№ */}
             <div className="absolute left-1/2 top-[112px] h-[46px] w-[250px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
             {ordered.map((c, i) => {
               const d = i - sel;
@@ -269,25 +282,25 @@ export function HomeCards({
           </div>
         </div>
 
-        {/* Усі картки */}
+        {/* РЈСЃС– РєР°СЂС‚РєРё */}
         <div className="flex justify-center mt-3">
           <button
             onClick={() => setAllOpen(true)}
             className={`flex items-center gap-2 backdrop-blur rounded-full px-4 py-2 text-[14px] font-medium active:scale-[0.97] transition-transform ${th.chip}`}
           >
             <Icon name="tabCards" size={15} />
-            Усі картки
+            РЈСЃС– РєР°СЂС‚РєРё
           </button>
         </div>
 
-        {/* Быстрые действия — тёмные круги */}
+        {/* Р‘С‹СЃС‚СЂС‹Рµ РґРµР№СЃС‚РІРёСЏ вЂ” С‚С‘РјРЅС‹Рµ РєСЂСѓРіРё */}
         <div
           className={`mt-6 px-4 grid gap-3 ${actions.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}
         >
           {actions.map((a) => (
             <button
               key={a.key}
-              onClick={() => toast('🙂', 'Демо: платіж недоступний')}
+              onClick={() => toast('рџ™‚', 'Р”РµРјРѕ: РїР»Р°С‚С–Р¶ РЅРµРґРѕСЃС‚СѓРїРЅРёР№')}
               className="flex flex-col items-center gap-3 active:scale-[0.95] transition-transform"
             >
               <img
@@ -307,19 +320,19 @@ export function HomeCards({
           ))}
         </div>
 
-        {/* ── операции ── */}
+        {/* в”Ђв”Ђ РѕРїРµСЂР°С†РёРё в”Ђв”Ђ */}
         <div className={`mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
             <span className={`text-[15.5px] font-bold leading-[20px] ${th.text}`}>
-              Операції
+              РћРїРµСЂР°С†С–С—
             </span>
             <button
-              onClick={() => toast('🙂', 'Повна виписка — демо')}
+              onClick={() => toast('рџ™‚', 'РџРѕРІРЅР° РІРёРїРёСЃРєР° вЂ” РґРµРјРѕ')}
               className={`absolute right-[15px] -top-[2px] h-[25px] flex items-center gap-[5.5px] rounded-full px-[16px] text-[13.2px] font-medium active:scale-95 transition-transform ${
                 dark ? 'bg-[#32323a] text-[#b8b6f2]' : 'bg-[#e9ebf5] text-[#5b4bb5]'
               }`}
             >
-              Усі
+              РЈСЃС–
               <Icon name="chevron" size={8} />
             </button>
           </div>
@@ -328,7 +341,7 @@ export function HomeCards({
             {items.length === 0 ? (
               <div className="h-[170px] grid place-items-center">
                 <span className={`text-[16px] font-medium ${th.sub}`}>
-                  Тут буде ваша виписка 🏄
+                  РўСѓС‚ Р±СѓРґРµ РІР°С€Р° РІРёРїРёСЃРєР° рџЏ„
                 </span>
               </div>
             ) : (
@@ -337,10 +350,10 @@ export function HomeCards({
                   key={tx.id}
                   onClick={() =>
                     toast(
-                      tx.declined ? '⚠️' : tx.emoji,
+                      tx.declined ? 'вљ пёЏ' : tx.emoji,
                       tx.declined
-                        ? `${tx.merchant} — відхилено: недостатньо коштів (демо)`
-                        : `${tx.merchant} · ${tx.category} — демо-операція`,
+                        ? `${tx.merchant} вЂ” РІС–РґС…РёР»РµРЅРѕ: РЅРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РєРѕС€С‚С–РІ (РґРµРјРѕ)`
+                        : `${tx.merchant} В· ${tx.category} вЂ” РґРµРјРѕ-РѕРїРµСЂР°С†С–СЏ`,
                     )
                   }
                   className="w-full h-[74px] flex items-start pl-[16px] pr-[17px] text-left active:opacity-70"
@@ -378,7 +391,7 @@ export function HomeCards({
                           </svg>
                         </span>
                         <span className={`text-[13.7px] leading-[17px] truncate ${th.sub}`}>
-                          Недостатньо коштів…
+                          РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РєРѕС€С‚С–РІвЂ¦
                         </span>
                       </span>
                     ) : (
@@ -402,7 +415,7 @@ export function HomeCards({
           </div>
         </div>
 
-        {/* ── лимиты ── */}
+        {/* в”Ђв”Ђ Р»РёРјРёС‚С‹ в”Ђв”Ђ */}
         <div
           className="mx-[18px] mt-[18px] h-[70.3px] rounded-[22px] p-[2px]"
           style={{
@@ -411,61 +424,61 @@ export function HomeCards({
         >
           <div className={`h-full rounded-[20px] grid grid-cols-2 items-center ${th.card}`}>
             <button
-              onClick={() => toast('🏦', 'Ліміти та обмеження — демо')}
+              onClick={() => toast('рџЏ¦', 'Р›С–РјС–С‚Рё С‚Р° РѕР±РјРµР¶РµРЅРЅСЏ вЂ” РґРµРјРѕ')}
               className="flex h-full items-center pl-[36.7px] pr-[6px] text-left active:opacity-70"
             >
               <Icon name="bank" size={26} className="text-[#a13dff] shrink-0 -translate-y-[2px]" />
               <span className={`ml-[11.5px] text-[14px] font-medium leading-[16px] whitespace-pre-line ${th.text}`}>
-                {'Ліміти та\nобмеження'}
+                {'Р›С–РјС–С‚Рё С‚Р°\nРѕР±РјРµР¶РµРЅРЅСЏ'}
               </span>
             </button>
             <button
-              onClick={() => toast('🌍', 'Тим, хто за кордоном — демо')}
+              onClick={() => toast('рџЊЌ', 'РўРёРј, С…С‚Рѕ Р·Р° РєРѕСЂРґРѕРЅРѕРј вЂ” РґРµРјРѕ')}
               className="relative flex h-full items-center pl-[12.1px] pr-[6px] text-left active:opacity-70"
             >
               <span className={`absolute left-0 top-1/2 h-[37px] w-px -translate-y-1/2 ${th.line}`} />
               <Icon name="globe" size={26} className="text-[#00cbb0] shrink-0" />
               <span className={`ml-[9.1px] text-[14px] font-medium leading-[16px] whitespace-pre-line ${th.text}`}>
-                {'Тим, хто за\nкордоном'}
+                {'РўРёРј, С…С‚Рѕ Р·Р°\nРєРѕСЂРґРѕРЅРѕРј'}
               </span>
             </button>
           </div>
         </div>
 
-        {/* ── корисне ── */}
+        {/* в”Ђв”Ђ РєРѕСЂРёСЃРЅРµ в”Ђв”Ђ */}
         <div className={`mx-[18px] mt-[18.2px] rounded-[28px] px-[17.4px] pt-[17px] pb-[20px] ${th.card}`}>
           <h2 className={`pl-[1.5px] text-[18.9px] font-bold leading-[24px] ${th.text}`}>
-            Корисне
+            РљРѕСЂРёСЃРЅРµ
           </h2>
 
           <div className={`mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] ${th.tile}`}>
             <button
-              onClick={() => toast('💵', 'Курси валют — демо')}
+              onClick={() => toast('рџ’µ', 'РљСѓСЂСЃРё РІР°Р»СЋС‚ вЂ” РґРµРјРѕ')}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
-                src="/img/mono/flag-us.png"
+                src="img/mono/flag-us.png"
                 alt=""
                 className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
-                <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Долар</span>
+                <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Р”РѕР»Р°СЂ</span>
                 <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
                   45.43 / 45.83
                 </span>
               </span>
             </button>
             <button
-              onClick={() => toast('💶', 'Курси валют — демо')}
+              onClick={() => toast('рџ’¶', 'РљСѓСЂСЃРё РІР°Р»СЋС‚ вЂ” РґРµРјРѕ')}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
-                src="/img/mono/flag-eu.png"
+                src="img/mono/flag-eu.png"
                 alt=""
                 className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
-                <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Євро</span>
+                <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Р„РІСЂРѕ</span>
                 <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
                   50.25 / 50.95
                 </span>
@@ -473,18 +486,18 @@ export function HomeCards({
             </button>
           </div>
 
-          {/* три высоких плитки */}
+          {/* С‚СЂРё РІС‹СЃРѕРєРёС… РїР»РёС‚РєРё */}
           <div className="mt-[18.15px] grid grid-cols-3 gap-[18.6px]">
             {(
               [
-                { icon: 'headphones', color: '#4f9dff', label: 'Підтримка' },
-                { icon: 'question', color: '#c45cff', label: 'Питання' },
-                { icon: 'scanner', color: '#ff5a4f', label: 'Сканер' },
+                { icon: 'headphones', color: '#4f9dff', label: 'РџС–РґС‚СЂРёРјРєР°' },
+                { icon: 'question', color: '#c45cff', label: 'РџРёС‚Р°РЅРЅСЏ' },
+                { icon: 'scanner', color: '#ff5a4f', label: 'РЎРєР°РЅРµСЂ' },
               ] as { icon: IconName; color: string; label: string }[]
             ).map((t) => (
               <button
                 key={t.label}
-                onClick={() => toast('🙂', `${t.label} — демо`)}
+                onClick={() => toast('рџ™‚', `${t.label} вЂ” РґРµРјРѕ`)}
                 className={`h-[124.6px] rounded-[17px] flex flex-col items-center pt-[21.2px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
                 <span style={{ color: t.color }}>
@@ -497,20 +510,20 @@ export function HomeCards({
             ))}
           </div>
 
-          {/* две широкие плитки */}
+          {/* РґРІРµ С€РёСЂРѕРєРёРµ РїР»РёС‚РєРё */}
           <div className="mt-[18.55px] grid grid-cols-2 gap-[18.6px]">
             {(
               [
-                { img: 'ic-receipts.png', label: 'Виписки та довідки' },
-                { img: 'ic-tariffs.png', label: 'Умови і тарифи' },
+                { img: 'ic-receipts.png', label: 'Р’РёРїРёСЃРєРё С‚Р° РґРѕРІС–РґРєРё' },
+                { img: 'ic-tariffs.png', label: 'РЈРјРѕРІРё С– С‚Р°СЂРёС„Рё' },
               ] as const
             ).map((t) => (
               <button
                 key={t.label}
-                onClick={() => toast('📄', `${t.label} — демо`)}
+                onClick={() => toast('рџ“„', `${t.label} вЂ” РґРµРјРѕ`)}
                 className={`h-[75.4px] rounded-[17px] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
-                <img src={`/img/mono/${t.img}`} alt="" className="h-[24px] w-auto object-contain" />
+                <img src={`img/mono/${t.img}`} alt="" className="h-[24px] w-auto object-contain" />
                 <span className={`mt-[8px] text-[15px] font-medium leading-[18px] text-center ${th.text}`}>
                   {t.label}
                 </span>
@@ -519,23 +532,23 @@ export function HomeCards({
           </div>
         </div>
 
-        {/* ── маркет ── */}
+        {/* в”Ђв”Ђ РјР°СЂРєРµС‚ в”Ђв”Ђ */}
         <div className={`mx-[18px] mt-[20.6px] rounded-[28px] pt-[13.4px] pb-[17.4px] ${th.card}`}>
           <h2 className={`px-[18px] text-[16.5px] font-bold leading-[22px] flex items-center gap-[7px] ${th.text}`}>
-            В маркеті від 10 платежів на все
-            <span className="text-[19px] leading-none">😺</span>
+            Р’ РјР°СЂРєРµС‚С– РІС–Рґ 10 РїР»Р°С‚РµР¶С–РІ РЅР° РІСЃРµ
+            <span className="text-[19px] leading-none">рџє</span>
           </h2>
 
           <div className="mt-[18.8px] px-[23px] grid grid-cols-4 gap-x-[33.9px]">
             {CATEGORIES.map((c) => (
               <button
                 key={c.label}
-                onClick={() => toast('🛍', `${c.label.replace('\n', ' ')} — демо`)}
+                onClick={() => toast('рџ›Ќ', `${c.label.replace('\n', ' ')} вЂ” РґРµРјРѕ`)}
                 className="w-[61.4px] flex flex-col items-center active:scale-[0.97] transition-transform"
               >
                 {c.img ? (
                   <img
-                    src={`/img/mono/${c.img}`}
+                    src={`img/mono/${c.img}`}
                     alt=""
                     draggable={false}
                     className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
@@ -551,28 +564,28 @@ export function HomeCards({
           </div>
 
           <h2 className={`px-[18px] mt-[7.1px] text-[16.5px] font-bold leading-[22px] flex items-center gap-[6px] ${th.text}`}>
-            Найгарячіше на Маркеті
-            <span className="text-[18px] leading-none">🔥</span>
+            РќР°Р№РіР°СЂСЏС‡С–С€Рµ РЅР° РњР°СЂРєРµС‚С–
+            <span className="text-[18px] leading-none">рџ”Ґ</span>
           </h2>
 
           <div className="mt-[19.3px] pl-[17.4px] flex gap-[13.5px] overflow-x-auto no-scrollbar">
             {PRODUCTS.map((p) => (
               <button
                 key={p.img}
-                onClick={() => toast('🛒', 'Демо-товар: гроші не справжні, як і товар')}
+                onClick={() => toast('рџ›’', 'Р”РµРјРѕ-С‚РѕРІР°СЂ: РіСЂРѕС€С– РЅРµ СЃРїСЂР°РІР¶РЅС–, СЏРє С– С‚РѕРІР°СЂ')}
                 className="w-[145.2px] shrink-0 text-left active:scale-[0.98] transition-transform"
               >
                 <span className="relative block h-[123.3px] w-full overflow-hidden rounded-[13px] bg-white">
                   {p.partial ? (
                     <img
-                      src={`/img/mono/${p.img}`}
+                      src={`img/mono/${p.img}`}
                       alt=""
                       draggable={false}
                       className="absolute left-0 top-0 h-full w-auto max-w-none"
                     />
                   ) : (
                     <img
-                      src={`/img/mono/${p.img}`}
+                      src={`img/mono/${p.img}`}
                       alt=""
                       draggable={false}
                       className="h-full w-full object-cover"
@@ -603,7 +616,7 @@ export function HomeCards({
                 </span>
 
                 <span className={`mt-[8.4px] block text-[17.8px] font-semibold leading-[21px] num ${th.text}`}>
-                  {p.price.toLocaleString('uk-UA')} ₴
+                  {p.price.toLocaleString('uk-UA')} в‚ґ
                 </span>
 
                 <span
@@ -612,10 +625,10 @@ export function HomeCards({
                 >
                   <span>
                     <span className="block text-[16.5px] font-semibold leading-[18px] text-white num">
-                      {p.per10.toLocaleString('uk-UA')} ₴
+                      {p.per10.toLocaleString('uk-UA')} в‚ґ
                     </span>
                     <span className="block text-[14.5px] leading-[15px] text-white/90">
-                      × 10 платежів
+                      Г— 10 РїР»Р°С‚РµР¶С–РІ
                     </span>
                   </span>
                   <Icon name="paw" size={26} className="text-white/95 shrink-0" />
@@ -626,7 +639,7 @@ export function HomeCards({
         </div>
       </div>
 
-      {/* ── все картки, полный экран ── */}
+      {/* в”Ђв”Ђ РІСЃРµ РєР°СЂС‚РєРё, РїРѕР»РЅС‹Р№ СЌРєСЂР°РЅ в”Ђв”Ђ */}
       {allOpen && (
         <div
           className="fixed inset-0 z-[60] flex flex-col fade-in"
@@ -642,7 +655,7 @@ export function HomeCards({
             <Icon name="x" size={30} />
           </button>
           <h1 className="text-[30px] font-bold text-white tracking-tight px-5 mt-3">
-            Усі картки
+            РЈСЃС– РєР°СЂС‚РєРё
           </h1>
 
           <div className="grid grid-cols-2 gap-3 px-4 mt-6 pb-40 overflow-y-auto no-scrollbar flex-1 content-start">
@@ -660,7 +673,7 @@ export function HomeCards({
                     <CardTile card={c} small />
                   </span>
                   <span className="text-[15px] text-white/50 num mt-1">
-                    {c.number ? `** ${c.number.split('•• ')[1] ?? ''}` : '••'}
+                    {c.number ? `** ${c.number.split('вЂўвЂў ')[1] ?? ''}` : 'вЂўвЂў'}
                   </span>
                 </span>
                 <span className="text-[15px] text-white/75 leading-snug">{c.name}</span>
@@ -680,13 +693,13 @@ export function HomeCards({
             style={{ paddingBottom: 'calc(30px + var(--safe-bottom))' }}
           >
             <button
-              onClick={() => toast('🙂', 'Демо: нову картку не відкриваємо — ти й так міліонер')}
+              onClick={() => toast('рџ™‚', 'Р”РµРјРѕ: РЅРѕРІСѓ РєР°СЂС‚РєСѓ РЅРµ РІС–РґРєСЂРёРІР°С”РјРѕ вЂ” С‚Рё Р№ С‚Р°Рє РјС–Р»С–РѕРЅРµСЂ')}
               className="h-[58px] rounded-full bg-white flex items-center gap-3 pl-2 pr-7 shadow-[0_14px_40px_rgba(0,0,0,0.45)] active:scale-[0.97] transition-transform"
             >
               <span className="w-[42px] h-[42px] rounded-full bg-[#111114] grid place-items-center text-white">
                 <Icon name="plus" size={20} />
               </span>
-              <span className="text-[16px] font-bold text-[#111114]">Відкрити картку</span>
+              <span className="text-[16px] font-bold text-[#111114]">Р’С–РґРєСЂРёС‚Рё РєР°СЂС‚РєСѓ</span>
             </button>
           </div>
         </div>
