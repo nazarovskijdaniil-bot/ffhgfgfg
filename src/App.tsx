@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Login } from './screens/Login';
 import { Home } from './screens/Home';
 import { HomeCards } from './screens/HomeCards';
@@ -15,13 +15,10 @@ import { AppSettings } from './screens/AppSettings';
 import { Sidebar } from './components/Sidebar';
 import { TabBar } from './components/TabBar';
 import { CardSheet } from './components/CardSheet';
-import { ToastHost } from './components/Toast';
 import { RatesCard, JarWidget, DepositWidget, CashWidget } from './components/Widgets';
 import {
   LayoutCtx,
-  ToastCtx,
   useLocalBool,
-  useToastHost,
   useWindowWidth,
   type Screen,
   type ThemeMode,
@@ -52,7 +49,6 @@ export default function App() {
     window.innerWidth < 1024 ? 'cards' : 'home',
   );
   const [openCardId, setOpenCardId] = useState<string | null>(null);
-  const [toasts, push] = useToastHost();
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('mono-theme-mode');
@@ -101,39 +97,18 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktop]);
 
-  const greeted = useRef(false);
-  useEffect(() => {
-    if (!session || greeted.current) return;
-    greeted.current = true;
-    const t1 = setTimeout(
-      () => push('💸', 'Зараховано 42 500,00 ₴ · Зарплата, ТОВ «Ромашка»'),
-      2500,
-    );
-    const t2 = setTimeout(() => push('🎁', 'Кешбэк 386,50 ₴ налито на картку'), 6500);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [session, push]);
-
   const go = useCallback((s: Screen) => {
     setScreen(s);
   }, []);
   const logout = useCallback(() => {
     setSession(false);
     setScreen(window.innerWidth < 1024 ? 'cards' : 'home');
-    greeted.current = false;
   }, [setSession]);
 
   const openCard = CARDS.find((c) => c.id === openCardId) ?? null;
 
   if (!session) {
-    return (
-      <ToastCtx.Provider value={push}>
-        <ToastHost toasts={toasts} />
-        <Login onDone={() => setSession(true)} />
-      </ToastCtx.Provider>
-    );
+    return <Login onDone={() => setSession(true)} />;
   }
 
   const mobileNode = (() => {
@@ -181,36 +156,33 @@ export default function App() {
   return (
     <div style={zoom !== 1 ? ({ zoom } as CSSProperties) : undefined}>
       <LayoutCtx.Provider value={{ desktop, narrow }}>
-        <ToastCtx.Provider value={push}>
-          {desktop ? (
-            <div className="flex min-h-screen">
-              <Sidebar screen={screen} go={go} full={full} setFull={setFull} narrow={narrow} />
-              <main className="flex-1 min-w-0 overflow-y-auto no-scrollbar">
-                <div className="mx-auto max-w-[1200px] px-4 py-6 flex gap-6 items-start">
-                  <div className="flex-1 min-w-0">{desktopNode}</div>
-                  {rail && (
-                    <aside className="w-[320px] shrink-0 flex flex-col gap-3">
-                      <RatesCard go={go} />
-                      <JarWidget go={go} />
-                      <DepositWidget />
-                      <CashWidget />
-                    </aside>
-                  )}
-                </div>
-              </main>
-            </div>
-          ) : (
-            <div className="min-h-screen">
-              {mobileNode}
-              {screen !== 'personal' && screen !== 'appSettings' && (
-                <TabBar screen={screen} go={go} dark={dark} />
-              )}
-            </div>
-          )}
+        {desktop ? (
+          <div className="flex min-h-screen">
+            <Sidebar screen={screen} go={go} full={full} setFull={setFull} narrow={narrow} />
+            <main className="flex-1 min-w-0 overflow-y-auto no-scrollbar">
+              <div className="mx-auto max-w-[1200px] px-4 py-6 flex gap-6 items-start">
+                <div className="flex-1 min-w-0">{desktopNode}</div>
+                {rail && (
+                  <aside className="w-[320px] shrink-0 flex flex-col gap-3">
+                    <RatesCard go={go} />
+                    <JarWidget go={go} />
+                    <DepositWidget />
+                    <CashWidget />
+                  </aside>
+                )}
+              </div>
+            </main>
+          </div>
+        ) : (
+          <div className="min-h-screen">
+            {mobileNode}
+            {screen !== 'personal' && screen !== 'appSettings' && (
+              <TabBar screen={screen} go={go} dark={dark} />
+            )}
+          </div>
+        )}
 
-          {openCard && <CardSheet card={openCard} onClose={() => setOpenCardId(null)} />}
-          <ToastHost toasts={toasts} />
-        </ToastCtx.Provider>
+        {openCard && <CardSheet card={openCard} onClose={() => setOpenCardId(null)} />}
       </LayoutCtx.Provider>
     </div>
   );
