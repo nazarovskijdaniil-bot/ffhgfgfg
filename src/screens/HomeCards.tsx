@@ -132,7 +132,7 @@ export function HomeCards({
     line: dark ? 'bg-white/20' : 'bg-black/10',
     chip: 'bg-black/20 text-white',
   };
-  const bigFont = balanceStr.length > 11 ? 'text-[36px]' : 'text-[42px]';
+  const bigFont = balanceStr.length > 11 ? 'text-[40px]' : 'text-[47px]';
   const actions: { key: string; label: string }[] =
     card.currency === 'EUR'
       ? [
@@ -235,7 +235,7 @@ export function HomeCards({
           >
             <Icon name="plus" size={14} />
           </button>
-          <span className={`font-bold text-white tracking-tight leading-none num whitespace-nowrap ${bigFont}`}>
+          <span className={`font-eukr font-[700] text-white leading-none whitespace-nowrap ${bigFont}`}>
             {balanceStr}
           </span>
         </div>
@@ -254,7 +254,7 @@ export function HomeCards({
         >
           <div className="absolute inset-0 [perspective:430px]">
             {/* мягкая тень под активной карткой */}
-            <div className="absolute left-1/2 top-[148px] h-[48px] w-[292px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
+            <div className="absolute left-1/2 top-[143px] h-[48px] w-[292px] -translate-x-1/2 rounded-[50%] bg-[#150d26]/50 blur-[16px]" />
             {ordered.map((c, i) => {
               const d = i - sel;
               if (Math.abs(d) > 1) return null;
@@ -271,7 +271,7 @@ export function HomeCards({
                     else onOpenCard(c.id);
                   }}
                   className={`absolute left-1/2 w-[314px] transition-all duration-300 ${
-                    d === 0 ? 'top-[47px] z-[2] active:scale-[0.985]' : 'top-[47px] z-[1]'
+                    d === 0 ? 'top-[42px] z-[2] active:scale-[0.985]' : 'top-[42px] z-[1]'
                   }`}
                   style={{ marginLeft: '-157px', transform: t }}
                 >
