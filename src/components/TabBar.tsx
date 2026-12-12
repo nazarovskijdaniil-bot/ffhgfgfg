@@ -1,11 +1,11 @@
-import { Icon, type IconName } from './Icon';
+import { MaskIcon, type MaskIconName } from './MaskIcon';
 import type { Screen } from '../state';
 
-const TABS: { id: Screen; icon: IconName; iconActive?: IconName; label: string }[] = [
-  { id: 'cards', icon: 'tabCards', iconActive: 'tabCardsFill', label: 'Картки' },
-  { id: 'credits', icon: 'tabPie', label: 'Кредити' },
-  { id: 'savings', icon: 'tabJar', label: 'Накопичення' },
-  { id: 'more', icon: 'dots', label: 'Ще' },
+const TABS: { id: Screen; icon: MaskIconName; label: string }[] = [
+  { id: 'cards', icon: 'cards', label: 'Картки' },
+  { id: 'credits', icon: 'pie', label: 'Кредити' },
+  { id: 'savings', icon: 'jar', label: 'Накопичення' },
+  { id: 'more', icon: 'grid', label: 'Ще' },
 ];
 
 export function TabBar({
@@ -38,7 +38,7 @@ export function TabBar({
                   active ? 'text-[#fb4d54]' : idle
                 }`}
               >
-                <Icon name={active && t.iconActive ? t.iconActive : t.icon} size={23} />
+                <MaskIcon name={t.icon} size={23} />
                 <span
                   className={`mt-[4.4px] text-[10.7px] font-medium leading-[14px] tracking-[-0.01em] whitespace-nowrap ${
                     active ? 'text-[#fb4d54]' : idle
@@ -56,7 +56,7 @@ export function TabBar({
             screen === 'market' ? 'text-[#fb4d54]' : idle
           }`}
         >
-          <Icon name="tabBag" size={20} />
+          <MaskIcon name="market" size={22} />
           <span
             className={`mt-[4.4px] text-[10.7px] font-medium leading-[14px] tracking-[-0.01em] whitespace-nowrap ${
               screen === 'market' ? 'text-[#fb4d54]' : idle

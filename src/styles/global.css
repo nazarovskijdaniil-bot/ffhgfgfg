@@ -3,42 +3,42 @@
 /* --- monobank typeface --- */
 @font-face {
   font-family: 'e-Ukraine';
-  src: url('/fonts/e-Ukraine-Regular.otf') format('opentype');
+  src: url('/fonts/e-Ukraine-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'e-Ukraine';
-  src: url('/fonts/e-Ukraine-Medium.otf') format('opentype');
+  src: url('/fonts/e-Ukraine-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'e-Ukraine';
-  src: url('/fonts/e-Ukraine-Bold.otf') format('opentype');
+  src: url('/fonts/e-Ukraine-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'e-UkraineHead';
-  src: url('/fonts/e-UkraineHead-Regular.otf') format('opentype');
+  src: url('/fonts/e-UkraineHead-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'e-UkraineHead';
-  src: url('/fonts/e-UkraineHead-Medium.otf') format('opentype');
+  src: url('/fonts/e-UkraineHead-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'e-UkraineHead';
-  src: url('/fonts/e-UkraineHead-Bold.otf') format('opentype');
+  src: url('/fonts/e-UkraineHead-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;

@@ -5,6 +5,7 @@ import { curSymbol, fmtDot } from '../lib/format';
 import { useToast, type Screen } from '../state';
 import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
+import { MaskIcon } from '../components/MaskIcon';
 import { ProfileSheet } from '../components/ProfileSheet';
 
 const CARD_ORDER = ['white', 'eur', 'cashback', 'black'];
@@ -17,32 +18,32 @@ const ACT_IMGS: Record<string, string> = {
 };
 
 const CATEGORIES = [
-  { img: 'cat-phone.png', label: 'Смартфони та\nгаджети' },
-  { img: 'cat-appliances.png', label: 'Побутова\nтехніка' },
-  { img: 'cat-power.png', label: 'Електро-\nживлення' },
-  { img: 'cat-sport.png', label: 'Спорт та\nтренажери' },
-  { img: 'cat-laptops.png', label: "Ноутбуки та\nкомп'ютери" },
-  { img: 'cat-tv.png', label: 'ТВ, Аудіо та\nФото' },
-  { img: 'cat-tires.png', label: 'Шини та\nавтовари' },
+  { img: 'cat-phone.webp', label: 'Смартфони та\nгаджети' },
+  { img: 'cat-appliances.webp', label: 'Побутова\nтехніка' },
+  { img: 'cat-power.webp', label: 'Електро-\nживлення' },
+  { img: 'cat-sport.webp', label: 'Спорт та\nтренажери' },
+  { img: 'cat-laptops.webp', label: "Ноутбуки та\nкомп'ютери" },
+  { img: 'cat-tv.webp', label: 'ТВ, Аудіо та\nФото' },
+  { img: 'cat-tires.webp', label: 'Шини та\nавтовари' },
 ];
 
 const PRODUCTS = [
   {
-    img: 'prod-iphone1.png',
+    img: 'prod-iphone1.webp',
     name: 'Смартфон Apple iPhone 18 Pro 512 GB…',
     price: 90_999,
     per10: 9_100,
     colors: ['#4d222c', '#9aa9c5', '#d7d5da', '#2d2e33'],
   },
   {
-    img: 'prod-iphone2.png',
+    img: 'prod-iphone2.webp',
     name: 'Смартфон Apple iPhone 18 Pro Max 25…',
     price: 84_999,
     per10: 8_500,
     colors: ['#4d222c', '#9aa9c5', '#d7d5da', '#2d2e33'],
   },
   {
-    img: 'prod-power-visible.png',
+    img: 'prod-power-visible.webp',
     name: 'Зарядна станція EnerGen 2000, домашня…',
     price: 69_999,
     per10: 7_000,
@@ -88,6 +89,7 @@ export function HomeCards({
   const [swipeX, setSwipeX] = useState<number | null>(null);
 
   const balanceStr = hidden ? '••••' : fmtDot(card.balance, s);
+  const balanceNum = hidden ? '••••' : fmtDot(card.balance, '').trim();
 
   const DARK_GRADIENTS: Record<string, string> = {
     white:
@@ -236,7 +238,12 @@ export function HomeCards({
             <Icon name="plus" size={14} />
           </button>
           <span className={`font-eukr font-[700] text-white leading-none whitespace-nowrap ${bigFont}`}>
-            {balanceStr}
+            {balanceNum}
+            {s === '₴' ? (
+              <MaskIcon name="hryvnia" size={37} className="ml-[12px]" />
+            ) : (
+              ` ${s}`
+            )}
           </span>
         </div>
 
@@ -297,7 +304,7 @@ export function HomeCards({
             onClick={() => setAllOpen(true)}
             className={`flex items-center gap-2 backdrop-blur rounded-full px-4 py-2 text-[14px] font-medium active:scale-[0.97] transition-transform ${th.chip}`}
           >
-            <Icon name="tabCards" size={15} />
+            <MaskIcon name="cards" size={15} />
             Усі картки
           </button>
         </div>
@@ -466,8 +473,10 @@ export function HomeCards({
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
-                src="img/mono/flag-us.png"
+                src="img/mono/flag-us.webp"
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
@@ -482,8 +491,10 @@ export function HomeCards({
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
-                src="img/mono/flag-eu.png"
+                src="img/mono/flag-eu.webp"
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
@@ -523,8 +534,8 @@ export function HomeCards({
           <div className="mt-[18.55px] grid grid-cols-2 gap-[18.6px]">
             {(
               [
-                { img: 'ic-receipts.png', label: 'Виписки та довідки' },
-                { img: 'ic-tariffs.png', label: 'Умови і тарифи' },
+                { img: 'ic-receipts.webp', label: 'Виписки та довідки' },
+                { img: 'ic-tariffs.webp', label: 'Умови і тарифи' },
               ] as const
             ).map((t) => (
               <button
@@ -532,7 +543,13 @@ export function HomeCards({
                 onClick={() => toast('📄', `${t.label} — демо`)}
                 className={`h-[75.4px] rounded-[17px] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
-                <img src={`img/mono/${t.img}`} alt="" className="h-[24px] w-auto object-contain" />
+                <img
+                  src={`img/mono/${t.img}`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[24px] w-auto object-contain"
+                />
                 <span className={`mt-[8px] text-[15px] font-medium leading-[18px] text-center ${th.text}`}>
                   {t.label}
                 </span>
@@ -560,6 +577,8 @@ export function HomeCards({
                     src={`img/mono/${c.img}`}
                     alt=""
                     draggable={false}
+                    loading="lazy"
+                    decoding="async"
                     className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
                   />
                 ) : (
@@ -590,6 +609,8 @@ export function HomeCards({
                       src={`img/mono/${p.img}`}
                       alt=""
                       draggable={false}
+                      loading="lazy"
+                      decoding="async"
                       className="absolute left-0 top-0 h-full w-auto max-w-none"
                     />
                   ) : (
@@ -597,6 +618,8 @@ export function HomeCards({
                       src={`img/mono/${p.img}`}
                       alt=""
                       draggable={false}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   )}
