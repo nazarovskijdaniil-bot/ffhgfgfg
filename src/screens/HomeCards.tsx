@@ -135,6 +135,7 @@ export function HomeCards({
     chip: 'bg-black/20 text-white',
   };
   const bigFont = balanceStr.length > 11 ? 'text-[40px]' : 'text-[47px]';
+  const hryvniaSize = balanceStr.length > 11 ? 28 : 32;
   const actions: { key: string; label: string }[] =
     card.currency === 'EUR'
       ? [
@@ -176,7 +177,7 @@ export function HomeCards({
           <button
             onClick={() => setProfileOpen(true)}
             aria-label="Профіль"
-            className="w-[32px] h-[32px] rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-[11px] font-bold text-white shrink-0 active:scale-95 transition-transform"
+            className="relative top-[3px] w-[32px] h-[32px] rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-[11px] font-bold text-white shrink-0 active:scale-95 transition-transform"
           >
             {USER.initials}
           </button>
@@ -240,7 +241,7 @@ export function HomeCards({
           <span className={`font-eukr font-[700] text-white leading-none whitespace-nowrap ${bigFont}`}>
             {balanceNum}
             {s === '₴' ? (
-              <MaskIcon name="hryvnia" size={37} className="ml-[12px]" />
+              <MaskIcon name="hryvnia" size={hryvniaSize} className="ml-[12px]" />
             ) : (
               ` ${s}`
             )}
@@ -423,7 +424,12 @@ export function HomeCards({
                     }`}
                   >
                     {tx.amount < 0 ? '-' : '+'}
-                    {fmtDot(Math.abs(tx.amount), s)}
+                    {fmtDot(Math.abs(tx.amount), '').trim()}
+                    {s === '₴' ? (
+                      <MaskIcon name="hryvnia" size={12} className="ml-[4px]" />
+                    ) : (
+                      ` ${s}`
+                    )}
                   </span>
                 </button>
               ))

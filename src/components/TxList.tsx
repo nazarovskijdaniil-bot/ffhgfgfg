@@ -3,6 +3,7 @@ import type { Tx } from '../data/types';
 import { dayLabel, fmtSigned, timeHM } from '../lib/format';
 import { useToast } from '../state';
 import { Icon, type IconName } from './Icon';
+import { MaskIcon } from './MaskIcon';
 
 const CAT_COLOR: Record<string, string> = {
   Продукти: '#30d158',
@@ -118,11 +119,13 @@ export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
             tx.declined ? 'text-[#f5483d]' : tx.amount > 0 ? 'text-[#2dbd55]' : negC
           }`}
         >
-          {fmtSigned(tx.amount, '₴', true)}
+          {fmtSigned(tx.amount, '', true).trim()}
+          <MaskIcon name="hryvnia" size={big ? 13 : 11} className="ml-[4px]" />
         </span>
         {tx.cashback ? (
           <span className="block text-[12px] mt-0.5 num text-[#2dbd55]/90">
-            + кешбэк {fmtSigned(tx.cashback, '₴', true).replace('+', '')}
+            + кешбэк {fmtSigned(tx.cashback, '', true).replace('+', '').trim()}
+            <MaskIcon name="hryvnia" size={9} className="ml-[2px]" />
           </span>
         ) : null}
       </span>
