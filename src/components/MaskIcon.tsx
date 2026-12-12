@@ -8,8 +8,8 @@ const ICONS: Record<MaskIconName, { src: string; ratio: number }> = {
   jar: { src: 'img/mono/tab-jar.webp', ratio: 1 },
   grid: { src: 'img/mono/tab-grid.webp', ratio: 1 },
   market: { src: 'img/mono/tab-market.webp', ratio: 1 },
-  // висота / ширина: білий знак гривні
-  hryvnia: { src: 'img/mono/hryvnia-white.webp', ratio: 96 / 81 },
+  // висота / ширина: білий знак гривні (трохи ширший, висота без змін)
+  hryvnia: { src: 'img/mono/hryvnia-white-wide.webp', ratio: 96 / 90 },
 };
 
 /**
