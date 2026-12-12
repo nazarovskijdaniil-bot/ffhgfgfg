@@ -44,6 +44,15 @@
   font-display: swap;
 }
 
+/* --- Inter: только цифры и знаки для крупного баланса --- */
+@font-face {
+  font-family: 'Inter Balance';
+  src: url('/fonts/Inter-Balance-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* --- Geologica (UI font, variable wght 100-900) --- */
 @font-face {
   font-family: 'Geologica';
@@ -95,6 +104,11 @@
 
 .font-eukr {
   font-family: 'e-Ukraine', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.font-balance {
+  font-family: 'Inter Balance', 'e-Ukraine', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
 }
 
 .font-cond {

@@ -135,7 +135,7 @@ export function HomeCards({
     chip: 'bg-black/20 text-white',
   };
   const bigFont = balanceStr.length > 11 ? 'text-[40px]' : 'text-[47px]';
-  const hryvniaSize = balanceStr.length > 11 ? 28 : 32;
+  const hryvniaSize = balanceStr.length > 11 ? 29 : 34;
   const actions: { key: string; label: string }[] =
     card.currency === 'EUR'
       ? [
@@ -189,7 +189,7 @@ export function HomeCards({
               src="img/mono/ic-tg.avif"
               alt=""
               draggable={false}
-              className="w-[28px] h-[28px] object-contain"
+              className="w-[30px] h-[30px] object-contain"
             />
           </button>
           <div className="flex-1" />
@@ -201,7 +201,7 @@ export function HomeCards({
               src="img/mono/ic-gift.webp"
               alt=""
               draggable={false}
-              className="w-[26px] h-[26px] object-contain"
+              className="w-[28px] h-[28px] object-contain"
             />
             <span className="text-[19px] font-semibold num">3.60 ₴</span>
           </button>
@@ -214,7 +214,7 @@ export function HomeCards({
               src="img/mono/ic-cat.webp"
               alt=""
               draggable={false}
-              className="w-[24px] h-[24px] object-contain"
+              className="w-[26px] h-[26px] object-contain"
             />
           </button>
           <button
@@ -225,7 +225,7 @@ export function HomeCards({
               src="img/mono/ic-chart.webp"
               alt=""
               draggable={false}
-              className="w-[24px] h-[24px] object-contain"
+              className="w-[26px] h-[26px] object-contain"
             />
           </button>
         </div>
@@ -238,7 +238,7 @@ export function HomeCards({
           >
             <Icon name="plus" size={14} />
           </button>
-          <span className={`font-eukr font-[700] text-white leading-none whitespace-nowrap ${bigFont}`}>
+          <span className={`font-balance font-[700] text-white leading-none whitespace-nowrap ${bigFont}`}>
             {balanceNum}
             {s === '₴' ? (
               <MaskIcon name="hryvnia" size={hryvniaSize} className="ml-[12px]" />
@@ -305,7 +305,7 @@ export function HomeCards({
             onClick={() => setAllOpen(true)}
             className={`flex items-center gap-2 backdrop-blur rounded-full px-4 py-2 text-[15px] font-medium active:scale-[0.97] transition-transform ${th.chip}`}
           >
-            <MaskIcon name="cards" size={17} />
+            <MaskIcon name="cards" size={18} />
             Усі картки
           </button>
         </div>
@@ -327,7 +327,7 @@ export function HomeCards({
                 className="w-[62px] h-[62px] object-contain"
               />
               <span
-                className={`text-[15px] leading-[1.25] font-medium text-center whitespace-pre-line ${
+                className={`text-[15px] leading-[1.25] font-normal text-center whitespace-pre-line opacity-80 ${
                   dark ? 'text-white/95' : 'text-[#16181d]'
                 }`}
               >
@@ -426,7 +426,7 @@ export function HomeCards({
                     {tx.amount < 0 ? '-' : '+'}
                     {fmtDot(Math.abs(tx.amount), '').trim()}
                     {s === '₴' ? (
-                      <MaskIcon name="hryvnia" size={13} className="ml-[4px]" />
+                      <MaskIcon name="hryvnia" size={13.5} className="ml-[4px]" />
                     ) : (
                       ` ${s}`
                     )}

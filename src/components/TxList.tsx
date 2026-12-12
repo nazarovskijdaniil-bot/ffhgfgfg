@@ -120,12 +120,12 @@ export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
           }`}
         >
           {fmtSigned(tx.amount, '', true).trim()}
-          <MaskIcon name="hryvnia" size={big ? 13 : 11} className="ml-[4px]" />
+          <MaskIcon name="hryvnia" size={big ? 13.5 : 11.5} className="ml-[4px]" />
         </span>
         {tx.cashback ? (
           <span className="block text-[12px] mt-0.5 num text-[#2dbd55]/90">
             + кешбэк {fmtSigned(tx.cashback, '', true).replace('+', '').trim()}
-            <MaskIcon name="hryvnia" size={9} className="ml-[2px]" />
+            <MaskIcon name="hryvnia" size={9.5} className="ml-[2px]" />
           </span>
         ) : null}
       </span>
