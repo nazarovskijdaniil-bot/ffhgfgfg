@@ -203,7 +203,7 @@ export function HomeCards({
               draggable={false}
               className="w-[28px] h-[28px] object-contain"
             />
-            <span className="text-[19px] font-semibold num">3.60 ₴</span>
+            <span className="text-[19px] font-medium num opacity-85">3.60 ₴</span>
           </button>
           <span className="w-px h-[22px] bg-white/25 shrink-0" />
           <button
