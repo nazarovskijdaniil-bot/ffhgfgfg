@@ -392,7 +392,11 @@ export function HomeCards({
                   </span>
 
                   <span className="flex-1 min-w-0 ml-[17px] pr-[5px]">
-                    <span className={`block text-[16.5px] font-medium leading-[21px] truncate ${th.text}`}>
+                    <span
+                      className={`block text-[16.5px] font-[600] leading-[21px] truncate ${
+                        dark ? 'text-[#e2e2e2]' : 'text-[#16181d]'
+                      }`}
+                    >
                       {tx.merchant}
                     </span>
                     {tx.declined ? (
@@ -407,20 +411,34 @@ export function HomeCards({
                             />
                           </svg>
                         </span>
-                        <span className={`text-[14.2px] leading-[18px] truncate ${th.sub}`}>
+                        <span
+                          className={`text-[14.2px] font-[400] leading-[18px] truncate ${
+                            dark ? 'text-[#a0a0a0]' : 'text-[#8e9297]'
+                          }`}
+                        >
                           Недостатньо коштів…
                         </span>
                       </span>
                     ) : (
-                      <span className={`mt-[4px] block text-[13.8px] leading-[18px] truncate ${th.sub}`}>
+                      <span
+                        className={`mt-[4px] block text-[15px] font-[400] leading-[18px] truncate ${
+                          dark ? 'text-[#a0a0a0]' : 'text-[#8e9297]'
+                        }`}
+                      >
                         {tx.category}
                       </span>
                     )}
                   </span>
 
                   <span
-                    className={`shrink-0 mt-[8px] text-[20px] font-medium num ${
-                      tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : th.text
+                    className={`shrink-0 mt-[8px] text-[20px] font-[500] num ${
+                      tx.declined
+                        ? 'text-[#fb5a60]'
+                        : tx.amount > 0
+                          ? 'text-[#3ed071]'
+                          : dark
+                            ? 'text-[#e6e6e6]'
+                            : 'text-[#16181d]'
                     }`}
                   >
                     {tx.amount < 0 ? '-' : '+'}
