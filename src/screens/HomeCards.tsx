@@ -189,7 +189,7 @@ export function HomeCards({
               src="img/mono/ic-tg.avif"
               alt=""
               draggable={false}
-              className="w-[30px] h-[30px] object-contain"
+              className="w-[28px] h-[28px] object-contain"
             />
           </button>
           <div className="flex-1" />
@@ -419,14 +419,14 @@ export function HomeCards({
                   </span>
 
                   <span
-                    className={`shrink-0 mt-[8px] text-[18px] font-medium num ${
+                    className={`shrink-0 mt-[8px] text-[20px] font-medium num ${
                       tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : th.text
                     }`}
                   >
                     {tx.amount < 0 ? '-' : '+'}
                     {fmtDot(Math.abs(tx.amount), '').trim()}
                     {s === '₴' ? (
-                      <MaskIcon name="hryvnia" size={13.5} className="ml-[4px]" />
+                      <MaskIcon name="hryvnia" size={15.5} className="ml-[4px]" />
                     ) : (
                       ` ${s}`
                     )}
