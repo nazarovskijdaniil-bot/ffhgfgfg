@@ -143,7 +143,7 @@ export function Home({
       {/* Карточки */}
       <div className="mt-6 -mx-4">
         <CardCarousel
-          cards={CARDS}
+          cards={CARDS.filter((c) => c.kind !== 'jar')}
           hidden={hidden}
           onOpen={(c) => onOpenCard(c.id)}
           onNew={() => toast('🙂', 'Демо: нова картка недоступна')}

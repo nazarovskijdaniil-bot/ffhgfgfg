@@ -7,7 +7,7 @@ import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
 import { ProfileSheet } from '../components/ProfileSheet';
 
-const CARD_ORDER = ['white', 'eur', 'cashback', 'black', 'jar'];
+const CARD_ORDER = ['white', 'eur', 'cashback', 'black'];
 
 const ACT_IMGS: Record<string, string> = {
   transfer: 'img/mono/ic-act-transfer.webp',
@@ -93,7 +93,7 @@ export function HomeCards({
     white:
       'linear-gradient(180deg,#240f2f 0%,#281239 6%,#2e1646 10%,#331a53 14%,#381d60 18%,#362365 25%,#2d2763 35%,#232d62 45%,#1e264b 55%,#181c35 65%,#15151d 75%,#121212 88%)',
     black:
-      'linear-gradient(180deg,#463361 0%,#3d2b56 40%,#2a2144 75%,#121212 88%)',
+      'linear-gradient(180deg,#0b0d40 0%,#0d1047 3%,#0f144b 6%,#101a4e 8%,#111b50 10%,#121e52 12%,#132055 14%,#142458 16%,#16265a 18%,#18275e 20%,#14285b 24%,#132759 30%,#122658 34%,#112759 38%,#0f2556 42%,#0b2048 47%,#0f2149 51%,#0d2040 55%,#0f1f39 59%,#101b31 63%,#111a2b 67%,#101624 71%,#11141b 75%,#11141b 79%,#121318 81%,#121212 84%)',
     navy:
       'linear-gradient(180deg,#1d052d 0%,#2b0a39 6%,#360e43 10%,#441250 14%,#52175b 18%,#571a5f 25%,#541b5f 35%,#4e1b5b 45%,#3d1945 55%,#2d1632 65%,#1a121d 75%,#121212 88%)',
     cashback:
@@ -105,7 +105,7 @@ export function HomeCards({
     white:
       'linear-gradient(180deg,#4a255a 0%,#532c6d 4%,#59337e 7%,#613992 10%,#6a40a4 13%,#6548b2 18%,#5651b8 25%,#465bc2 32%,#7383d0 39%,#9fabde 46%,#ccd2ea 52%,#e5e8f1 58%,#ffffff 66%)',
     black:
-      'linear-gradient(180deg,#2c2c34 0%,#3b3b48 12%,#5c5c6d 28%,#8b8b9b 44%,#c0c0c9 58%,#e8e8ec 68%,#ffffff 78%)',
+      'linear-gradient(180deg,#171c70 0%,#181e72 3%,#1d2578 6%,#1d287a 8%,#1d2c7d 10%,#1f3080 12%,#203282 14%,#233685 16%,#233887 18%,#233d8a 20%,#253f8c 22%,#26418e 24%,#27428f 26%,#294692 28%,#2a4894 30%,#2b4b96 34%,#2e4e99 38%,#31519c 40%,#32529d 42%,#3a5b98 47%,#4666a3 49%,#5474b1 51%,#5d7cb5 53%,#6683bb 55%,#728cbf 57%,#7c94c4 59%,#859cc7 61%,#8ea4cd 63%,#99abcf 65%,#a4b4d5 67%,#adbcdb 69%,#b5c3dd 71%,#c0cbe1 73%,#cad2e5 75%,#d3daea 77%,#e0e2ee 79%,#e5e7f3 81%,#e5e8f1 84%,#f2f4f8 86%,#ffffff 89%)',
     navy:
       'linear-gradient(180deg,#290b45 0%,#3d1355 4%,#511d68 7%,#662579 10%,#7a2f8a 13%,#8a3998 18%,#9146a1 25%,#9550a5 32%,#af7dbf 39%,#c3a8d4 46%,#d7d2e8 52%,#e5e8f1 58%,#ffffff 66%)',
     cashback:
