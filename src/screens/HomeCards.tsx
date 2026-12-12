@@ -303,9 +303,9 @@ export function HomeCards({
         <div className="flex justify-center mt-3">
           <button
             onClick={() => setAllOpen(true)}
-            className={`flex items-center gap-2 backdrop-blur rounded-full px-4 py-2 text-[14px] font-medium active:scale-[0.97] transition-transform ${th.chip}`}
+            className={`flex items-center gap-2 backdrop-blur rounded-full px-4 py-2 text-[15px] font-medium active:scale-[0.97] transition-transform ${th.chip}`}
           >
-            <MaskIcon name="cards" size={15} />
+            <MaskIcon name="cards" size={17} />
             Усі картки
           </button>
         </div>
@@ -324,10 +324,10 @@ export function HomeCards({
                 src={ACT_IMGS[a.key]}
                 alt=""
                 draggable={false}
-                className="w-[56px] h-[56px] object-contain"
+                className="w-[62px] h-[62px] object-contain"
               />
               <span
-                className={`text-[14px] leading-[1.25] font-medium text-center whitespace-pre-line ${
+                className={`text-[15px] leading-[1.25] font-medium text-center whitespace-pre-line ${
                   dark ? 'text-white/95' : 'text-[#16181d]'
                 }`}
               >
@@ -340,7 +340,7 @@ export function HomeCards({
         {/* ── операции ── */}
         <div className={`mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
-            <span className={`text-[15.5px] font-bold leading-[20px] ${th.text}`}>
+            <span className={`text-[17px] font-bold leading-[20px] ${th.text}`}>
               Операції
             </span>
             <button
@@ -376,7 +376,7 @@ export function HomeCards({
                   className="w-full h-[74px] flex items-start pl-[16px] pr-[17px] text-left active:opacity-70"
                 >
                   <span
-                    className={`w-[40px] h-[40px] rounded-full grid place-items-center shrink-0 ${
+                    className={`w-[44px] h-[44px] rounded-full grid place-items-center shrink-0 ${
                       tx.merchant === 'OpenAI'
                         ? `bg-white text-[#101014] ${dark ? '' : 'ring-1 ring-black/[0.06]'}`
                         : dark
@@ -385,20 +385,20 @@ export function HomeCards({
                     }`}
                   >
                     {tx.merchant === 'OpenAI' ? (
-                      <Icon name="openai" size={24} />
+                      <Icon name="openai" size={27} />
                     ) : (
-                      <span className="text-[19px]">{tx.emoji}</span>
+                      <span className="text-[21px]">{tx.emoji}</span>
                     )}
                   </span>
 
-                  <span className="flex-1 min-w-0 ml-[17px]">
-                    <span className={`block text-[15.5px] font-medium leading-[20px] truncate ${th.text}`}>
+                  <span className="flex-1 min-w-0 ml-[17px] pr-[5px]">
+                    <span className={`block text-[16.5px] font-medium leading-[21px] truncate ${th.text}`}>
                       {tx.merchant}
                     </span>
                     {tx.declined ? (
                       <span className="mt-[4px] flex items-center gap-[5.5px]">
-                        <span className="w-[15.5px] h-[15.5px] rounded-full bg-[#fb5a60] text-white grid place-items-center shrink-0">
-                          <svg width="8.5" height="8.5" viewBox="0 0 12 12" fill="none" aria-hidden>
+                        <span className="w-[17px] h-[17px] rounded-full bg-[#fb5a60] text-white grid place-items-center shrink-0">
+                          <svg width="9.5" height="9.5" viewBox="0 0 12 12" fill="none" aria-hidden>
                             <path
                               d="M2.5 2.5l7 7M9.5 2.5l-7 7"
                               stroke="currentColor"
@@ -407,26 +407,26 @@ export function HomeCards({
                             />
                           </svg>
                         </span>
-                        <span className={`text-[13.7px] leading-[17px] truncate ${th.sub}`}>
+                        <span className={`text-[14.2px] leading-[18px] truncate ${th.sub}`}>
                           Недостатньо коштів…
                         </span>
                       </span>
                     ) : (
-                      <span className={`mt-[4px] block text-[13px] leading-[17px] truncate ${th.sub}`}>
+                      <span className={`mt-[4px] block text-[13.8px] leading-[18px] truncate ${th.sub}`}>
                         {tx.category}
                       </span>
                     )}
                   </span>
 
                   <span
-                    className={`shrink-0 mt-[7.5px] text-[17px] font-medium num ${
+                    className={`shrink-0 mt-[8px] text-[18px] font-medium num ${
                       tx.declined ? 'text-[#fb5a60]' : tx.amount > 0 ? 'text-[#3ed071]' : th.text
                     }`}
                   >
                     {tx.amount < 0 ? '-' : '+'}
                     {fmtDot(Math.abs(tx.amount), '').trim()}
                     {s === '₴' ? (
-                      <MaskIcon name="hryvnia" size={12} className="ml-[4px]" />
+                      <MaskIcon name="hryvnia" size={13} className="ml-[4px]" />
                     ) : (
                       ` ${s}`
                     )}

@@ -38,7 +38,7 @@ export function TabBar({
                   active ? 'text-[#fb4d54]' : idle
                 }`}
               >
-                <MaskIcon name={t.icon} size={23} />
+                <MaskIcon name={t.icon} size={26} />
                 <span
                   className={`mt-[4.4px] text-[10.7px] font-medium leading-[14px] tracking-[-0.01em] whitespace-nowrap ${
                     active ? 'text-[#fb4d54]' : idle
@@ -56,7 +56,7 @@ export function TabBar({
             screen === 'market' ? 'text-[#fb4d54]' : idle
           }`}
         >
-          <MaskIcon name="market" size={22} />
+          <MaskIcon name="market" size={25} />
           <span
             className={`mt-[4.4px] text-[10.7px] font-medium leading-[14px] tracking-[-0.01em] whitespace-nowrap ${
               screen === 'market' ? 'text-[#fb4d54]' : idle
