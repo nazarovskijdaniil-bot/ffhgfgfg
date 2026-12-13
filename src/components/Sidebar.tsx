@@ -2,6 +2,8 @@ import { Icon, type IconName } from './Icon';
 import { useToast } from '../state';
 import type { Screen } from '../state';
 import { USER } from '../data/mock';
+import { useProfile } from '../profile';
+import { Avatar } from './Avatar';
 
 const NAV: { id: Screen; icon: IconName; label: string }[] = [
   { id: 'home', icon: 'home', label: 'Головна' },
@@ -26,6 +28,7 @@ export function Sidebar({
   narrow: boolean;
 }) {
   const toast = useToast();
+  const { profile } = useProfile();
   return (
     <nav className="w-64 shrink-0 sticky top-0 h-screen overflow-y-auto no-scrollbar border-r border-line/50 px-3 py-5 flex flex-col gap-1">
       <div className="flex items-center gap-2.5 px-2 mb-6">
@@ -75,12 +78,10 @@ export function Sidebar({
           onClick={() => go('settings')}
           className="flex items-center gap-3 px-2 py-2 rounded-2xl hover:bg-surface/60"
         >
-          <span className="w-9 h-9 rounded-full bg-surface2 grid place-items-center text-[13px] font-semibold">
-            {USER.initials}
-          </span>
+          <Avatar size={36} textClassName="text-[13px]" />
           <span className="text-left">
             <span className="block text-[14px] font-medium leading-tight">{USER.fullName}</span>
-            <span className="block text-[12px] text-txt2">{USER.phone}</span>
+            <span className="block text-[12px] text-txt2">{profile.phone}</span>
           </span>
         </button>
       </div>

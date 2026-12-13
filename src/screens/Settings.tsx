@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { USER } from '../data/mock';
+import { useProfile } from '../profile';
 import { useToast } from '../state';
 import { Icon, type IconName } from '../components/Icon';
+import { Avatar } from '../components/Avatar';
 
 function Switch({
   on,
@@ -70,6 +72,7 @@ export function Settings({
   onLogout: () => void;
 }) {
   const toast = useToast();
+  const { profile } = useProfile();
   const [push, setPush] = useState(true);
   const demo = () => toast('🙂', 'Демо: розділ недоступний');
 
@@ -78,12 +81,10 @@ export function Settings({
       <h1 className="text-[26px] font-bold tracking-tight px-1">Налаштування</h1>
 
       <div className="mt-5 bg-surface rounded-[24px] p-4 flex items-center gap-4">
-        <span className="w-14 h-14 rounded-full bg-gradient-to-br from-[#7b61ff] to-[#4b3bbd] grid place-items-center text-[18px] font-semibold">
-          {USER.initials}
-        </span>
+        <Avatar size={56} textClassName="text-[18px]" />
         <div>
           <div className="text-[17px] font-semibold">{USER.fullName}</div>
-          <div className="text-[13px] text-txt2">{USER.phone}</div>
+          <div className="text-[13px] text-txt2">{profile.phone}</div>
         </div>
       </div>
 

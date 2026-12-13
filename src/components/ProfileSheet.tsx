@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { USER } from '../data/mock';
+import { useProfile } from '../profile';
 import { useToast } from '../state';
 import { Icon, type IconName } from './Icon';
+import { Avatar } from './Avatar';
 
 function SheetRow({
   icon,
@@ -38,6 +40,7 @@ export function ProfileSheet({
   onSettings: () => void;
 }) {
   const toast = useToast();
+  const { profile } = useProfile();
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -79,16 +82,12 @@ export function ProfileSheet({
           onClick={onClose}
           className="w-full flex items-center gap-3.5 py-3.5 px-1 text-left active:opacity-60 transition-opacity"
         >
-          <span className="w-11 h-11 rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-white text-[14px] font-bold shrink-0">
-            {USER.initials}
-          </span>
+          <Avatar size={44} textClassName="text-[14px]" />
           <span className="flex-1 min-w-0">
             <span className="block text-[16px] font-semibold truncate">
               {USER.profileName}
             </span>
-            <span className="mt-0.5 block text-[13px] text-txt2">
-              Особисті картки
-            </span>
+            <span className="mt-0.5 block text-[13px] text-txt2">{profile.phone}</span>
           </span>
           <Icon name="chevron" size={10} className="text-txt2 shrink-0" />
         </button>

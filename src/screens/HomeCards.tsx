@@ -6,6 +6,7 @@ import { useToast, type Screen } from '../state';
 import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
 import { MaskIcon } from '../components/MaskIcon';
+import { Avatar } from '../components/Avatar';
 import { ProfileSheet } from '../components/ProfileSheet';
 
 const CARD_ORDER = ['white', 'eur', 'cashback', 'black'];
@@ -177,9 +178,9 @@ export function HomeCards({
           <button
             onClick={() => setProfileOpen(true)}
             aria-label="Профіль"
-            className="relative top-[3px] w-[32px] h-[32px] rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-[11px] font-bold text-white shrink-0 active:scale-95 transition-transform"
+            className="relative top-[3px] w-[32px] h-[32px] rounded-full shrink-0 overflow-hidden active:scale-95 transition-transform"
           >
-            {USER.initials}
+            <Avatar size={32} />
           </button>
           <button
             onClick={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}

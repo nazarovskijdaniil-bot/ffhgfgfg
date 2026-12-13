@@ -3,6 +3,7 @@ import { CARDS, RATES, TXS, USER, DEPOSITS } from '../data/mock';
 import { curSymbol, fmt } from '../lib/format';
 import { useLayout, useToast, type Screen } from '../state';
 import { CardCarousel } from '../components/CardVisual';
+import { Avatar } from '../components/Avatar';
 import { TxList } from '../components/TxList';
 import { Icon, type IconName } from '../components/Icon';
 import { RatesCard, JarWidget, DepositWidget, CashWidget } from '../components/Widgets';
@@ -86,9 +87,11 @@ export function Home({
       {/* Привітання */}
       <div className="flex items-center gap-3 pt-1">
         {desktop && (
-          <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#7b61ff] to-[#4b3bbd] grid place-items-center text-[13px] font-semibold shadow-[0_4px_14px_rgba(123,97,255,0.4)]">
-            {USER.initials}
-          </span>
+          <Avatar
+            size={40}
+            textClassName="text-[13px]"
+            className="shadow-[0_4px_14px_rgba(123,97,255,0.4)]"
+          />
         )}
         <div className="flex-1">
           <div className="text-[15px] font-semibold leading-tight">Привіт, {USER.name} 👋</div>

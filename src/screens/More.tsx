@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { USER } from '../data/mock';
+import { useProfile } from '../profile';
+import { Avatar } from '../components/Avatar';
 import { useToast } from '../state';
 import { Icon, type IconName } from '../components/Icon';
 
@@ -75,6 +76,7 @@ export function More({
   onLogout: () => void;
 }) {
   const toast = useToast();
+  const { profile } = useProfile();
   const [push, setPush] = useState(true);
   const demo = () => toast('🙂', 'Демо: розділ недоступний');
 
@@ -88,12 +90,10 @@ export function More({
       </h1>
 
       <div className="mx-4 mt-4 bg-white rounded-[22px] p-4 flex items-center gap-4">
-        <span className="w-[54px] h-[54px] rounded-full bg-[#dfe3e8] grid place-items-center text-[24px]">
-          🏋️
-        </span>
+        <Avatar size={54} textClassName="text-[24px]" />
         <div>
           <div className="text-[17px] font-bold text-[#16181d]">Д. Н.</div>
-          <div className="text-[13px] text-[#8e9297]">{USER.phone}</div>
+          <div className="text-[13px] text-[#8e9297]">{profile.phone}</div>
         </div>
       </div>
 
