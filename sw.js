@@ -1,6 +1,6 @@
 /* monobank PWA service worker: network-first, offline fallback */
 const BASE = new URL('./', self.location).pathname;
-const CACHE = 'mono-pwa-v14';
+const CACHE = 'mono-pwa-v15';
 const CORE = [
   BASE,
   `${BASE}index.html`,
