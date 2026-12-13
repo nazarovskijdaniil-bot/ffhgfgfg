@@ -111,6 +111,56 @@
     Roboto, sans-serif;
 }
 
+/* --- профиль: лист как в оригинале --- */
+.profile-sheet {
+  background: #121212;
+  color: #dcdcdc;
+}
+html.light .profile-sheet {
+  background: #f2f3f7;
+  color: #16181d;
+}
+.profile-card {
+  background: #272727;
+}
+html.light .profile-card {
+  background: #ffffff;
+}
+.profile-divider {
+  background: rgba(255, 255, 255, 0.23);
+}
+html.light .profile-divider {
+  background: rgba(0, 0, 0, 0.08);
+}
+.profile-icon {
+  background: #252c36;
+  color: #a9adb4;
+}
+html.light .profile-icon {
+  background: #eef0f5;
+  color: #6b6f76;
+}
+.profile-sub {
+  color: #9a9a9a;
+}
+html.light .profile-sub {
+  color: #8e9297;
+}
+.profile-fop-icon {
+  color: #ffffff;
+}
+html.light .profile-fop-icon {
+  color: #16181d;
+}
+.profile-fop-btn {
+  background: #4a2d79;
+  color: #ffffff;
+}
+html.light .profile-fop-btn {
+  background: #e9e5f5;
+  color: #5b4bb5;
+}
+
 .font-cond {
   font-family: 'PT Sans Narrow', 'Geologica', sans-serif;
   font-weight: 700;

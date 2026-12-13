@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { USER } from '../data/mock';
-import { useProfile } from '../profile';
 import { useToast } from '../state';
 import { Icon, type IconName } from './Icon';
 import { Avatar } from './Avatar';
@@ -17,13 +16,12 @@ function SheetRow({
   return (
     <button
       onClick={onClick}
-      className="w-full h-[62px] flex items-center gap-3.5 px-1 text-left active:opacity-60 transition-opacity"
+      className="w-full h-[81px] flex items-center pl-[17px] pr-[17px] text-left active:opacity-60 transition-opacity"
     >
-      <span className="w-10 h-10 rounded-full bg-bg grid place-items-center text-txt shrink-0">
-        <Icon name={icon} size={21} />
+      <span className="w-[44px] h-[44px] rounded-full profile-icon grid place-items-center shrink-0">
+        <Icon name={icon} size={22} />
       </span>
-      <span className="flex-1 min-w-0 text-[15.5px] font-medium truncate">{label}</span>
-      <Icon name="chevron" size={10} className="text-txt2 shrink-0" />
+      <span className="flex-1 min-w-0 ml-[17px] text-[19px] font-[500] truncate">{label}</span>
     </button>
   );
 }
@@ -40,7 +38,6 @@ export function ProfileSheet({
   onSettings: () => void;
 }) {
   const toast = useToast();
-  const { profile } = useProfile();
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -60,15 +57,14 @@ export function ProfileSheet({
         className="absolute inset-0 bg-black/45"
       />
 
-      <div className="relative sheet-up min-h-[50vh] max-h-[82vh] overflow-y-auto no-scrollbar rounded-t-[30px] bg-surface text-txt px-4 pt-2.5 pb-[calc(20px+var(--safe-bottom))] shadow-[0_-20px_50px_rgba(0,0,0,0.35)]">
-        <div className="mx-auto h-[5px] w-9 rounded-full bg-line" />
-
-        <div className="mt-2">
+      <div className="relative sheet-up min-h-[49vh] max-h-[82vh] overflow-y-auto no-scrollbar rounded-t-[30px] profile-sheet pt-2 pb-[calc(20px+var(--safe-bottom))] shadow-[0_-20px_50px_rgba(0,0,0,0.45)]">
+        <div className="mx-[18px] profile-card rounded-[12px] overflow-hidden">
           <SheetRow
             icon="fillDoc"
             label="Особисті дані та документи"
             onClick={onPersonal}
           />
+          <div className="ml-[78px] h-px profile-divider" />
           <SheetRow
             icon="gear"
             label="Налаштування застосунку"
@@ -76,35 +72,35 @@ export function ProfileSheet({
           />
         </div>
 
-        <div className="border-t border-line" />
-
-        <button
-          onClick={onClose}
-          className="w-full flex items-center gap-3.5 py-3.5 px-1 text-left active:opacity-60 transition-opacity"
-        >
-          <Avatar size={44} textClassName="text-[14px]" />
-          <span className="flex-1 min-w-0">
-            <span className="block text-[16px] font-semibold truncate">
-              {USER.profileName}
-            </span>
-            <span className="mt-0.5 block text-[13px] text-txt2">{profile.phone}</span>
-          </span>
-          <Icon name="chevron" size={10} className="text-txt2 shrink-0" />
-        </button>
-
-        <div className="border-t border-line" />
-
-        <div className="flex items-center gap-3.5 py-3.5 px-1">
-          <span className="w-11 h-11 rounded-full bg-bg grid place-items-center text-txt shrink-0">
-            <Icon name="bank" size={22} />
-          </span>
-          <span className="flex-1 text-[16px] font-semibold">ФОП</span>
+        <div className="mx-[18px] mt-[15px] profile-card rounded-[12px] overflow-hidden">
           <button
-            onClick={() => toast('🏦', 'ФОП — демо')}
-            className="h-9 rounded-full bg-bg px-4 text-[14px] font-medium text-txt active:scale-95 transition-transform"
+            onClick={onClose}
+            className="w-full h-[81px] flex items-center pl-[17px] pr-[17px] text-left active:opacity-60 transition-opacity"
           >
-            Детальніше
+            <Avatar size={44} textClassName="text-[14px]" />
+            <span className="flex-1 min-w-0 ml-[17px]">
+              <span className="block text-[19px] font-[500] truncate">{USER.profileName}</span>
+              <span className="mt-[3px] block text-[17px] font-[400] profile-sub truncate">
+                Особисті картки
+              </span>
+            </span>
+            <Icon name="qr" size={28} className="text-[#7cb1a3] shrink-0" />
           </button>
+
+          <div className="ml-[78px] h-px profile-divider" />
+
+          <div className="w-full h-[81px] flex items-center pl-[17px] pr-[17px]">
+            <span className="w-[44px] h-[44px] grid place-items-center shrink-0">
+              <Icon name="bank" size={20} className="profile-fop-icon" />
+            </span>
+            <span className="flex-1 ml-[17px] text-[19px] font-[500]">ФОП</span>
+            <button
+              onClick={() => toast('🏦', 'ФОП — демо')}
+              className="profile-fop-btn h-9 rounded-full px-[12px] text-[14px] font-[500] active:scale-95 transition-transform"
+            >
+              Детальніше
+            </button>
+          </div>
         </div>
       </div>
     </div>
