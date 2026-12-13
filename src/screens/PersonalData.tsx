@@ -187,7 +187,8 @@ export function PersonalData({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-screen bg-bg text-txt pb-[calc(32px+var(--safe-bottom))]">
-      <div className="px-4 pt-[calc(8px+var(--safe-top))]">
+      <div className="mx-auto w-full max-w-[430px]">
+        <div className="px-4 pt-[calc(8px+var(--safe-top))]">
         <button
           onClick={onBack}
           aria-label="Назад"
@@ -316,6 +317,8 @@ export function PersonalData({ onBack }: { onBack: () => void }) {
           <span className="flex-1 text-[15px] font-medium">Персональні дані</span>
           <Icon name="chevron" size={10} className="text-txt2 shrink-0" />
         </button>
+      </div>
+
       </div>
 
       {edit && (
