@@ -63,7 +63,12 @@ export type IconName =
   | 'bank'
   | 'globe'
   | 'paw'
-  | 'searchBig';
+  | 'searchBig'
+  | 'smileFill'
+  | 'phoneFill'
+  | 'mailFill'
+  | 'docFill'
+  | 'personFill';
 
 const P: Record<IconName, ReactElement> = {
   home: (
@@ -517,6 +522,45 @@ const P: Record<IconName, ReactElement> = {
       <circle cx="14.1" cy="15.2" r="4.5" stroke="currentColor" strokeWidth="2.4" fill="none" />
       <path d="M17.6 18.7l3.1 3.1" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
     </>
+  ),
+  smileFill: (
+    <path
+      fillRule="evenodd"
+      d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-3.15 6.1a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm6.3 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM8.1 14a.9.9 0 0 0-.35 1.23 4.75 4.75 0 0 0 8.5 0A.9.9 0 0 0 14.8 14a2.95 2.95 0 0 1-5.6 0 .9.9 0 0 0-1.1 0Z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  phoneFill: (
+    <path
+      fillRule="evenodd"
+      d="M8 2.5h8A3.5 3.5 0 0 1 19.5 6v12a3.5 3.5 0 0 1-3.5 3.5H8A3.5 3.5 0 0 1 4.5 18V6A3.5 3.5 0 0 1 8 2.5Zm2.2 3a.8.8 0 0 0 0 1.6h3.6a.8.8 0 0 0 0-1.6H10.2Z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  mailFill: (
+    <path
+      fillRule="evenodd"
+      d="M4.5 3.5h15A2.5 2.5 0 0 1 22 6v12a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18V6a2.5 2.5 0 0 1 2.5-2.5Zm7.5 8.2L3.1 5.9A1 1 0 0 0 2.6 6.8v10.2h18.8V6.8a1 1 0 0 0-.5-.9L12 11.7Z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  docFill: (
+    <path
+      fillRule="evenodd"
+      d="M7 2.5h7.2L20 8.3V19a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5Zm6.8 2.2v4.1h4.1l-4.1-4.1ZM8 12h8v1.8H8V12Zm0 3.6h8v1.8H8v-1.8Z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  personFill: (
+    <path
+      d="M12 3.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6ZM4.3 20.6c.7-4 3.8-6.3 7.7-6.3s7 2.3 7.7 6.3H4.3Z"
+      fill="currentColor"
+      stroke="none"
+    />
   ),
 };
 

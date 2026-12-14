@@ -1,36 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { USER } from '../data/mock';
 import { useProfile, type AvatarCrop } from '../profile';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import { Avatar } from '../components/Avatar';
+import { HomeHeader } from '../components/HomeHeader';
 import { PhotoCropSheet } from '../components/PhotoCropSheet';
-
-function Field({
-  label,
-  value,
-  onClick,
-  editable,
-}: {
-  label: string;
-  value: string;
-  onClick: () => void;
-  editable?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="w-full py-3.5 border-b border-line last:border-b-0 text-left active:opacity-60 transition-opacity flex items-center gap-3"
-    >
-      <span className="flex-1 min-w-0">
-        <span className="block text-[13px] leading-[16px] text-txt2">{label}</span>
-        <span className="mt-1 block text-[17px] font-medium leading-[22px] text-txt truncate">
-          {value}
-        </span>
-      </span>
-      {editable && <Icon name="chevron" size={10} className="text-txt2 shrink-0" />}
-    </button>
-  );
-}
 
 /** Уменьшаем фото перед сохранением, чтобы оно гарантированно влезло в localStorage. */
 function photoFromFile(file: File): Promise<string> {
@@ -62,6 +36,62 @@ function photoFromFile(file: File): Promise<string> {
     };
     img.src = url;
   });
+}
+
+function InfoRow({
+  tone,
+  icon,
+  label,
+  value,
+  title,
+  subtitle,
+  onClick,
+}: {
+  tone: string;
+  icon: IconName;
+  label?: string;
+  value?: string;
+  title?: string;
+  subtitle?: string;
+  onClick?: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full h-[70.5px] flex items-center pl-[17px] pr-[18px] text-left active:opacity-60 transition-opacity"
+    >
+      <span
+        className="w-[45px] h-[45px] rounded-full grid place-items-center shrink-0 -translate-y-[4px]"
+        style={{ background: tone }}
+      >
+        <Icon name={icon} size={26} className="text-white" />
+      </span>
+      <span className="flex-1 min-w-0 ml-[16px]">
+        {label && (
+          <span className="block text-[16.5px] font-[400] leading-[19px] profile-sub truncate">
+            {label}
+          </span>
+        )}
+        {value && (
+          <span
+            className={`block text-[21px] font-[500] leading-[25px] truncate ${
+              label ? 'mt-[1px]' : ''
+            }`}
+          >
+            {value}
+          </span>
+        )}
+        {title && (
+          <span className="block text-[19px] font-[500] leading-[23px] truncate">{title}</span>
+        )}
+        {subtitle && (
+          <span className="mt-[1px] block text-[16.5px] font-[400] leading-[19px] profile-sub truncate">
+            {subtitle}
+          </span>
+        )}
+      </span>
+    </button>
+  );
 }
 
 type EditField = { key: 'phone' | 'email'; title: string; label: string; value: string };
@@ -181,144 +211,99 @@ export function PersonalData({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const removePhoto = () => {
-    updateProfile({ photo: undefined, crop: undefined, avatar: undefined });
-  };
-
   return (
-    <div className="min-h-screen bg-bg text-txt pb-[calc(32px+var(--safe-bottom))]">
+    <div className="min-h-screen profile-sheet pb-[calc(32px+var(--safe-bottom))]">
       <div className="mx-auto w-full max-w-[430px]">
-        <div className="px-4 pt-[calc(8px+var(--safe-top))]">
-        <button
-          onClick={onBack}
-          aria-label="Назад"
-          className="w-10 h-10 -ml-2 grid place-items-center active:opacity-60 transition-opacity"
-        >
-          <Icon name="back" size={26} />
-        </button>
-      </div>
+        <HomeHeader
+          className="personal-header"
+          onProfile={onBack}
+          onTelegram={() => {}}
+          onGift={() => {}}
+          onCat={() => {}}
+          onChart={() => {}}
+        />
 
-      <h1 className="px-4 text-[26px] font-bold tracking-tight leading-[31px]">
-        Особисті дані та документи
-      </h1>
+        <h1 className="px-[18px] mt-[12px] text-[28px] font-[500] leading-[32px] tracking-[-0.04em]">
+          Особисті дані та документи
+        </h1>
 
-      <div className="mx-4 mt-5 rounded-[24px] bg-surface px-4 py-5 flex flex-col items-center">
-        <div className="relative">
+        <div className="mx-[18px] mt-[25px] profile-card rounded-[16px] flex flex-col items-center pt-[23px] pb-[27px]">
           <button
             onClick={openPhotoEditor}
             aria-label="Змінити фото"
             className="block rounded-full active:scale-[0.98] transition-transform"
           >
-            <Avatar size={92} textClassName="text-[28px]" />
+            <Avatar size={80} textClassName="text-[24px]" />
           </button>
-          <button
-            onClick={openFilePicker}
-            aria-label="Завантажити фото"
-            className="absolute -right-1 -bottom-1 w-8 h-8 rounded-full bg-bg ring-2 ring-surface grid place-items-center text-[15px] active:scale-95 transition-transform"
-          >
-            📷
-          </button>
-        </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
           <button
             onClick={openFilePicker}
-            className="text-[14px] font-medium text-txt active:opacity-60 transition-opacity"
+            className="mt-[18px] text-[16px] font-[500] leading-[21px] text-[#fb4d54] active:opacity-60 transition-opacity"
           >
             Поставити нове фото
           </button>
-          {(profile.photo || profile.avatar) && (
-            <button
-              onClick={openPhotoEditor}
-              className="text-[14px] font-medium text-txt active:opacity-60 transition-opacity"
-            >
-              Налаштувати кадр
-            </button>
+
+          {photoError && (
+            <div className="mt-2 text-[12px] text-bad">
+              Не вдалося відкрити фото. Спробуйте інший файл.
+            </div>
           )}
-          {profile.avatar && (
-            <button
-              onClick={removePhoto}
-              className="text-[14px] font-medium text-bad active:opacity-60 transition-opacity"
-            >
-              Прибрати
-            </button>
-          )}
+
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            onChange={onFile}
+            className="hidden"
+            aria-hidden
+          />
         </div>
 
-        {photoError && (
-          <div className="mt-2 text-[12px] text-bad">
-            Не вдалося відкрити фото. Спробуйте інший файл.
-          </div>
-        )}
-        <div className="mt-2 text-[12px] text-txt2">Фото зберігається локально</div>
-
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          onChange={onFile}
-          className="hidden"
-          aria-hidden
-        />
-      </div>
-
-      <div className="mx-4 mt-3 mb-1.5 px-1 text-[12px] leading-[16px] text-txt2">
-        Натисніть на телефон або пошту, щоб змінити. Дані зберігаються локально.
-      </div>
-
-      <div className="mx-4 rounded-[24px] bg-surface px-4">
-        <Field
-          label="Як до Вас звертатися?"
-          value={USER.profileName}
-          onClick={() => {}}
-        />
-        <Field
-          label="Телефон"
-          value={profile.phone}
-          editable
-          onClick={() =>
-            setEdit({ key: 'phone', title: 'Змінити телефон', label: 'Телефон', value: profile.phone })
-          }
-        />
-        <Field
-          label="Ваша ел. пошта"
-          value={profile.email}
-          editable
-          onClick={() =>
-            setEdit({
-              key: 'email',
-              title: 'Змінити ел. пошту',
-              label: 'Ваша ел. пошта',
-              value: profile.email,
-            })
-          }
-        />
-
-        <button
-          onClick={() => {}}
-          className="w-full py-3.5 flex items-center gap-3 border-t border-line text-left active:opacity-60 transition-opacity"
-        >
-          <span className="w-10 h-10 rounded-full bg-bg grid place-items-center text-txt shrink-0">
-            <Icon name="fillDoc" size={20} />
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[15px] font-medium leading-[19px]">Документи</span>
-            <span className="mt-1 block text-[13px] leading-[17px] text-txt2">
-              Чи належите Ви до переліку пільговиків?
-            </span>
-          </span>
-          <Icon name="chevron" size={10} className="text-txt2 shrink-0" />
-        </button>
-
-        <button
-          onClick={() => {}}
-          className="w-full py-3.5 flex items-center border-t border-line text-left active:opacity-60 transition-opacity"
-        >
-          <span className="flex-1 text-[15px] font-medium">Персональні дані</span>
-          <Icon name="chevron" size={10} className="text-txt2 shrink-0" />
-        </button>
-      </div>
-
+        <div className="mx-[18px] mt-[19px] profile-card rounded-[16px] overflow-hidden">
+          <InfoRow
+            tone="#f6840e"
+            icon="smileFill"
+            label="Як до Вас звертатися?"
+            value={USER.profileName}
+            onClick={() => {}}
+          />
+          <InfoRow
+            tone="#3fb9ff"
+            icon="phoneFill"
+            label="Телефон"
+            value={profile.phone}
+            onClick={() =>
+              setEdit({ key: 'phone', title: 'Змінити телефон', label: 'Телефон', value: profile.phone })
+            }
+          />
+          <InfoRow
+            tone="#7638ff"
+            icon="mailFill"
+            label="Ваша ел. пошта"
+            value={profile.email}
+            onClick={() =>
+              setEdit({
+                key: 'email',
+                title: 'Змінити ел. пошту',
+                label: 'Ваша ел. пошта',
+                value: profile.email,
+              })
+            }
+          />
+          <InfoRow
+            tone="#3eb67b"
+            icon="docFill"
+            title="Документи"
+            subtitle="Натисніть нові або перегляньте наявні"
+            onClick={() => {}}
+          />
+          <InfoRow
+            tone="#df2b9f"
+            icon="personFill"
+            title="Персональні дані"
+            onClick={() => {}}
+          />
+        </div>
       </div>
 
       {edit && (

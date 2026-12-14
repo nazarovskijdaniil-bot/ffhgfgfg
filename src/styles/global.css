@@ -160,6 +160,21 @@ html.light .profile-fop-btn {
   background: #e9e5f5;
   color: #5b4bb5;
 }
+.personal-header {
+  color: #ffffff;
+}
+html.light .personal-header {
+  color: #16181d;
+}
+html.light .personal-header img {
+  filter: brightness(0) opacity(0.72);
+}
+html.light .personal-header button[aria-label='Профіль'] img {
+  filter: none;
+}
+html.light .personal-header .home-header-divider {
+  background: rgba(0, 0, 0, 0.12);
+}
 
 .font-cond {
   font-family: 'PT Sans Narrow', 'Geologica', sans-serif;

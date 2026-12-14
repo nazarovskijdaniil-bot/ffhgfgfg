@@ -6,8 +6,8 @@ import { useToast, type Screen } from '../state';
 import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
 import { MaskIcon } from '../components/MaskIcon';
-import { Avatar } from '../components/Avatar';
 import { ProfileSheet } from '../components/ProfileSheet';
+import { HomeHeader } from '../components/HomeHeader';
 
 const CARD_ORDER = ['white', 'eur', 'cashback', 'black'];
 
@@ -170,66 +170,13 @@ export function HomeCards({
         />
       )}
       <div className="relative mx-auto w-full max-w-[430px] pb-[138.5px]">
-        {/* Шапка — иконки без подложек */}
-        <div
-          className="px-4 flex items-center gap-4 text-white"
-          style={{ paddingTop: 'calc(16px + var(--safe-top))' }}
-        >
-          <button
-            onClick={() => setProfileOpen(true)}
-            aria-label="Профіль"
-            className="relative top-[3px] w-[32px] h-[32px] rounded-full shrink-0 overflow-hidden active:scale-95 transition-transform"
-          >
-            <Avatar size={32} />
-          </button>
-          <button
-            onClick={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
-            className="shrink-0 active:scale-95 transition-transform"
-          >
-            <img
-              src="img/mono/ic-tg.avif"
-              alt=""
-              draggable={false}
-              className="w-[28px] h-[28px] object-contain"
-            />
-          </button>
-          <div className="flex-1" />
-          <button
-            onClick={() => toast('🎁', 'Кешбэк нараховується щомісяця (демо)')}
-            className="relative flex items-center gap-2 shrink-0 active:scale-95 transition-transform"
-          >
-            <img
-              src="img/mono/ic-gift.webp"
-              alt=""
-              draggable={false}
-              className="w-[28px] h-[28px] object-contain"
-            />
-            <span className="text-[19px] font-medium num opacity-85">3.60 ₴</span>
-          </button>
-          <span className="w-px h-[22px] bg-white/25 shrink-0" />
-          <button
-            onClick={() => toast('🐱', 'Мяу. Це демо')}
-            className="shrink-0 active:scale-95 transition-transform"
-          >
-            <img
-              src="img/mono/ic-cat.webp"
-              alt=""
-              draggable={false}
-              className="w-[26px] h-[26px] object-contain"
-            />
-          </button>
-          <button
-            onClick={() => setHidden((v) => !v)}
-            className="shrink-0 active:scale-95 transition-transform"
-          >
-            <img
-              src="img/mono/ic-chart.webp"
-              alt=""
-              draggable={false}
-              className="w-[26px] h-[26px] object-contain"
-            />
-          </button>
-        </div>
+        <HomeHeader
+          onProfile={() => setProfileOpen(true)}
+          onTelegram={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
+          onGift={() => toast('🎁', 'Кешбэк нараховується щомісяця (демо)')}
+          onCat={() => toast('🐱', 'Мяу. Це демо')}
+          onChart={() => setHidden((v) => !v)}
+        />
 
         {/* Баланс */}
         <div className="mt-[118px] flex items-center justify-center gap-3 px-4">
