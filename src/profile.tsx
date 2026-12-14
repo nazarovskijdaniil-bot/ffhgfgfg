@@ -10,9 +10,12 @@ import {
 import { USER } from './data/mock';
 
 export interface AvatarCrop {
-  zoom: number;
+  /** лівий край квадрата, частка ширини сцени 0..1 */
   x: number;
+  /** верхній край квадрата, частка висоти сцени 0..1 */
   y: number;
+  /** сторона квадрата, частка ширини сцени 0..1 */
+  size: number;
 }
 
 export interface Profile {
@@ -43,10 +46,16 @@ function sanitize(raw: unknown): Profile {
     photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : undefined,
     crop:
       crop &&
-      typeof crop.zoom === 'number' &&
       typeof crop.x === 'number' &&
-      typeof crop.y === 'number'
-        ? { zoom: crop.zoom, x: crop.x, y: crop.y }
+      typeof crop.y === 'number' &&
+      typeof crop.size === 'number' &&
+      crop.size > 0.05 &&
+      crop.size <= 1.2 &&
+      crop.x >= -0.5 &&
+      crop.x <= 1.5 &&
+      crop.y >= -0.5 &&
+      crop.y <= 1.5
+        ? { x: crop.x, y: crop.y, size: crop.size }
         : undefined,
     avatar:
       typeof p.avatar === 'string' && p.avatar.startsWith('data:image/') ? p.avatar : undefined,
