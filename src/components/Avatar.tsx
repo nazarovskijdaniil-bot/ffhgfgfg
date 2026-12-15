@@ -5,10 +5,12 @@ export function Avatar({
   size = 32,
   className = '',
   textClassName = 'text-[11px]',
+  fontClassName = 'font-bold',
 }: {
   size?: number;
   className?: string;
   textClassName?: string;
+  fontClassName?: string;
 }) {
   const { profile } = useProfile();
 
@@ -26,7 +28,7 @@ export function Avatar({
 
   return (
     <span
-      className={`rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-white font-bold shrink-0 ${textClassName} ${className}`}
+      className={`rounded-full bg-gradient-to-br from-[#8a74ff] to-[#4c3b8f] grid place-items-center text-white ${fontClassName} shrink-0 ${textClassName} ${className}`}
       style={{ width: size, height: size }}
       aria-hidden
     >

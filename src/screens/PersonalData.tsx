@@ -3,7 +3,6 @@ import { USER } from '../data/mock';
 import { useProfile, type AvatarCrop } from '../profile';
 import { Icon, type IconName } from '../components/Icon';
 import { Avatar } from '../components/Avatar';
-import { HomeHeader } from '../components/HomeHeader';
 import { PhotoCropSheet } from '../components/PhotoCropSheet';
 
 /** Уменьшаем фото перед сохранением, чтобы оно гарантированно влезло в localStorage. */
@@ -214,14 +213,15 @@ export function PersonalData({ onBack }: { onBack: () => void }) {
   return (
     <div className="min-h-screen profile-sheet pb-[calc(32px+var(--safe-bottom))]">
       <div className="mx-auto w-full max-w-[430px]">
-        <HomeHeader
-          className="personal-header"
-          onProfile={onBack}
-          onTelegram={() => {}}
-          onGift={() => {}}
-          onCat={() => {}}
-          onChart={() => {}}
-        />
+        <div className="px-4 pt-[calc(8px+var(--safe-top))]">
+          <button
+            onClick={onBack}
+            aria-label="Назад"
+            className="w-10 h-10 -ml-2 grid place-items-center active:opacity-60 transition-opacity"
+          >
+            <Icon name="back" size={26} />
+          </button>
+        </div>
 
         <h1 className="px-[18px] mt-[12px] text-[28px] font-[500] leading-[32px] tracking-[-0.04em]">
           Особисті дані та документи

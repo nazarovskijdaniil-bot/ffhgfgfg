@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+} from 'react';
 import { Login } from './screens/Login';
 import { Home } from './screens/Home';
 import { HomeCards } from './screens/HomeCards';
@@ -49,6 +55,7 @@ export default function App() {
     window.innerWidth < 1024 ? 'cards' : 'home',
   );
   const [openCardId, setOpenCardId] = useState<string | null>(null);
+  const [subPhase, setSubPhase] = useState<'enter' | 'open' | 'exit'>('enter');
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('mono-theme-mode');
@@ -97,9 +104,38 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktop]);
 
+  const isSubScreen = screen === 'personal' || screen === 'appSettings';
+
   const go = useCallback((s: Screen) => {
+    if (s === 'personal' || s === 'appSettings') setSubPhase('enter');
     setScreen(s);
   }, []);
+
+  const closeSub = useCallback(() => {
+    setSubPhase((p) => (p === 'exit' ? p : 'exit'));
+  }, []);
+
+  const finishSubExit = useCallback(() => {
+    setScreen('cards');
+    setSubPhase('enter');
+  }, []);
+
+  useEffect(() => {
+    if (!isSubScreen || subPhase === 'open') return;
+    const ms = subPhase === 'enter' ? 380 : 340;
+    const t = window.setTimeout(() => {
+      if (subPhase === 'enter') setSubPhase('open');
+      else finishSubExit();
+    }, ms);
+    return () => window.clearTimeout(t);
+  }, [isSubScreen, subPhase, finishSubExit]);
+
+  const onSubAnimationEnd = (e: AnimationEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (subPhase === 'enter') setSubPhase('open');
+    else if (subPhase === 'exit') finishSubExit();
+  };
+
   const logout = useCallback(() => {
     setSession(false);
     setScreen(window.innerWidth < 1024 ? 'cards' : 'home');
@@ -121,20 +157,21 @@ export default function App() {
         return <Market />;
       case 'more':
         return <More full={full} setFull={setFull} onLogout={logout} />;
-      case 'personal':
-        return <PersonalData onBack={() => go('cards')} />;
-      case 'appSettings':
-        return (
-          <AppSettings
-            onBack={() => go('cards')}
-            themeMode={themeMode}
-            onThemeMode={setThemeMode}
-          />
-        );
       default:
         return <HomeCards onOpenCard={setOpenCardId} go={go} dark={dark} />;
     }
   })();
+
+  const subNode =
+    screen === 'personal' ? (
+      <PersonalData onBack={closeSub} />
+    ) : screen === 'appSettings' ? (
+      <AppSettings
+        onBack={closeSub}
+        themeMode={themeMode}
+        onThemeMode={setThemeMode}
+      />
+    ) : null;
 
   const desktopNode = (() => {
     switch (screen) {
@@ -175,9 +212,25 @@ export default function App() {
           </div>
         ) : (
           <div className="min-h-screen">
-            {mobileNode}
-            {screen !== 'personal' && screen !== 'appSettings' && (
-              <TabBar screen={screen} go={go} dark={dark} />
+            {isSubScreen ? (
+              <HomeCards onOpenCard={setOpenCardId} go={go} dark={dark} />
+            ) : (
+              mobileNode
+            )}
+            <TabBar screen={isSubScreen ? 'cards' : screen} go={go} dark={dark} />
+            {isSubScreen && subNode && (
+              <div
+                onAnimationEnd={onSubAnimationEnd}
+                className={`fixed inset-0 z-50 overflow-y-auto no-scrollbar bg-bg ${
+                  subPhase === 'exit'
+                    ? 'slide-out-right'
+                    : subPhase === 'enter'
+                      ? 'slide-in-right'
+                      : ''
+                }`}
+              >
+                {subNode}
+              </div>
             )}
           </div>
         )}

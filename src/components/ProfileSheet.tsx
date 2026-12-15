@@ -21,7 +21,7 @@ function SheetRow({
       <span className="w-[44px] h-[44px] rounded-full profile-icon grid place-items-center shrink-0">
         <Icon name={icon} size={22} />
       </span>
-      <span className="flex-1 min-w-0 ml-[17px] text-[19px] font-[500] truncate">{label}</span>
+      <span className="flex-1 min-w-0 ml-[17px] text-[19px] font-[400] truncate">{label}</span>
     </button>
   );
 }
@@ -77,10 +77,10 @@ export function ProfileSheet({
             onClick={onClose}
             className="w-full h-[81px] flex items-center pl-[17px] pr-[17px] text-left active:opacity-60 transition-opacity"
           >
-            <Avatar size={44} textClassName="text-[14px]" />
+            <Avatar size={44} textClassName="text-[14px]" fontClassName="font-semibold" />
             <span className="flex-1 min-w-0 ml-[17px]">
-              <span className="block text-[19px] font-[500] truncate">{USER.profileName}</span>
-              <span className="mt-[3px] block text-[17px] font-[400] profile-sub truncate">
+              <span className="block text-[19px] font-[400] truncate">{USER.profileName}</span>
+              <span className="mt-[3px] block text-[17px] font-[300] profile-sub truncate">
                 Особисті картки
               </span>
             </span>
@@ -93,10 +93,10 @@ export function ProfileSheet({
             <span className="w-[44px] h-[44px] grid place-items-center shrink-0">
               <Icon name="bank" size={20} className="profile-fop-icon" />
             </span>
-            <span className="flex-1 ml-[17px] text-[19px] font-[500]">ФОП</span>
+            <span className="flex-1 ml-[17px] text-[19px] font-[400]">ФОП</span>
             <button
               onClick={() => toast('🏦', 'ФОП — демо')}
-              className="profile-fop-btn h-9 rounded-full px-[12px] text-[14px] font-[500] active:scale-95 transition-transform"
+              className="profile-fop-btn h-9 rounded-full px-[12px] text-[14px] font-[400] active:scale-95 transition-transform"
             >
               Детальніше
             </button>
