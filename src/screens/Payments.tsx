@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SERVICES, TXS } from '../data/mock';
+import { useBank } from '../bank';
 import { useLayout, useToast } from '../state';
 import { TxList } from '../components/TxList';
 import { Icon } from '../components/Icon';
@@ -81,5 +82,6 @@ export function Payments() {
 }
 
 export function RecentAll() {
-  return <TxList items={TXS.slice(0, 3)} />;
+  const { ops } = useBank();
+  return <TxList items={[...ops, ...TXS].slice(0, 3)} />;
 }

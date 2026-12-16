@@ -1,5 +1,5 @@
 import { USER } from '../data/mock';
-import { useProfile } from '../profile';
+import { useProfile, initialsOf } from '../profile';
 
 export function Avatar({
   size = 32,
@@ -13,6 +13,8 @@ export function Avatar({
   fontClassName?: string;
 }) {
   const { profile } = useProfile();
+
+  const initials = initialsOf(profile.name, USER.initials);
 
   if (profile.avatar) {
     return (
@@ -32,7 +34,7 @@ export function Avatar({
       style={{ width: size, height: size }}
       aria-hidden
     >
-      {USER.initials}
+      {initials}
     </span>
   );
 }

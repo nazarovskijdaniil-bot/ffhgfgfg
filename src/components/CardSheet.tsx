@@ -3,6 +3,7 @@ import type { Card } from '../data/types';
 import { TXS, USER } from '../data/mock';
 import { fmt, fmtDot, curSymbol } from '../lib/format';
 import { useToast, useLayout } from '../state';
+import { useBank } from '../bank';
 import { Icon, type IconName } from './Icon';
 import { FlippableCard } from './CardVisual';
 import { TxList } from './TxList';
@@ -12,9 +13,12 @@ const LIMITS: Partial<Record<string, number>> = { black: 20_000, white: 5_000 };
 export function CardSheet({ card, onClose }: { card: Card; onClose: () => void }) {
   const toast = useToast();
   const { desktop } = useLayout();
+  const { opsFor } = useBank();
   const light = !desktop; // мобильный → полноэкранный тёмный индиго-экран
   const s = curSymbol(card.currency);
-  const items = TXS.filter((t) => t.cardId === card.id);
+  const items = [...opsFor(card.id), ...TXS.filter((t) => t.cardId === card.id)].sort(
+    (a, b) => +new Date(b.date) - +new Date(a.date),
+  );
   const limit = LIMITS[card.id];
 
   useEffect(() => {
@@ -152,8 +156,11 @@ function MobileCardDetail({
   copy: (v: string, label: string) => void;
 }) {
   const toast = useToast();
+  const { opsFor } = useBank();
   const [req, setReq] = useState(false);
-  const items = TXS.filter((t) => t.cardId === card.id);
+  const items = [...opsFor(card.id), ...TXS.filter((t) => t.cardId === card.id)].sort(
+    (a, b) => +new Date(b.date) - +new Date(a.date),
+  );
   const limit = LIMITS[card.id];
   const s = curSymbol(card.currency);
 

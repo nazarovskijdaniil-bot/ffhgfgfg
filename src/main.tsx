@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { BootSplash } from './components/BootSplash';
 import { ProfileProvider } from './profile';
+import { BankProvider } from './bank';
 import './styles/global.css';
 
 /* PWA: поводимось як застосунок, а не як звичайна веб-сторінка */
@@ -43,8 +44,10 @@ if (typeof window !== 'undefined') {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ProfileProvider>
-      <BootSplash />
-      <App />
+      <BankProvider>
+        <BootSplash />
+        <App />
+      </BankProvider>
     </ProfileProvider>
   </StrictMode>,
 );

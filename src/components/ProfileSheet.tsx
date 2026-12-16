@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { USER } from '../data/mock';
-import { useToast } from '../state';
+import { useProfile } from '../profile';
 import { Icon, type IconName } from './Icon';
 import { Avatar } from './Avatar';
 
@@ -31,13 +30,15 @@ export function ProfileSheet({
   onClose,
   onPersonal,
   onSettings,
+  onFop,
 }: {
   open: boolean;
   onClose: () => void;
   onPersonal: () => void;
   onSettings: () => void;
+  onFop: () => void;
 }) {
-  const toast = useToast();
+  const { profile } = useProfile();
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -79,7 +80,7 @@ export function ProfileSheet({
           >
             <Avatar size={44} textClassName="text-[14px]" fontClassName="font-semibold" />
             <span className="flex-1 min-w-0 ml-[17px]">
-              <span className="block text-[19px] font-[400] truncate">{USER.profileName}</span>
+              <span className="block text-[19px] font-[400] truncate">{profile.name}</span>
               <span className="mt-[3px] block text-[17px] font-[300] profile-sub truncate">
                 Особисті картки
               </span>
@@ -89,17 +90,22 @@ export function ProfileSheet({
 
           <div className="ml-[78px] h-px profile-divider" />
 
-          <div className="w-full h-[81px] flex items-center pl-[17px] pr-[17px]">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={onFop}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') onFop();
+            }}
+            className="w-full h-[81px] flex items-center pl-[17px] pr-[17px] text-left cursor-pointer active:opacity-60 transition-opacity"
+          >
             <span className="w-[44px] h-[44px] grid place-items-center shrink-0">
               <Icon name="bank" size={20} className="profile-fop-icon" />
             </span>
             <span className="flex-1 ml-[17px] text-[19px] font-[400]">ФОП</span>
-            <button
-              onClick={() => toast('🏦', 'ФОП — демо')}
-              className="profile-fop-btn h-9 rounded-full px-[12px] text-[14px] font-[400] active:scale-95 transition-transform"
-            >
+            <span className="profile-fop-btn h-9 rounded-full px-[12px] text-[14px] font-[400] inline-flex items-center pointer-events-none">
               Детальніше
-            </button>
+            </span>
           </div>
         </div>
       </div>

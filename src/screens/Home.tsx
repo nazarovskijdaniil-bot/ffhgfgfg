@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CARDS, RATES, TXS, USER, DEPOSITS } from '../data/mock';
+import { useBank } from '../bank';
 import { curSymbol, fmt } from '../lib/format';
 import { useLayout, useToast, type Screen } from '../state';
+import { useProfile } from '../profile';
 import { CardCarousel } from '../components/CardVisual';
 import { Avatar } from '../components/Avatar';
 import { TxList } from '../components/TxList';
@@ -56,6 +58,8 @@ export function Home({
 }) {
   const toast = useToast();
   const { desktop } = useLayout();
+  const { profile } = useProfile();
+  const { balanceOf, ops } = useBank();
   const [hidden, setHidden] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [ready, setReady] = useState(false);
@@ -67,9 +71,10 @@ export function Home({
 
   const total =
     CARDS.reduce(
-      (s, c) => s + (c.currency === 'USD' ? c.balance * RATES.USD.nbu : c.balance),
+      (s, c) => s + (c.currency === 'USD' ? balanceOf(c.id, c.balance) * RATES.USD.nbu : balanceOf(c.id, c.balance)),
       0,
     ) || 0;
+  const jarBalance = balanceOf('jar', 8450);
   const uah = curSymbol('UAH');
 
   if (!ready) return <SkeletonHome />;
@@ -94,7 +99,9 @@ export function Home({
           />
         )}
         <div className="flex-1">
-          <div className="text-[15px] font-semibold leading-tight">Привіт, {USER.name} 👋</div>
+          <div className="text-[15px] font-semibold leading-tight">
+            Привіт, {profile.name.trim().split(/\s+/)[0] || USER.name} 👋
+          </div>
           <div className="text-[12px] text-txt2">Особистий рахунок</div>
         </div>
         <button
@@ -116,7 +123,7 @@ export function Home({
             onClick={() => go('deposits')}
             className="mt-1 text-[12px] text-txt2 hover:text-white transition-colors"
           >
-            ще {fmt(DEPOSITS[0].amount + 8450)} на депозиті та в скарбничці →
+            ще {fmt(DEPOSITS[0].amount + jarBalance)} на депозиті та в скарбничці →
           </button>
         </div>
         <button
@@ -164,7 +171,7 @@ export function Home({
             {showAll ? 'Згорнути' : 'Усі операції'}
           </button>
         </div>
-        <TxList items={showAll ? TXS : TXS.slice(0, 8)} />
+        <TxList items={showAll ? [...ops, ...TXS] : [...ops, ...TXS].slice(0, 8)} />
       </div>
 
       {/* Виджеты (мобильные) */}

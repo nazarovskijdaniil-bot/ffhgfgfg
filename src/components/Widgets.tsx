@@ -1,6 +1,7 @@
 import { DEPOSITS, JAR_GOAL, CASHBACK_LIMIT, RATES } from '../data/mock';
 import { fmt } from '../lib/format';
 import { useToast, type Screen } from '../state';
+import { useBank } from '../bank';
 import { Icon } from './Icon';
 
 export function Progress({ v, color = 'bg-good' }: { v: number; color?: string }) {
@@ -66,7 +67,8 @@ export function RatesCard({ go }: { go?: (s: Screen) => void }) {
 
 export function JarWidget({ go }: { go?: (s: Screen) => void }) {
   const toast = useToast();
-  const jar = { name: 'Скарбничка «Відпустка»', amount: 8450 };
+  const { balanceOf } = useBank();
+  const jar = { name: 'Скарбничка «Відпустка»', amount: balanceOf('jar', 8450) };
   return (
     <Panel
       title="Скарбничка"

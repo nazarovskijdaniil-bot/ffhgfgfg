@@ -14,6 +14,7 @@ export type Screen =
   | 'more'
   | 'personal'
   | 'appSettings'
+  | 'fop'
   | 'home'
   | 'payments'
   | 'deposits'

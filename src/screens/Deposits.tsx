@@ -1,11 +1,14 @@
 import { DEPOSITS, JAR_GOAL } from '../data/mock';
 import { fmt } from '../lib/format';
 import { useToast } from '../state';
+import { useBank } from '../bank';
 import { Progress } from '../components/Widgets';
 
 export function Deposits() {
   const toast = useToast();
+  const { balanceOf } = useBank();
   const d = DEPOSITS[0];
+  const jarBalance = balanceOf('jar', 8450);
 
   return (
     <div className="screen-in px-4 pb-24">
@@ -62,11 +65,11 @@ export function Deposits() {
             <div className="text-[13px] text-txt2">копієчка до моря летить</div>
           </div>
         </div>
-        <div className="mt-4 text-[30px] font-bold tracking-tight">{fmt(8450)}</div>
+        <div className="mt-4 text-[30px] font-bold tracking-tight">{fmt(jarBalance)}</div>
         <div className="mt-3">
-          <Progress v={(8450 / JAR_GOAL) * 100} />
+          <Progress v={(jarBalance / JAR_GOAL) * 100} />
           <div className="mt-2 text-[12px] text-txt2">
-            {Math.round((8450 / JAR_GOAL) * 100)}% від цілі {fmt(JAR_GOAL)}
+            {Math.round((jarBalance / JAR_GOAL) * 100)}% від цілі {fmt(JAR_GOAL)}
           </div>
         </div>
         <button

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { USER } from '../data/mock';
 import { useProfile, type AvatarCrop } from '../profile';
 import { Icon, type IconName } from '../components/Icon';
 import { Avatar } from '../components/Avatar';
@@ -93,7 +92,7 @@ function InfoRow({
   );
 }
 
-type EditField = { key: 'phone' | 'email'; title: string; label: string; value: string };
+type EditField = { key: 'name' | 'phone' | 'email'; title: string; label: string; value: string };
 
 function EditSheet({
   field,
@@ -105,6 +104,8 @@ function EditSheet({
   onSave: (value: string) => void;
 }) {
   const [value, setValue] = useState(field.value);
+  // Наскільки екранна клавіатура перекриває fixed-шарку: підіймаємо шіт на цю висоту.
+  const [kb, setKb] = useState(0);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -114,15 +115,41 @@ function EditSheet({
     };
   }, []);
 
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    // Висота layout-вʼю без клавіатури. Нижній край видимої області в
+    // координатах layout-вʼю: vv.offsetTop + vv.height. Різниця з базою —
+    // це й висота клавіатури, що перекрила fixed-шарку.
+    let base = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    const update = () => {
+      const visibleBottom = Math.round(vv.height + vv.offsetTop);
+      if (visibleBottom > base) base = visibleBottom; // клавіатура закрилась або поворот екрана
+      const overlap = base - visibleBottom;
+      setKb(overlap > 0 ? overlap : 0);
+    };
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    update();
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  const isName = field.key === 'name';
+  const isPhone = field.key === 'phone';
+
   const digits = value.replace(/\D/g, '');
-  const valid =
-    field.key === 'phone'
+  const valid = isName
+    ? value.trim().length > 0
+    : isPhone
       ? /^[+\d\s()-]+$/.test(value.trim()) && digits.length >= 9 && digits.length <= 15
       : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(value.trim());
 
   const save = () => {
     if (!valid) return;
-    onSave(value.trim());
+    onSave(isName ? value.replace(/\s+/g, ' ').trim() : value.trim());
   };
 
   return (
@@ -130,29 +157,35 @@ function EditSheet({
       role="dialog"
       aria-modal="true"
       aria-label={field.title}
-      className="fixed inset-0 z-[85] flex flex-col justify-end fade-in"
+      className="fixed inset-0 z-[85] flex flex-col justify-end fade-in transition-transform duration-200"
+      style={{ transform: kb > 0 ? `translateY(-${kb}px)` : undefined }}
     >
       <button aria-label="Закрити" onClick={onClose} className="absolute inset-0 bg-black/50" />
-      <div className="relative sheet-up rounded-t-[30px] bg-surface text-txt px-5 pt-5 pb-[calc(18px+var(--safe-bottom))] shadow-[0_-20px_50px_rgba(0,0,0,0.45)]">
+      <div
+        className="relative sheet-up rounded-t-[30px] bg-surface text-txt px-5 pt-5 pb-[calc(18px+var(--safe-bottom))] shadow-[0_-20px_50px_rgba(0,0,0,0.45)]"
+        style={{ paddingBottom: kb > 0 ? 18 : undefined }}
+      >
         <div className="text-[20px] font-bold tracking-tight">{field.title}</div>
         <div className="mt-4 text-[13px] text-txt2">{field.label}</div>
         <input
           autoFocus
-          type={field.key === 'phone' ? 'tel' : 'email'}
-          inputMode={field.key === 'phone' ? 'tel' : 'email'}
-          autoComplete={field.key === 'phone' ? 'tel' : 'email'}
-          maxLength={field.key === 'phone' ? 25 : 80}
+          type={isPhone ? 'tel' : isName ? 'text' : 'email'}
+          inputMode={isPhone ? 'tel' : isName ? 'text' : 'email'}
+          autoComplete={isName ? 'name' : isPhone ? 'tel' : 'email'}
+          maxLength={isPhone ? 25 : isName ? 60 : 80}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') save();
           }}
-          placeholder={field.key === 'phone' ? '+380 67 123 45 67' : 'name@example.com'}
+          placeholder={
+            isPhone ? '+380 67 123 45 67' : isName ? 'Дмитро Новак' : 'name@example.com'
+          }
           className="mt-1.5 h-12 w-full rounded-2xl bg-bg px-4 text-[16px] text-txt outline-none ring-1 ring-line focus:ring-txt2"
         />
         {value.trim().length > 0 && !valid && (
           <div className="mt-2 text-[12.5px] text-bad">
-            {field.key === 'phone' ? 'Введіть коректний номер' : 'Введіть коректну ел. пошту'}
+            {isPhone ? 'Введіть коректний номер' : isName ? "Введіть ім'я" : 'Введіть коректну ел. пошту'}
           </div>
         )}
         <div className="mt-2 text-[12px] leading-[16px] text-txt2">
@@ -264,8 +297,15 @@ export function PersonalData({ onBack }: { onBack: () => void }) {
             tone="#f6840e"
             icon="smileFill"
             label="Як до Вас звертатися?"
-            value={USER.profileName}
-            onClick={() => {}}
+            value={profile.name}
+            onClick={() =>
+              setEdit({
+                key: 'name',
+                title: 'Як до Вас звертатися?',
+                label: "Ім'я та прізвище",
+                value: profile.name,
+              })
+            }
           />
           <InfoRow
             tone="#3fb9ff"

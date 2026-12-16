@@ -1,6 +1,7 @@
 import { DEPOSITS, JAR_GOAL, MARKET_PRODUCTS } from '../data/mock';
 import { fmtDot } from '../lib/format';
 import { useToast } from '../state';
+import { useBank } from '../bank';
 import { Icon } from '../components/Icon';
 
 function Title({ children }: { children: string }) {
@@ -65,6 +66,8 @@ export function Credits() {
 
 export function Savings() {
   const toast = useToast();
+  const { balanceOf } = useBank();
+  const jarBalance = balanceOf('jar', 8450);
   const d = DEPOSITS[0];
   return (
     <div className="min-h-screen bg-[#f2f3f7] pb-[calc(110px+env(safe-area-inset-bottom))]">
@@ -80,18 +83,18 @@ export function Savings() {
               Скарбничка «Відпустка»
             </div>
             <div className="text-[20px] font-bold text-[#16181d] mt-0.5 num">
-              {fmtDot(8450)}
+              {fmtDot(jarBalance)}
             </div>
           </div>
         </div>
         <div className="mt-3 h-1.5 rounded-full bg-[#eceef2] overflow-hidden">
           <div
             className="h-full rounded-full bg-[#34c759]"
-            style={{ width: `${(8450 / JAR_GOAL) * 100}%` }}
+            style={{ width: `${(jarBalance / JAR_GOAL) * 100}%` }}
           />
         </div>
         <div className="mt-2 text-[12px] text-[#8e9297] num">
-          {Math.round((8450 / JAR_GOAL) * 100)}% цілі — {fmtDot(JAR_GOAL)}
+          {Math.round((jarBalance / JAR_GOAL) * 100)}% цілі — {fmtDot(JAR_GOAL)}
         </div>
         <button
           onClick={() => toast('🍯', 'Демо: поповнення скарбнички')}

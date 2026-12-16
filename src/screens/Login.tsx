@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { USER } from '../data/mock';
+import { useProfile, initialsOf } from '../profile';
 
 export function Login({ onDone }: { onDone: () => void }) {
+  const { profile } = useProfile();
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
 
@@ -30,7 +32,7 @@ export function Login({ onDone }: { onDone: () => void }) {
         </div>
 
         <h1 className="pin-title font-bold text-txt text-center tracking-tight">
-          {greet}, Д. Н.!
+          {greet}, {initialsOf(profile.name, USER.initials).split('').join('. ')}!
         </h1>
         <p className="mt-1.5 text-[15px] text-txt2">Уведіть ПІН-код</p>
 

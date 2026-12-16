@@ -18,6 +18,7 @@ import { Market } from './screens/Market';
 import { More } from './screens/More';
 import { PersonalData } from './screens/PersonalData';
 import { AppSettings } from './screens/AppSettings';
+import { FopPanel } from './screens/FopPanel';
 import { Sidebar } from './components/Sidebar';
 import { TabBar } from './components/TabBar';
 import { CardSheet } from './components/CardSheet';
@@ -30,6 +31,7 @@ import {
   type ThemeMode,
 } from './state';
 import { CARDS } from './data/mock';
+import { useBank } from './bank';
 
 const MOBILE_ONLY: Screen[] = [
   'cards',
@@ -39,6 +41,7 @@ const MOBILE_ONLY: Screen[] = [
   'more',
   'personal',
   'appSettings',
+  'fop',
 ];
 const DESKTOP_ONLY: Screen[] = ['home', 'payments', 'deposits', 'cashback', 'currency', 'settings'];
 
@@ -69,6 +72,7 @@ export default function App() {
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
   const dark = themeMode === 'system' ? systemDark : themeMode === 'dark';
+  const { balances } = useBank();
 
   useEffect(() => {
     try {
@@ -104,10 +108,10 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktop]);
 
-  const isSubScreen = screen === 'personal' || screen === 'appSettings';
+  const isSubScreen = screen === 'personal' || screen === 'appSettings' || screen === 'fop';
 
   const go = useCallback((s: Screen) => {
-    if (s === 'personal' || s === 'appSettings') setSubPhase('enter');
+    if (s === 'personal' || s === 'appSettings' || s === 'fop') setSubPhase('enter');
     setScreen(s);
   }, []);
 
@@ -129,7 +133,6 @@ export default function App() {
     }, ms);
     return () => window.clearTimeout(t);
   }, [isSubScreen, subPhase, finishSubExit]);
-
   const onSubAnimationEnd = (e: AnimationEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
     if (subPhase === 'enter') setSubPhase('open');
@@ -141,7 +144,10 @@ export default function App() {
     setScreen(window.innerWidth < 1024 ? 'cards' : 'home');
   }, [setSession]);
 
-  const openCard = CARDS.find((c) => c.id === openCardId) ?? null;
+  const openBase = CARDS.find((c) => c.id === openCardId) ?? null;
+  const openCard = openBase
+    ? { ...openBase, balance: balances[openBase.id] ?? openBase.balance }
+    : null;
 
   if (!session) {
     return <Login onDone={() => setSession(true)} />;
@@ -171,6 +177,8 @@ export default function App() {
         themeMode={themeMode}
         onThemeMode={setThemeMode}
       />
+    ) : screen === 'fop' ? (
+      <FopPanel onBack={closeSub} />
     ) : null;
 
   const desktopNode = (() => {

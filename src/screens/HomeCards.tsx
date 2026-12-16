@@ -3,6 +3,7 @@ import { CARDS, TXS, USER } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
 import { useToast, type Screen } from '../state';
+import { useBank } from '../bank';
 import { CardTile } from '../components/CardVisual';
 import { Icon, type IconName } from '../components/Icon';
 import { MaskIcon } from '../components/MaskIcon';
@@ -63,6 +64,7 @@ export function HomeCards({
   dark: boolean;
 }) {
   const toast = useToast();
+  const { balanceOf, opsFor } = useBank();
   const [sel, setSel] = useState(0);
   const [allOpen, setAllOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -73,11 +75,18 @@ export function HomeCards({
       CARD_ORDER.map((id) => CARDS.find((c) => c.id === id)).filter(Boolean) as Card[],
     [],
   );
-  const card = ordered[sel];
+  const baseCard = ordered[sel];
+  const card: Card = {
+    ...baseCard,
+    balance: balanceOf(baseCard.id, baseCard.balance),
+  };
   const s = curSymbol(card.currency);
   const items = useMemo(
-    () => TXS.filter((t) => t.cardId === card.id).slice(0, 3),
-    [card.id],
+    () =>
+      [...opsFor(card.id), ...TXS.filter((t) => t.cardId === card.id)]
+        .sort((a, b) => +new Date(b.date) - +new Date(a.date))
+        .slice(0, 3),
+    [opsFor, card.id],
   );
 
   useEffect(() => {
@@ -218,6 +227,7 @@ export function HomeCards({
                 d === 0
                   ? 'rotateX(47deg)'
                   : `translate3d(${d * 446}px, 40px, -260px) rotateY(${d > 0 ? 20 : -20}deg) rotateX(47deg)`;
+              const eff: Card = { ...c, balance: balanceOf(c.id, c.balance) };
               return (
                 <button
                   key={c.id}
@@ -239,7 +249,7 @@ export function HomeCards({
                       transformOrigin: 'center center',
                     }}
                   >
-                    <CardTile card={c} plain={d !== 0} />
+                    <CardTile card={eff} plain={d !== 0} />
                   </div>
                 </button>
               );
@@ -663,7 +673,9 @@ export function HomeCards({
           </h1>
 
           <div className="grid grid-cols-2 gap-3 px-4 mt-6 pb-40 overflow-y-auto no-scrollbar flex-1 content-start">
-            {ordered.map((c) => (
+            {ordered.map((c) => {
+              const eff: Card = { ...c, balance: balanceOf(c.id, c.balance) };
+              return (
               <button
                 key={c.id}
                 onClick={() => {
@@ -674,7 +686,7 @@ export function HomeCards({
               >
                 <span className="w-full flex items-start justify-between">
                   <span className="w-[74px]">
-                    <CardTile card={c} small />
+                    <CardTile card={eff} small />
                   </span>
                   <span className="text-[15px] text-white/50 num mt-1">
                     {c.number ? `** ${c.number.split('•• ')[1] ?? ''}` : '••'}
@@ -683,13 +695,14 @@ export function HomeCards({
                 <span className="text-[15px] text-white/75 leading-snug">{c.name}</span>
                 <span
                   className={`text-[22px] font-bold num ${
-                    c.balance < 0 ? 'text-[#f5483d]' : 'text-white'
+                    eff.balance < 0 ? 'text-[#f5483d]' : 'text-white'
                   }`}
                 >
-                  {fmtDot(c.balance, curSymbol(c.currency))}
+                  {fmtDot(eff.balance, curSymbol(c.currency))}
                 </span>
               </button>
-            ))}
+              );
+            })}
           </div>
 
           <div
@@ -719,6 +732,10 @@ export function HomeCards({
         onSettings={() => {
           setProfileOpen(false);
           go('appSettings');
+        }}
+        onFop={() => {
+          setProfileOpen(false);
+          go('fop');
         }}
       />
     </div>

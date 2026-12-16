@@ -19,6 +19,8 @@ export interface AvatarCrop {
 }
 
 export interface Profile {
+  /** «Як до Вас звертатися?» */
+  name: string;
   phone: string;
   email: string;
   /** вихідне фото (зменшене), щоб можна було повторно кадрувати */
@@ -31,7 +33,20 @@ export interface Profile {
 
 export const PROFILE_KEY = 'mono-profile';
 
+/** Ініціали з імені: «Дмитро Новак» → «ДН». */
+export function initialsOf(name: string, fallback = ''): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('') || fallback
+  );
+}
+
 const DEFAULTS: Profile = {
+  name: USER.profileName,
   phone: USER.phone,
   email: USER.email,
 };
@@ -41,6 +56,7 @@ function sanitize(raw: unknown): Profile {
   const p = raw as Partial<Profile>;
   const crop = p.crop;
   return {
+    name: typeof p.name === 'string' && p.name.trim() ? p.name : DEFAULTS.name,
     phone: typeof p.phone === 'string' && p.phone.trim() ? p.phone : DEFAULTS.phone,
     email: typeof p.email === 'string' && p.email.trim() ? p.email : DEFAULTS.email,
     photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : undefined,
