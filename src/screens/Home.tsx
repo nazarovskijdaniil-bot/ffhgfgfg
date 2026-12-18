@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CARDS, RATES, TXS, USER, DEPOSITS } from '../data/mock';
+import { RATES, TXS, USER, DEPOSITS } from '../data/mock';
 import { useBank } from '../bank';
+
 import { curSymbol, fmt } from '../lib/format';
 import { useLayout, useToast, type Screen } from '../state';
 import { useProfile } from '../profile';
@@ -59,7 +60,7 @@ export function Home({
   const toast = useToast();
   const { desktop } = useLayout();
   const { profile } = useProfile();
-  const { balanceOf, ops } = useBank();
+  const { cards, visibleCards, balanceOf, ops } = useBank();
   const [hidden, setHidden] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [ready, setReady] = useState(false);
@@ -70,7 +71,7 @@ export function Home({
   }, []);
 
   const total =
-    CARDS.reduce(
+    cards.reduce(
       (s, c) => s + (c.currency === 'USD' ? balanceOf(c.id, c.balance) * RATES.USD.nbu : balanceOf(c.id, c.balance)),
       0,
     ) || 0;
@@ -153,7 +154,7 @@ export function Home({
       {/* Карточки */}
       <div className="mt-6 -mx-4">
         <CardCarousel
-          cards={CARDS.filter((c) => c.kind !== 'jar')}
+          cards={visibleCards.filter((c) => c.kind !== 'jar')}
           hidden={hidden}
           onOpen={(c) => onOpenCard(c.id)}
           onNew={() => toast('🙂', 'Демо: нова картка недоступна')}

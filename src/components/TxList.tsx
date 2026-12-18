@@ -26,6 +26,8 @@ const CAT_COLOR: Record<string, string> = {
   Ігри: '#bf5af2',
   Покупки: '#64d2ff',
   Інтернет: '#0a84ff',
+  Косметика: '#ff375f',
+  Книги: '#64d2ff',
 };
 
 function catColor(cat: string): string {

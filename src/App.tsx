@@ -30,7 +30,6 @@ import {
   type Screen,
   type ThemeMode,
 } from './state';
-import { CARDS } from './data/mock';
 import { useBank } from './bank';
 
 const MOBILE_ONLY: Screen[] = [
@@ -72,7 +71,7 @@ export default function App() {
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
   const dark = themeMode === 'system' ? systemDark : themeMode === 'dark';
-  const { balances } = useBank();
+  const { cards: bankCards } = useBank();
 
   useEffect(() => {
     try {
@@ -144,10 +143,7 @@ export default function App() {
     setScreen(window.innerWidth < 1024 ? 'cards' : 'home');
   }, [setSession]);
 
-  const openBase = CARDS.find((c) => c.id === openCardId) ?? null;
-  const openCard = openBase
-    ? { ...openBase, balance: balances[openBase.id] ?? openBase.balance }
-    : null;
+  const openCard = bankCards.find((c) => c.id === openCardId) ?? null;
 
   if (!session) {
     return <Login onDone={() => setSession(true)} />;

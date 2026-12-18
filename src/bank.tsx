@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CARDS } from './data/mock';
+import type { Card, CardKind } from './data/types';
 
 /** Операція, створена через ФОП-панель. Сумісна з Tx із data/types. */
 export interface BankOp {
@@ -20,34 +21,79 @@ export interface BankOp {
   category: string;
   /** зі знаком: мінус — списання */
   amount: number;
-  /**BankOp ніколи не відхиляється */
+  /** BankOp ніколи не відхиляється */
   declined?: false;
   cashback?: number;
+}
+
+/** Користувацька картка, додана через ФОП-панель */
+export interface CustomCard {
+  id: string;
+  name: string;
+  kind: CardKind;
+  currency: 'UAH' | 'USD' | 'EUR';
+  number: string;
+  full: string;
+  exp: string;
+  cvv: string;
 }
 
 const BANK_KEY = 'mono-bank-v1';
 const BAL_LIMIT = 1_000_000_000;
 const OPS_LIMIT = 200;
+const CARDS_LIMIT = 12;
 
 interface BankState {
+  /** абсолютні override балансів (без урахування ops) */
   balances: Record<string, number>;
   ops: BankOp[];
+  /** id прихованих карток */
+  hidden: string[];
+  /** порядок усіх id карток (база + custom) */
+  order: string[];
+  custom: CustomCard[];
 }
 
-const EMPTY: BankState = { balances: {}, ops: [] };
+const EMPTY: BankState = { balances: {}, ops: [], hidden: [], order: [], custom: [] };
 
 const clampBal = (v: number) =>
   Number.isFinite(v) ? Math.max(-BAL_LIMIT, Math.min(BAL_LIMIT, Math.round(v * 100) / 100)) : 0;
 
+const isCardId = (id: string, extra: CustomCard[]) =>
+  CARDS.some((c) => c.id === id) || extra.some((c) => c.id === id);
+
 function sanitize(raw: unknown): BankState {
   if (!raw || typeof raw !== 'object') return EMPTY;
   const r = raw as Partial<BankState>;
+  const custom: CustomCard[] = Array.isArray(r.custom)
+    ? r.custom
+        .filter(
+          (c): c is CustomCard =>
+            !!c &&
+            typeof c === 'object' &&
+            typeof c.id === 'string' &&
+            typeof c.name === 'string' &&
+            typeof c.number === 'string',
+        )
+        .slice(0, CARDS_LIMIT)
+        .map((c) => ({
+          id: c.id,
+          name: c.name.trim().slice(0, 30) || 'Моя картка',
+          kind: c.kind ?? 'white',
+          currency: c.currency ?? 'UAH',
+          number: c.number,
+          full: typeof c.full === 'string' ? c.full : '',
+          exp: typeof c.exp === 'string' ? c.exp : '12/29',
+          cvv: typeof c.cvv === 'string' ? c.cvv : '123',
+        }))
+    : [];
   const balances: Record<string, number> = {};
   if (r.balances && typeof r.balances === 'object') {
     const src = r.balances as Record<string, unknown>;
-    for (const c of CARDS) {
-      const v = src[c.id];
-      if (typeof v === 'number' && Number.isFinite(v)) balances[c.id] = clampBal(v);
+    for (const [id, v] of Object.entries(src)) {
+      if (isCardId(id, custom) && typeof v === 'number' && Number.isFinite(v)) {
+        balances[id] = clampBal(v);
+      }
     }
   }
   const ops: BankOp[] = Array.isArray(r.ops)
@@ -75,7 +121,14 @@ function sanitize(raw: unknown): BankState {
           amount: o.amount,
         }))
     : [];
-  return { balances, ops };
+  const allIds = [...CARDS.map((c) => c.id), ...custom.map((c) => c.id)];
+  const hidden = Array.isArray(r.hidden)
+    ? [...new Set(r.hidden.filter((id): id is string => typeof id === 'string' && allIds.includes(id)))]
+    : [];
+  const order = Array.isArray(r.order)
+    ? [...new Set(r.order.filter((id): id is string => typeof id === 'string' && allIds.includes(id)))]
+    : [];
+  return { balances, ops, hidden, order, custom };
 }
 
 function load(): BankState {
@@ -88,7 +141,23 @@ function load(): BankState {
   }
 }
 
+/** Порядок усіх id: спочатку збережений order, потім нові в дефолтному порядку */
+function orderedIds(s: Pick<BankState, 'order' | 'custom'>): string[] {
+  const all = [...CARDS.map((c) => c.id), ...s.custom.map((c) => c.id)];
+  const res: string[] = [];
+  for (const id of s.order) if (all.includes(id) && !res.includes(id)) res.push(id);
+  for (const id of all) if (!res.includes(id)) res.push(id);
+  return res;
+}
+
 interface BankContextValue {
+  /** усі картки (база + користувацькі) з урахуванням балансів */
+  cards: Card[];
+  /** усі картки у заданому порядку (включно з прихованими) */
+  cardsOrdered: Card[];
+  /** видимі картки в заданому порядку (без прихованих) */
+  visibleCards: Card[];
+  customIds: string[];
   balances: Record<string, number>;
   ops: BankOp[];
   /** баланс = (override ?? демо) + сума створених операцій */
@@ -98,10 +167,22 @@ interface BankContextValue {
   setBalance: (cardId: string, value: number) => void;
   addOp: (op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => void;
   removeOp: (id: string) => void;
+  /** показати/приховати картку (не дає сховати останню) */
+  toggleCard: (cardId: string) => void;
+  /** рух картки в порядку: -1 вліво/вгору, +1 вправо/вниз */
+  moveCard: (cardId: string, dir: -1 | 1) => void;
+  /** додати користувацьку картку, повертає id */
+  addCard: (input: { name: string; kind: CardKind; currency: 'UAH' | 'USD' | 'EUR' }) => string;
+  /** видалити користувацьку картку разом з її операціями */
+  removeCard: (cardId: string) => void;
   resetBank: () => void;
 }
 
 const BankCtx = createContext<BankContextValue>({
+  cards: CARDS,
+  cardsOrdered: CARDS,
+  visibleCards: CARDS,
+  customIds: [],
   balances: {},
   ops: [],
   balanceOf: (_id, fallback) => fallback,
@@ -109,6 +190,10 @@ const BankCtx = createContext<BankContextValue>({
   setBalance: () => {},
   addOp: () => {},
   removeOp: () => {},
+  toggleCard: () => {},
+  moveCard: () => {},
+  addCard: () => '',
+  removeCard: () => {},
   resetBank: () => {},
 });
 
@@ -122,6 +207,39 @@ export function BankProvider({ children }: { children: ReactNode }) {
       /* localStorage может быть переполнен или недоступен */
     }
   }, [bank]);
+
+  const cards = useMemo<Card[]>(
+    () => [
+      ...CARDS.map((c) => ({ ...c })),
+      ...bank.custom.map((m) => ({
+        id: m.id,
+        kind: m.kind,
+        name: m.name,
+        number: m.number,
+        balance: bank.balances[m.id] ?? 0,
+        currency: m.currency,
+        exp: m.exp,
+        full: m.full,
+        cvv: m.cvv,
+        network: 'visa' as const,
+      })),
+    ],
+    [bank.custom, bank.balances],
+  );
+
+  const cardsOrdered = useMemo(() => {
+    const byId = new Map(cards.map((c) => [c.id, c]));
+    return orderedIds(bank)
+      .map((id) => byId.get(id))
+      .filter((c): c is Card => !!c);
+  }, [cards, bank.order, bank.custom]);
+
+  const visibleCards = useMemo(
+    () => cardsOrdered.filter((c) => !bank.hidden.includes(c.id)),
+    [cardsOrdered, bank.hidden],
+  );
+
+  const customIds = useMemo(() => bank.custom.map((c) => c.id), [bank.custom]);
 
   const balanceOf = useCallback(
     (cardId: string, fallback: number) => {
@@ -163,10 +281,83 @@ export function BankProvider({ children }: { children: ReactNode }) {
     setBank((s) => ({ ...s, ops: s.ops.filter((o) => o.id !== id) }));
   }, []);
 
+  const toggleCard = useCallback((cardId: string) => {
+    setBank((s) => {
+      const ids = orderedIds(s);
+      const hiding = !s.hidden.includes(cardId);
+      const nextHidden = hiding
+        ? [...s.hidden, cardId]
+        : s.hidden.filter((id) => id !== cardId);
+      // не даємо сховати останню видиму картку
+      const visibleLeft = ids.filter((id) => !nextHidden.includes(id));
+      if (visibleLeft.length === 0) return s;
+      return { ...s, hidden: nextHidden };
+    });
+  }, []);
+
+  const moveCard = useCallback((cardId: string, dir: -1 | 1) => {
+    setBank((s) => {
+      const ids = orderedIds(s);
+      const i = ids.indexOf(cardId);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= ids.length) return s;
+      const next = [...ids];
+      [next[i], next[j]] = [next[j], next[i]];
+      return { ...s, order: next };
+    });
+  }, []);
+
+  const addCard = useCallback(
+    (input: { name: string; kind: CardKind; currency: 'UAH' | 'USD' | 'EUR' }) => {
+      const id = `card${Date.now()}`;
+      const digits = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10)).join('');
+      const full = `5375 ${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8, 12)}`;
+      const number = `5375 •• ${digits.slice(8, 12)}`;
+      const exp = `${String(1 + Math.floor(Math.random() * 12)).padStart(2, '0')}/${
+        27 + Math.floor(Math.random() * 4)
+      }`;
+      const cvv = String(100 + Math.floor(Math.random() * 900));
+      setBank((s) => {
+        const custom = [
+          ...s.custom,
+          {
+            id,
+            name: input.name.trim().slice(0, 30) || 'Моя картка',
+            kind: input.kind,
+            currency: input.currency,
+            number,
+            full,
+            exp,
+            cvv,
+          },
+        ];
+        const order = [...orderedIds(s), id];
+        return { ...s, custom, order };
+      });
+      return id;
+    },
+    [],
+  );
+
+  const removeCard = useCallback((cardId: string) => {
+    setBank((s) => ({
+      ...s,
+      custom: s.custom.filter((c) => c.id !== cardId),
+      order: s.order.filter((id) => id !== cardId),
+      hidden: s.hidden.filter((id) => id !== cardId),
+      balances: Object.fromEntries(Object.entries(s.balances).filter(([id]) => id !== cardId)),
+      ops: s.ops.filter((o) => o.cardId !== cardId),
+    }));
+  }, []);
+
   const resetBank = useCallback(() => setBank(EMPTY), []);
 
   const value = useMemo(
     () => ({
+      cards,
+      cardsOrdered,
+      visibleCards,
+      customIds,
       balances: bank.balances,
       ops: bank.ops,
       balanceOf,
@@ -174,9 +365,30 @@ export function BankProvider({ children }: { children: ReactNode }) {
       setBalance,
       addOp,
       removeOp,
+      toggleCard,
+      moveCard,
+      addCard,
+      removeCard,
       resetBank,
     }),
-    [bank, balanceOf, opsFor, setBalance, addOp, removeOp, resetBank],
+    [
+      cards,
+      cardsOrdered,
+      visibleCards,
+      customIds,
+      bank.balances,
+      bank.ops,
+      balanceOf,
+      opsFor,
+      setBalance,
+      addOp,
+      removeOp,
+      toggleCard,
+      moveCard,
+      addCard,
+      removeCard,
+      resetBank,
+    ],
   );
 
   return <BankCtx.Provider value={value}>{children}</BankCtx.Provider>;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CARDS, TXS, USER } from '../data/mock';
+import { TXS, USER } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
 import { useToast, type Screen } from '../state';
@@ -9,8 +9,6 @@ import { Icon, type IconName } from '../components/Icon';
 import { MaskIcon } from '../components/MaskIcon';
 import { ProfileSheet } from '../components/ProfileSheet';
 import { HomeHeader } from '../components/HomeHeader';
-
-const CARD_ORDER = ['white', 'eur', 'cashback', 'black'];
 
 const ACT_IMGS: Record<string, string> = {
   transfer: 'img/mono/ic-act-transfer.webp',
@@ -64,30 +62,35 @@ export function HomeCards({
   dark: boolean;
 }) {
   const toast = useToast();
-  const { balanceOf, opsFor } = useBank();
+  const { visibleCards, balanceOf, opsFor } = useBank();
   const [sel, setSel] = useState(0);
   const [allOpen, setAllOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const ordered = useMemo(
-    () =>
-      CARD_ORDER.map((id) => CARDS.find((c) => c.id === id)).filter(Boolean) as Card[],
-    [],
+    () => visibleCards.filter((c) => c.kind !== 'jar'),
+    [visibleCards],
   );
-  const baseCard = ordered[sel];
-  const card: Card = {
-    ...baseCard,
-    balance: balanceOf(baseCard.id, baseCard.balance),
-  };
-  const s = curSymbol(card.currency);
+  const safeSel = Math.min(sel, Math.max(0, ordered.length - 1));
+  const baseCard = ordered[safeSel] ?? visibleCards[0] ?? null;
+  const card: Card | null = baseCard
+    ? { ...baseCard, balance: balanceOf(baseCard.id, baseCard.balance) }
+    : null;
+  const s = card ? curSymbol(card.currency) : '₴';
   const items = useMemo(
     () =>
-      [...opsFor(card.id), ...TXS.filter((t) => t.cardId === card.id)]
-        .sort((a, b) => +new Date(b.date) - +new Date(a.date))
-        .slice(0, 3),
-    [opsFor, card.id],
+      card
+        ? [...opsFor(card.id), ...TXS.filter((t) => t.cardId === card.id)]
+            .sort((a, b) => +new Date(b.date) - +new Date(a.date))
+            .slice(0, 3)
+        : [],
+    [opsFor, card?.id],
   );
+
+  useEffect(() => {
+    if (sel > ordered.length - 1) setSel(Math.max(0, ordered.length - 1));
+  }, [ordered.length, sel]);
 
   useEffect(() => {
     if (!allOpen) return;
@@ -97,6 +100,11 @@ export function HomeCards({
   }, [allOpen]);
 
   const [swipeX, setSwipeX] = useState<number | null>(null);
+
+  if (!card) {
+    // не може статись: ФОП-панель не дає сховати всі картки
+    return null;
+  }
 
   const balanceStr = hidden ? '••••' : fmtDot(card.balance, s);
   const balanceNum = hidden ? '••••' : fmtDot(card.balance, '').trim();
@@ -127,13 +135,13 @@ export function HomeCards({
   };
 
   const gradients = dark ? DARK_GRADIENTS : LIGHT_GRADIENTS;
-  const [prevKind, setPrevKind] = useState(card.kind);
+  const [prevKind, setPrevKind] = useState(baseCard?.kind ?? 'white');
 
   useEffect(() => {
-    if (prevKind === card.kind) return;
-    const t = setTimeout(() => setPrevKind(card.kind), 380);
+    if (!baseCard || prevKind === baseCard.kind) return;
+    const t = setTimeout(() => setPrevKind(baseCard.kind), 380);
     return () => clearTimeout(t);
-  }, [card.kind, prevKind]);
+  }, [baseCard?.kind, prevKind]);
 
   const th = {
     page: dark ? '#121212' : '#ffffff',

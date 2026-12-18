@@ -174,6 +174,44 @@ export const RATES: Record<'USD' | 'EUR', RatePair> = {
 
 export const CASHBACK_LIMIT = 500;
 
+/** Популярні магазини та сервіси України для швидких операцій ФОП-панелі */
+export const UA_MERCHANTS: { name: string; emoji: string; category: string }[] = [
+  { name: 'Rozetka', emoji: '🛒', category: 'Техніка' },
+  { name: 'Comfy', emoji: '📺', category: 'Техніка' },
+  { name: 'Фокстрот', emoji: '📺', category: 'Техніка' },
+  { name: 'Сільпо', emoji: '🛒', category: 'Продукти' },
+  { name: 'АТБ', emoji: '🛒', category: 'Продукти' },
+  { name: 'Novus', emoji: '🛒', category: 'Продукти' },
+  { name: 'Varus', emoji: '🛒', category: 'Продукти' },
+  { name: 'Ашан', emoji: '🛒', category: 'Продукти' },
+  { name: 'Нова Пошта', emoji: '📦', category: 'Доставка' },
+  { name: 'Укрпошта', emoji: '📦', category: 'Доставка' },
+  { name: 'JustIn', emoji: '📦', category: 'Доставка' },
+  { name: 'WOG', emoji: '⛽', category: 'АЗС' },
+  { name: 'OKKO', emoji: '⛽', category: 'АЗС' },
+  { name: 'SOCAR', emoji: '⛽', category: 'АЗС' },
+  { name: 'Uklon', emoji: '🚕', category: 'Таксі' },
+  { name: 'Bolt', emoji: '🚕', category: 'Таксі' },
+  { name: 'Glovo', emoji: '🛵', category: 'Доставка' },
+  { name: 'Rocket', emoji: '🛵', category: 'Доставка' },
+  { name: 'МакДональдз', emoji: '🍔', category: 'Кафе' },
+  { name: 'KFC', emoji: '🍔', category: 'Кафе' },
+  { name: 'Dodo Pizza', emoji: '🍕', category: 'Кафе' },
+  { name: 'Мафія', emoji: '🍕', category: 'Кафе' },
+  { name: 'Lviv Croissants', emoji: '🥐', category: 'Кафе' },
+  { name: 'Aroma Kava', emoji: '☕', category: 'Кафе' },
+  { name: 'Київстар', emoji: '📱', category: "Зв'язок" },
+  { name: 'Vodafone', emoji: '📱', category: "Зв'язок" },
+  { name: 'lifecell', emoji: '📱', category: "Зв'язок" },
+  { name: 'Київенерго', emoji: '💡', category: 'Комунальні' },
+  { name: 'Нафтогаз', emoji: '🔥', category: 'Комунальні' },
+  { name: 'Eva', emoji: '💄', category: 'Косметика' },
+  { name: 'Prostor', emoji: '💄', category: 'Косметика' },
+  { name: 'Multiplex', emoji: '🎬', category: 'Кіно' },
+  { name: 'Sport Life', emoji: '🏋️', category: 'Спорт' },
+  { name: 'Книгарня «Є»', emoji: '📚', category: 'Книги' },
+];
+
 export const CASHBACK_HISTORY = [
   { month: 'Жовтень', amount: 386.5 },
   { month: 'Вересень', amount: 412.1 },
