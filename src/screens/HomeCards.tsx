@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TXS, USER } from '../data/mock';
+import { TXS, USER, MERCHANT_LOGO } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
 import { useToast, type Screen } from '../state';
@@ -343,14 +343,21 @@ export function HomeCards({
                 >
                   <span
                     className={`w-[44px] h-[44px] rounded-full grid place-items-center shrink-0 ${
-                      tx.merchant === 'OpenAI'
-                        ? `bg-white text-[#101014] ${dark ? '' : 'ring-1 ring-black/[0.06]'}`
+                      MERCHANT_LOGO[tx.merchant]
+                        ? `bg-white ${dark ? '' : 'ring-1 ring-black/[0.06]'}`
                         : dark
                           ? 'bg-white/10 text-white'
                           : 'bg-[#eef0f5] text-[#16181d]'
                     }`}
                   >
-                    {tx.merchant === 'OpenAI' ? (
+                    {MERCHANT_LOGO[tx.merchant] ? (
+                      <img
+                        src={MERCHANT_LOGO[tx.merchant]}
+                        alt=""
+                        draggable={false}
+                        className="w-7 object-contain"
+                      />
+                    ) : tx.merchant === 'OpenAI' ? (
                       <Icon name="openai" size={27} />
                     ) : (
                       <span className="text-[21px]">{tx.emoji}</span>

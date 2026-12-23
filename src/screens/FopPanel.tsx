@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { UA_MERCHANTS } from '../data/mock';
+import { UA_MERCHANTS, MERCHANT_LOGO } from '../data/mock';
 import type { Card, CardKind } from '../data/types';
-import { useBank } from '../bank';
+import { useBank, type CustomMerchant } from '../bank';
 import { curSymbol, fmtDot, timeHM, dayLabel } from '../lib/format';
 import { Icon } from '../components/Icon';
 import { MaskIcon } from '../components/MaskIcon';
 
 type CardKind2 = CardKind;
+
+interface MerchantOption {
+  name: string;
+  emoji: string;
+  category: string;
+  logo?: string;
+  own?: boolean;
+}
 
 const KIND_LABEL: Record<CardKind2, string> = {
   black: 'Чорна',
@@ -61,10 +69,18 @@ function OpRow({
   symbol: string;
   onRemove: () => void;
 }) {
+  const logo = MERCHANT_LOGO[op.merchant];
   return (
     <div className="w-full h-[58px] flex items-center pl-[16px] pr-[10px]">
-      <span className="w-[40px] h-[40px] rounded-full bg-white/10 grid place-items-center text-[19px] shrink-0">
-        {op.emoji}
+      <span
+        className="w-[40px] h-[40px] rounded-full grid place-items-center text-[19px] shrink-0"
+        style={logo ? { background: '#ffffff' } : undefined}
+      >
+        {logo ? (
+          <img src={logo} alt="" draggable={false} className="w-6 object-contain" />
+        ) : (
+          op.emoji
+        )}
       </span>
       <span className="flex-1 min-w-0 ml-[14px]">
         <span className="block text-[15px] font-[600] leading-[19px] truncate text-[#e2e2e2]">
@@ -101,6 +117,260 @@ const ADD_CURRENCIES: { id: 'UAH' | 'USD' | 'EUR'; label: string }[] = [
   { id: 'EUR', label: '€ Євро' },
 ];
 
+const CATEGORIES = [
+  'Інше',
+  'Кафе',
+  'Продукти',
+  'Техніка',
+  'Таксі',
+  'АЗС',
+  'Доставка',
+  "Зв'язок",
+  'Комунальні',
+  'Кіно',
+  'Спорт',
+  'Косметика',
+  'Книги',
+];
+
+function MerchantCircle({ m, size }: { m: MerchantOption; size: number }) {
+  return (
+    <span
+      className="rounded-full grid place-items-center shrink-0"
+      style={{ width: size, height: size, background: m.logo ? '#ffffff' : 'rgba(255,255,255,0.1)' }}
+    >
+      {m.logo ? (
+        <img src={m.logo} alt="" draggable={false} style={{ width: size * 0.62 }} className="object-contain" />
+      ) : (
+        <span style={{ fontSize: size * 0.5 }}>{m.emoji}</span>
+      )}
+    </span>
+  );
+}
+
+function MerchantPicker({
+  selected,
+  custom,
+  onPick,
+  onAddOwn,
+  onRemoveOwn,
+  onClose,
+}: {
+  selected: string;
+  custom: CustomMerchant[];
+  onPick: (m: MerchantOption) => void;
+  onAddOwn: (m: { name: string; emoji: string; category: string }) => void;
+  onRemoveOwn: (name: string) => void;
+  onClose: () => void;
+}) {
+  const [q, setQ] = useState('');
+  const [showAdd, setShowAdd] = useState(false);
+  const [addName, setAddName] = useState('');
+  const [addEmoji, setAddEmoji] = useState('');
+  const [addCat, setAddCat] = useState('Інше');
+
+  const submitOwn = () => {
+    if (!addName.trim()) return;
+    onAddOwn({ name: addName, emoji: addEmoji, category: addCat });
+    setAddName('');
+    setAddEmoji('');
+    setAddCat('Інше');
+    setShowAdd(false);
+  };
+
+  const list = useMemo<MerchantOption[]>(() => {
+    const base = UA_MERCHANTS.map((m) => ({
+      name: m.name,
+      emoji: m.emoji,
+      category: m.category,
+      logo: MERCHANT_LOGO[m.name],
+      own: false,
+    }));
+    const own = custom.map<MerchantOption>((m) => ({
+      name: m.name,
+      emoji: m.emoji,
+      category: m.category,
+      own: true,
+    }));
+    const all = [...own, ...base];
+    const ql = q.trim().toLowerCase();
+    if (!ql) return all;
+    return all.filter(
+      (m) => m.name.toLowerCase().includes(ql) || m.category.toLowerCase().includes(ql),
+    );
+  }, [q, custom]);
+
+  return (
+    <div className="fixed inset-0 z-[95] bg-[#101010] fade-in">
+      <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#101010]">
+        {/* хедер */}
+        <div className="px-4 pt-[calc(8px+var(--safe-top))] pb-3 flex items-center gap-3">
+          <button
+            onClick={onClose}
+            aria-label="Назад"
+            className="w-10 h-10 -ml-2 grid place-items-center text-white active:opacity-60 transition-opacity"
+          >
+            <Icon name="back" size={26} />
+          </button>
+          <span className="text-[19px] font-[500] text-white">Обрати магазин</span>
+        </div>
+
+        {/* пошук */}
+        <div className="px-4 pb-3">
+          <div className="flex items-center rounded-[16px] bg-white/10 h-12 px-4">
+            <Icon name="search" size={18} className="text-white/45 mr-2.5 shrink-0" />
+            <input
+              autoFocus
+              placeholder="Пошук магазину або категорії"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="flex-1 bg-transparent outline-none text-[16px] text-white placeholder:text-white/35"
+            />
+            {q && (
+              <button
+                onClick={() => setQ('')}
+                aria-label="Очистити пошук"
+                className="w-6 h-6 grid place-items-center text-white/50 active:text-white transition-colors"
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* свій магазин */}
+        <div className="px-4 pb-3">
+          {showAdd ? (
+            <div className="rounded-[22px] bg-white/[0.07] px-4 pt-3 pb-4">
+              <input
+                placeholder="Назва магазину (наприклад «Кава біля дому»)"
+                value={addName}
+                onChange={(e) => setAddName(e.target.value)}
+                maxLength={60}
+                autoFocus
+                className="w-full h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
+              />
+              <div className="mt-2 flex gap-2 items-center">
+                <div className="w-[64px] shrink-0 flex items-center rounded-[16px] bg-white/10 h-12 px-3">
+                  <input
+                    placeholder="🙂"
+                    value={addEmoji}
+                    onChange={(e) => setAddEmoji(e.target.value)}
+                    maxLength={4}
+                    aria-label="Іконка магазину"
+                    className="w-full bg-transparent outline-none text-[20px] text-center text-white placeholder:text-white/30"
+                  />
+                </div>
+                <div className="flex-1 flex gap-1.5 overflow-x-auto no-scrollbar px-1 -mx-1">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setAddCat(cat)}
+                      className={`shrink-0 h-8 rounded-full px-3 text-[13px] transition-all ${
+                        addCat === cat
+                          ? 'bg-white text-[#101010] font-[600]'
+                          : 'bg-white/10 text-white/75 active:opacity-70'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={() => setShowAdd(false)}
+                  className="h-11 flex-1 rounded-full bg-white/10 text-[15px] font-[500] text-white active:opacity-70 transition-opacity"
+                >
+                  Скасувати
+                </button>
+                <button
+                  onClick={submitOwn}
+                  disabled={!addName.trim()}
+                  className="h-11 flex-1 rounded-full bg-[#f4ca19] text-[15px] font-[600] text-[#101010] active:opacity-80 transition-opacity disabled:opacity-35"
+                >
+                  Додати
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              onClick={() => setShowAdd(true)}
+              className="w-full h-11 rounded-full bg-white/10 text-[14px] font-[500] text-[#3ed071] flex items-center justify-center gap-2 active:opacity-70 transition-opacity"
+            >
+              <Icon name="plus" size={16} />
+              Свій магазин
+            </button>
+          )}
+        </div>
+
+        {/* список */}
+        <div className="flex-1 overflow-y-auto no-scrollbar px-2 pb-[calc(16px+var(--safe-bottom))]">
+          {list.length === 0 ? (
+            <div className="mt-16 text-center text-[15px] text-white/40">
+              Нічого не знайдено 🤷
+            </div>
+          ) : (
+            <div className="rounded-[22px] bg-white/[0.07] overflow-hidden divide-y divide-white/[0.06]">
+              {list.map((m) => {
+                const on = m.name === selected;
+                return (
+                  <div key={`${m.own ? 'own' : 'ua'}-${m.name}`} className="relative">
+                    <button
+                      onClick={() => onPick(m)}
+                      className={`w-full h-[60px] flex items-center pl-[16px] ${
+                        m.own ? 'pr-[52px]' : 'pr-[14px]'
+                      } text-left active:bg-white/[0.06] transition-colors`}
+                    >
+                      <MerchantCircle m={m} size={40} />
+                      <span className="flex-1 min-w-0 ml-[14px]">
+                        <span
+                          className={`flex items-center gap-2 text-[15.5px] font-[600] leading-[20px] ${
+                            on ? 'text-[#3ed071]' : 'text-[#e2e2e2]'
+                          }`}
+                        >
+                          <span className="truncate">{m.name}</span>
+                          {m.own && (
+                            <span className="shrink-0 rounded-full bg-white/10 px-2 py-[1px] text-[11px] font-[400] text-white/60">
+                              своя
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-[2px] block text-[13px] leading-[16px] text-[#a0a0a0]">
+                          {m.category}
+                        </span>
+                      </span>
+                      {on && (
+                        <Icon
+                          name="check"
+                          size={20}
+                          className="text-[#3ed071] shrink-0 ml-2"
+                        />
+                      )}
+                    </button>
+                    {m.own && (
+                      <button
+                        onClick={() => onRemoveOwn(m.name)}
+                        aria-label="Видалити свій магазин"
+                        className="absolute right-[10px] top-1/2 -translate-y-1/2 w-8 h-8 rounded-full grid place-items-center text-[#fb5a60] active:bg-white/10 transition-colors"
+                      >
+                        <Icon name="x" size={15} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div className="mt-3 px-4 text-[12px] leading-[16px] text-white/35">
+            Свої магазини додаються сюди автоматично, коли ти створюєш операцію з новою назвою.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function FopPanel({ onBack }: { onBack: () => void }) {
   const {
     cardsOrdered,
@@ -111,6 +381,9 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
     setBalance,
     addOp,
     removeOp,
+    addMerchant,
+    merchants,
+    removeMerchant,
     toggleCard,
     moveCard,
     addCard,
@@ -126,6 +399,7 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const [opMerchant, setOpMerchant] = useState('');
   const [opEmoji, setOpEmoji] = useState('');
   const [opCategory, setOpCategory] = useState('Інше');
+  const [pickOpen, setPickOpen] = useState(false);
   const [flash, setFlash] = useState('');
   const [resetArmed, setResetArmed] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -165,10 +439,14 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   }, [flash]);
 
   useEffect(() => {
-    const f = (e: KeyboardEvent) => e.key === 'Escape' && onBack();
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (pickOpen) setPickOpen(false);
+      else onBack();
+    };
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
-  }, [onBack]);
+  }, [onBack, pickOpen]);
 
   const applyBalance = () => {
     if (parsedBal === null) return;
@@ -189,10 +467,22 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
     setFlash(`${q.emoji} ${q.label}: ${q.amount > 0 ? '+' : ''}${q.amount} ${s}`);
   };
 
-  const pickMerchant = (m: (typeof UA_MERCHANTS)[number]) => {
+  const pickMerchant = (m: MerchantOption) => {
     setOpMerchant(m.name);
     setOpEmoji(m.emoji);
     setOpCategory(m.category);
+    setPickOpen(false);
+    setFlash(`${m.emoji} ${m.name} обрано`);
+  };
+
+  const removeOwnMerchant = (name: string) => {
+    removeMerchant(name);
+    if (opMerchant === name) {
+      setOpMerchant('');
+      setOpEmoji('');
+      setOpCategory('Інше');
+    }
+    setFlash(`«${name}» видалено зі своїх магазинів`);
   };
 
   const addCustom = () => {
@@ -370,20 +660,29 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
         <div className="mx-4 mt-4">
           <div className="text-[15px] font-[600] text-white">Швидкі операції</div>
           <div className="mt-2 grid grid-cols-3 gap-2">
-            {QUICK.map((q) => (
-              <button
-                key={q.key}
-                onClick={() => applyQuick(q)}
-                className="h-[74px] rounded-[18px] bg-white/[0.07] flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform"
-              >
-                <span className="text-[20px]">{q.emoji}</span>
-                <span className="text-[12.5px] text-white/75">{q.label}</span>
-                <span className={`text-[11px] num ${q.amount > 0 ? 'text-[#3ed071]' : 'text-white/45'}`}>
-                  {q.amount > 0 ? '+' : ''}
-                  {q.amount} {s}
-                </span>
-              </button>
-            ))}
+            {QUICK.map((q) => {
+              const logo = MERCHANT_LOGO[q.merchant];
+              return (
+                <button
+                  key={q.key}
+                  onClick={() => applyQuick(q)}
+                  className="h-[74px] rounded-[18px] bg-white/[0.07] flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform"
+                >
+                  {logo ? (
+                    <span className="w-8 h-8 rounded-full bg-white grid place-items-center">
+                      <img src={logo} alt="" draggable={false} className="w-5 object-contain" />
+                    </span>
+                  ) : (
+                    <span className="text-[20px]">{q.emoji}</span>
+                  )}
+                  <span className="text-[12.5px] text-white/75">{q.label}</span>
+                  <span className={`text-[11px] num ${q.amount > 0 ? 'text-[#3ed071]' : 'text-white/45'}`}>
+                    {q.amount > 0 ? '+' : ''}
+                    {q.amount} {s}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -415,24 +714,47 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
             <div className="mt-2 text-[12.5px] text-[#fb5a60]">Сума від 0.01 до 500 000</div>
           )}
 
-          {/* популярні магазини України */}
-          <div className="mt-3 text-[12.5px] text-white/45">Популярні магазини</div>
-          <div className="mt-1.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-            {UA_MERCHANTS.map((m) => (
+          {/* вибір магазину — відкриває повноекранний список */}
+          <div className="mt-3 text-[12.5px] text-white/45">Магазин або сервіс</div>
+          {(() => {
+            const own = merchants.find((m) => m.name === opMerchant);
+            const ua = UA_MERCHANTS.find((m) => m.name === opMerchant);
+            const cur: MerchantOption | null = own
+              ? { name: own.name, emoji: own.emoji, category: own.category, own: true }
+              : ua
+                ? {
+                    name: ua.name,
+                    emoji: ua.emoji,
+                    category: ua.category,
+                    logo: MERCHANT_LOGO[ua.name],
+                  }
+                : null;
+            return (
               <button
-                key={m.name}
-                onClick={() => pickMerchant(m)}
-                className={`shrink-0 h-8 rounded-full px-3 flex items-center gap-1.5 text-[13px] transition-all ${
-                  opMerchant === m.name
-                    ? 'bg-white text-[#101010] font-[600]'
-                    : 'bg-white/10 text-white/75 active:opacity-70'
-                }`}
+                onClick={() => setPickOpen(true)}
+                className="mt-1.5 w-full h-[52px] rounded-[16px] bg-white/10 flex items-center gap-3 pl-3 pr-3 text-left active:opacity-80 transition-opacity"
               >
-                <span>{m.emoji}</span>
-                {m.name}
+                {cur ? (
+                  <>
+                    <MerchantCircle m={cur} size={34} />
+                    <span className="flex-1 min-w-0 text-[16px] text-white font-[500] truncate">
+                      {cur.name}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="w-[34px] h-[34px] rounded-full bg-white/10 grid place-items-center text-[17px] shrink-0">
+                      🏪
+                    </span>
+                    <span className="flex-1 text-[16px] text-white/45">
+                      Обрати магазин або сервіс
+                    </span>
+                  </>
+                )}
+                <Icon name="chevron" size={18} className="text-white/35 shrink-0" />
               </button>
-            ))}
-          </div>
+            );
+          })()}
 
           <input
             placeholder="Назва операції (своя)"
@@ -457,21 +779,19 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
             </div>
           </div>
           <div className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-            {['Інше', 'Кафе', 'Продукти', 'Техніка', 'Таксі', 'АЗС', 'Доставка', "Зв'язок", 'Комунальні', 'Кіно', 'Спорт', 'Косметика', 'Книги'].map(
-              (cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setOpCategory(cat)}
-                  className={`shrink-0 h-8 rounded-full px-3 text-[13px] transition-all ${
-                    opCategory === cat
-                      ? 'bg-white text-[#101010] font-[600]'
-                      : 'bg-white/10 text-white/75 active:opacity-70'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ),
-            )}
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setOpCategory(cat)}
+                className={`shrink-0 h-8 rounded-full px-3 text-[13px] transition-all ${
+                  opCategory === cat
+                    ? 'bg-white text-[#101010] font-[600]'
+                    : 'bg-white/10 text-white/75 active:opacity-70'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
           <button
             onClick={addCustom}
@@ -640,6 +960,17 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
           Демо-панель: зміни зберігаються локально на цьому пристрої. ФОП — вигаданий розділ для розваги.
         </div>
       </div>
+
+      {pickOpen && (
+        <MerchantPicker
+          selected={opMerchant}
+          custom={merchants}
+          onPick={pickMerchant}
+          onAddOwn={addMerchant}
+          onRemoveOwn={removeOwnMerchant}
+          onClose={() => setPickOpen(false)}
+        />
+      )}
     </div>
   );
 }

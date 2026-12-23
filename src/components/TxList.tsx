@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Tx } from '../data/types';
+import { MERCHANT_LOGO } from '../data/mock';
 import { dayLabel, fmtSigned, timeHM } from '../lib/format';
 import { useToast } from '../state';
 import { Icon, type IconName } from './Icon';
@@ -80,12 +81,24 @@ export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
       <span
         className={`${big ? 'w-12 h-12' : 'w-11 h-11'} rounded-full grid place-items-center shrink-0`}
         style={
-          variant === 'card'
-            ? { backgroundColor: `${color}24`, boxShadow: `inset 0 0 0 1px ${color}33` }
-            : { backgroundColor: `${color}1f` }
+          MERCHANT_LOGO[tx.merchant]
+            ? { background: '#ffffff', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }
+            : variant === 'card'
+              ? { backgroundColor: `${color}24`, boxShadow: `inset 0 0 0 1px ${color}33` }
+              : { backgroundColor: `${color}1f` }
         }
       >
         {(() => {
+          const logo = MERCHANT_LOGO[tx.merchant];
+          if (logo)
+            return (
+              <img
+                src={logo}
+                alt=""
+                draggable={false}
+                className={big ? 'w-8 object-contain' : 'w-7 object-contain'}
+              />
+            );
           const brand = BRAND[tx.merchant];
           if (brand)
             return (

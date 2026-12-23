@@ -212,6 +212,35 @@ export const UA_MERCHANTS: { name: string; emoji: string; category: string }[] =
   { name: 'Книгарня «Є»', emoji: '📚', category: 'Книги' },
 ];
 
+/** Логотипи мерчантів (завантажені з Вікіпедії), ключ — точна назва операції */
+export const MERCHANT_LOGO: Record<string, string> = {
+  Rozetka: 'img/mono/m/rozetka.png',
+  Comfy: 'img/mono/m/comfy.png',
+  Фокстрот: 'img/mono/m/foxtrot.png',
+  Сільпо: 'img/mono/m/silpo.png',
+  Novus: 'img/mono/m/novus.png',
+  Ашан: 'img/mono/m/ashan.png',
+  'Нова Пошта': 'img/mono/m/novaposta.png',
+  Укрпошта: 'img/mono/m/ukrposhta.png',
+  JustIn: 'img/mono/m/justin.png',
+  WOG: 'img/mono/m/wog.png',
+  OKKO: 'img/mono/m/okko.png',
+  SOCAR: 'img/mono/m/socar.png',
+  Uklon: 'img/mono/m/uklon.png',
+  Bolt: 'img/mono/m/bolt.png',
+  Glovo: 'img/mono/m/glovo.png',
+  МакДональдз: 'img/mono/m/mcdonalds.png',
+  KFC: 'img/mono/m/kfc.png',
+  'Dodo Pizza': 'img/mono/m/dodo.png',
+  Київстар: 'img/mono/m/kyivstar.png',
+  Vodafone: 'img/mono/m/vodafone.png',
+  lifecell: 'img/mono/m/lifecell.png',
+  Eva: 'img/mono/m/eva.png',
+  Prostor: 'img/mono/m/prostor.png',
+  Multiplex: 'img/mono/m/multiplex.png',
+  'Книгарня «Є»': 'img/mono/m/ye.png',
+};
+
 export const CASHBACK_HISTORY = [
   { month: 'Жовтень', amount: 386.5 },
   { month: 'Вересень', amount: 412.1 },

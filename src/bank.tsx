@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CARDS } from './data/mock';
+import { CARDS, UA_MERCHANTS } from './data/mock';
 import type { Card, CardKind } from './data/types';
 
 /** Операція, створена через ФОП-панель. Сумісна з Tx із data/types. */
@@ -38,10 +38,19 @@ export interface CustomCard {
   cvv: string;
 }
 
+/** Свій магазин, який додано під час створення операції */
+export interface CustomMerchant {
+  id: string;
+  name: string;
+  emoji: string;
+  category: string;
+}
+
 const BANK_KEY = 'mono-bank-v1';
 const BAL_LIMIT = 1_000_000_000;
 const OPS_LIMIT = 200;
 const CARDS_LIMIT = 12;
+const MERCHANTS_LIMIT = 100;
 
 interface BankState {
   /** абсолютні override балансів (без урахування ops) */
@@ -52,9 +61,17 @@ interface BankState {
   /** порядок усіх id карток (база + custom) */
   order: string[];
   custom: CustomCard[];
+  merchants: CustomMerchant[];
 }
 
-const EMPTY: BankState = { balances: {}, ops: [], hidden: [], order: [], custom: [] };
+const EMPTY: BankState = {
+  balances: {},
+  ops: [],
+  hidden: [],
+  order: [],
+  custom: [],
+  merchants: [],
+};
 
 const clampBal = (v: number) =>
   Number.isFinite(v) ? Math.max(-BAL_LIMIT, Math.min(BAL_LIMIT, Math.round(v * 100) / 100)) : 0;
@@ -128,7 +145,26 @@ function sanitize(raw: unknown): BankState {
   const order = Array.isArray(r.order)
     ? [...new Set(r.order.filter((id): id is string => typeof id === 'string' && allIds.includes(id)))]
     : [];
-  return { balances, ops, hidden, order, custom };
+  const baseNames = new Set(UA_MERCHANTS.map((m) => m.name.toLowerCase()));
+  const merchants: CustomMerchant[] = Array.isArray(r.merchants)
+    ? r.merchants
+        .filter(
+          (m): m is CustomMerchant =>
+            !!m &&
+            typeof m === 'object' &&
+            typeof m.name === 'string' &&
+            m.name.trim().length > 0 &&
+            !baseNames.has(m.name.trim().toLowerCase()),
+        )
+        .slice(0, MERCHANTS_LIMIT)
+        .map((m, i) => ({
+          id: typeof m.id === 'string' && m.id ? m.id : `m${i}`,
+          name: m.name.trim().slice(0, 60),
+          emoji: typeof m.emoji === 'string' && m.emoji ? m.emoji.slice(0, 4) : '🙂',
+          category: typeof m.category === 'string' && m.category ? m.category.slice(0, 40) : 'Інше',
+        }))
+    : [];
+  return { balances, ops, hidden, order, custom, merchants };
 }
 
 function load(): BankState {
@@ -158,6 +194,8 @@ interface BankContextValue {
   /** видимі картки в заданому порядку (без прихованих) */
   visibleCards: Card[];
   customIds: string[];
+  /** свої магазини, додані під час операцій */
+  merchants: CustomMerchant[];
   balances: Record<string, number>;
   ops: BankOp[];
   /** баланс = (override ?? демо) + сума створених операцій */
@@ -167,6 +205,10 @@ interface BankContextValue {
   setBalance: (cardId: string, value: number) => void;
   addOp: (op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => void;
   removeOp: (id: string) => void;
+  /** додати свій магазин у список вибору */
+  addMerchant: (m: { name: string; emoji: string; category: string }) => void;
+  /** видалити свій магазин зі списку */
+  removeMerchant: (name: string) => void;
   /** показати/приховати картку (не дає сховати останню) */
   toggleCard: (cardId: string) => void;
   /** рух картки в порядку: -1 вліво/вгору, +1 вправо/вниз */
@@ -183,6 +225,7 @@ const BankCtx = createContext<BankContextValue>({
   cardsOrdered: CARDS,
   visibleCards: CARDS,
   customIds: [],
+  merchants: [],
   balances: {},
   ops: [],
   balanceOf: (_id, fallback) => fallback,
@@ -190,6 +233,8 @@ const BankCtx = createContext<BankContextValue>({
   setBalance: () => {},
   addOp: () => {},
   removeOp: () => {},
+  addMerchant: () => {},
+  removeMerchant: () => {},
   toggleCard: () => {},
   moveCard: () => {},
   addCard: () => '',
@@ -273,12 +318,51 @@ export function BankProvider({ children }: { children: ReactNode }) {
         id: `op${Date.now()}${Math.floor(Math.random() * 10_000)}`,
         date: op.date ?? new Date().toISOString(),
       };
-      return { ...s, ops: [full, ...s.ops].slice(0, OPS_LIMIT) };
+      // свій магазин: якщо назви ще немає в популярних і в своїх — додаємо в список
+      const name = full.merchant.trim();
+      const known =
+        UA_MERCHANTS.some((m) => m.name.toLowerCase() === name.toLowerCase()) ||
+        s.merchants.some((m) => m.name.toLowerCase() === name.toLowerCase());
+      const merchants =
+        name && !known
+          ? [
+              {
+                id: `m${Date.now()}${Math.floor(Math.random() * 10_000)}`,
+                name: name.slice(0, 60),
+                emoji: full.emoji,
+                category: full.category,
+              },
+              ...s.merchants,
+            ].slice(0, MERCHANTS_LIMIT)
+          : s.merchants;
+      return { ...s, ops: [full, ...s.ops].slice(0, OPS_LIMIT), merchants };
     });
   }, []);
 
   const removeOp = useCallback((id: string) => {
     setBank((s) => ({ ...s, ops: s.ops.filter((o) => o.id !== id) }));
+  }, []);
+
+  const addMerchant = useCallback((m: { name: string; emoji: string; category: string }) => {
+    const name = m.name.trim();
+    if (!name) return;
+    setBank((s) => {
+      const known =
+        UA_MERCHANTS.some((x) => x.name.toLowerCase() === name.toLowerCase()) ||
+        s.merchants.some((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (known) return s;
+      const full: CustomMerchant = {
+        id: `m${Date.now()}${Math.floor(Math.random() * 10_000)}`,
+        name: name.slice(0, 60),
+        emoji: (m.emoji.trim() || '🛍️').slice(0, 4),
+        category: (m.category.trim() || 'Інше').slice(0, 40),
+      };
+      return { ...s, merchants: [full, ...s.merchants].slice(0, MERCHANTS_LIMIT) };
+    });
+  }, []);
+
+  const removeMerchant = useCallback((name: string) => {
+    setBank((s) => ({ ...s, merchants: s.merchants.filter((m) => m.name !== name) }));
   }, []);
 
   const toggleCard = useCallback((cardId: string) => {
@@ -358,6 +442,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       cardsOrdered,
       visibleCards,
       customIds,
+      merchants: bank.merchants,
       balances: bank.balances,
       ops: bank.ops,
       balanceOf,
@@ -365,6 +450,8 @@ export function BankProvider({ children }: { children: ReactNode }) {
       setBalance,
       addOp,
       removeOp,
+      addMerchant,
+      removeMerchant,
       toggleCard,
       moveCard,
       addCard,
@@ -376,6 +463,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       cardsOrdered,
       visibleCards,
       customIds,
+      bank.merchants,
       bank.balances,
       bank.ops,
       balanceOf,
@@ -383,6 +471,8 @@ export function BankProvider({ children }: { children: ReactNode }) {
       setBalance,
       addOp,
       removeOp,
+      addMerchant,
+      removeMerchant,
       toggleCard,
       moveCard,
       addCard,
