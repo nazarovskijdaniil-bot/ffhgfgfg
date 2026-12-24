@@ -44,6 +44,8 @@ export interface CustomMerchant {
   name: string;
   emoji: string;
   category: string;
+  /** data-URL власного фото (як на аватарці), необов'язково */
+  photo?: string;
 }
 
 const BANK_KEY = 'mono-bank-v1';
@@ -162,6 +164,7 @@ function sanitize(raw: unknown): BankState {
           name: m.name.trim().slice(0, 60),
           emoji: typeof m.emoji === 'string' && m.emoji ? m.emoji.slice(0, 4) : '🙂',
           category: typeof m.category === 'string' && m.category ? m.category.slice(0, 40) : 'Інше',
+          photo: typeof m.photo === 'string' && m.photo.startsWith('data:image/') ? m.photo : undefined,
         }))
     : [];
   return { balances, ops, hidden, order, custom, merchants };
@@ -206,9 +209,11 @@ interface BankContextValue {
   addOp: (op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => void;
   removeOp: (id: string) => void;
   /** додати свій магазин у список вибору */
-  addMerchant: (m: { name: string; emoji: string; category: string }) => void;
+  addMerchant: (m: { name: string; emoji: string; category: string; photo?: string }) => void;
   /** видалити свій магазин зі списку */
   removeMerchant: (name: string) => void;
+  /** зберегти фото свого магазину (data-URL) */
+  setMerchantPhoto: (name: string, photo: string | null) => void;
   /** показати/приховати картку (не дає сховати останню) */
   toggleCard: (cardId: string) => void;
   /** рух картки в порядку: -1 вліво/вгору, +1 вправо/вниз */
@@ -235,6 +240,7 @@ const BankCtx = createContext<BankContextValue>({
   removeOp: () => {},
   addMerchant: () => {},
   removeMerchant: () => {},
+  setMerchantPhoto: () => {},
   toggleCard: () => {},
   moveCard: () => {},
   addCard: () => '',
@@ -343,7 +349,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
     setBank((s) => ({ ...s, ops: s.ops.filter((o) => o.id !== id) }));
   }, []);
 
-  const addMerchant = useCallback((m: { name: string; emoji: string; category: string }) => {
+  const addMerchant = useCallback((m: { name: string; emoji: string; category: string; photo?: string }) => {
     const name = m.name.trim();
     if (!name) return;
     setBank((s) => {
@@ -356,6 +362,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
         name: name.slice(0, 60),
         emoji: (m.emoji.trim() || '🛍️').slice(0, 4),
         category: (m.category.trim() || 'Інше').slice(0, 40),
+        photo: m.photo,
       };
       return { ...s, merchants: [full, ...s.merchants].slice(0, MERCHANTS_LIMIT) };
     });
@@ -363,6 +370,15 @@ export function BankProvider({ children }: { children: ReactNode }) {
 
   const removeMerchant = useCallback((name: string) => {
     setBank((s) => ({ ...s, merchants: s.merchants.filter((m) => m.name !== name) }));
+  }, []);
+
+  const setMerchantPhoto = useCallback((name: string, photo: string | null) => {
+    setBank((s) => ({
+      ...s,
+      merchants: s.merchants.map((m) =>
+        m.name === name ? { ...m, photo: photo ?? undefined } : m,
+      ),
+    }));
   }, []);
 
   const toggleCard = useCallback((cardId: string) => {
@@ -452,6 +468,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       removeOp,
       addMerchant,
       removeMerchant,
+      setMerchantPhoto,
       toggleCard,
       moveCard,
       addCard,
@@ -473,6 +490,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       removeOp,
       addMerchant,
       removeMerchant,
+      setMerchantPhoto,
       toggleCard,
       moveCard,
       addCard,

@@ -70,7 +70,9 @@ export type IconName =
   | 'phoneFill'
   | 'mailFill'
   | 'docFill'
-  | 'personFill';
+  | 'personFill'
+  | 'cameraFill'
+  | 'imageFill';
 
 const P: Record<IconName, ReactElement> = {
   home: (
@@ -565,6 +567,23 @@ const P: Record<IconName, ReactElement> = {
       fill="currentColor"
       stroke="none"
     />
+  ),
+  cameraFill: (
+    <>
+      <path
+        fillRule="evenodd"
+        d="M9.3 3.5h5.4c.7 0 1.4.35 1.8 1l.9 1.4h1.9A2.7 2.7 0 0 1 22 8.6v9.2a2.7 2.7 0 0 1-2.7 2.7H4.7A2.7 2.7 0 0 1 2 17.8V8.6a2.7 2.7 0 0 1 2.7-2.7h1.9l.9-1.4c.4-.63 1.1-1 1.8-1Zm2.7 6.2a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2Zm0 1.9a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </>
+  ),
+  imageFill: (
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="3" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="10" r="1.7" fill="#1c1c22" stroke="none" />
+      <path d="M5.5 17.5l4.4-4.6a1.4 1.4 0 0 1 2 0l1.6 1.6 2.1-2.1a1.4 1.4 0 0 1 2 0l2.9 2.9v1.3a2 2 0 0 1-2 2H5.5z" fill="#1c1c22" stroke="none" />
+    </>
   ),
 };
 

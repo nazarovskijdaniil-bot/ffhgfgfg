@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { UA_MERCHANTS, MERCHANT_LOGO } from '../data/mock';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { UA_MERCHANTS, MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import type { Card, CardKind } from '../data/types';
 import { useBank, type CustomMerchant } from '../bank';
 import { curSymbol, fmtDot, timeHM, dayLabel } from '../lib/format';
@@ -8,11 +8,45 @@ import { MaskIcon } from '../components/MaskIcon';
 
 type CardKind2 = CardKind;
 
+/** Зменшуємо фото магазину перед збереженням, щоб гарантовано влізло в localStorage. */
+function merchantPhotoFromFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 400;
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('canvas');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      } catch (e) {
+        reject(e);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('image'));
+    };
+    img.src = url;
+  });
+}
+
 interface MerchantOption {
   name: string;
   emoji: string;
   category: string;
   logo?: string;
+  glyph?: string;
+  photo?: string;
   own?: boolean;
 }
 
@@ -72,14 +106,17 @@ function OpRow({
   onRemove: () => void;
 }) {
   const logo = MERCHANT_LOGO[op.merchant];
+  const glyph = MERCHANT_GLYPH[op.merchant];
   return (
     <div className="w-full h-[58px] flex items-center pl-[16px] pr-[10px]">
       <span
-        className="w-[40px] h-[40px] rounded-full grid place-items-center text-[19px] shrink-0"
-        style={logo ? { background: '#ffffff' } : undefined}
+        className="w-[40px] h-[40px] rounded-full grid place-items-center text-[19px] shrink-0 overflow-hidden"
+        style={{ background: glyph && !logo ? '#000000' : logo ? '#ffffff' : 'rgba(255,255,255,0.1)' }}
       >
         {logo ? (
           <img src={logo} alt="" draggable={false} className="w-6 object-contain" />
+        ) : glyph ? (
+          <img src={glyph} alt="" draggable={false} className="w-10 h-10 object-contain" />
         ) : (
           op.emoji
         )}
@@ -136,16 +173,50 @@ const CATEGORIES = [
 ];
 
 function MerchantCircle({ m, size }: { m: MerchantOption; size: number }) {
+  const round = size <= 40;
+  if (m.photo) {
+    return (
+      <span
+        className="shrink-0 overflow-hidden"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: round ? '50%' : size * 0.28,
+        }}
+      >
+        <img
+          src={m.photo}
+          alt=""
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      </span>
+    );
+  }
+  if (m.logo || m.glyph) {
+    const src = m.logo || m.glyph;
+    const isGlyph = !!m.glyph && !m.logo;
+    return (
+      <span
+        className="rounded-full grid place-items-center shrink-0 overflow-hidden"
+        style={{ width: size, height: size, background: isGlyph ? '#000000' : '#ffffff' }}
+      >
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          className="object-contain"
+          style={{ width: isGlyph ? size : size * 0.62 }}
+        />
+      </span>
+    );
+  }
   return (
     <span
       className="rounded-full grid place-items-center shrink-0"
-      style={{ width: size, height: size, background: m.logo ? '#ffffff' : 'rgba(255,255,255,0.1)' }}
+      style={{ width: size, height: size, background: 'rgba(255,255,255,0.1)' }}
     >
-      {m.logo ? (
-        <img src={m.logo} alt="" draggable={false} style={{ width: size * 0.62 }} className="object-contain" />
-      ) : (
-        <span style={{ fontSize: size * 0.5 }}>{m.emoji}</span>
-      )}
+      <span style={{ fontSize: size * 0.5 }}>{m.emoji}</span>
     </span>
   );
 }
@@ -156,13 +227,15 @@ function MerchantPicker({
   onPick,
   onAddOwn,
   onRemoveOwn,
+  onSetPhoto,
   onClose,
 }: {
   selected: string;
   custom: CustomMerchant[];
   onPick: (m: MerchantOption) => void;
-  onAddOwn: (m: { name: string; emoji: string; category: string }) => void;
+  onAddOwn: (m: { name: string; emoji: string; category: string; photo?: string }) => void;
   onRemoveOwn: (name: string) => void;
+  onSetPhoto: (name: string, photo: string | null) => void;
   onClose: () => void;
 }) {
   const [q, setQ] = useState('');
@@ -170,14 +243,53 @@ function MerchantPicker({
   const [addName, setAddName] = useState('');
   const [addEmoji, setAddEmoji] = useState('');
   const [addCat, setAddCat] = useState('Інше');
+  const [addPhoto, setAddPhoto] = useState<string | null>(null);
+  const [addPhotoErr, setAddPhotoErr] = useState(false);
+  const addFileRef = useRef<HTMLInputElement>(null);
+  const [photoFor, setPhotoFor] = useState<string | null>(null);
+  const rowFileRef = useRef<HTMLInputElement>(null);
+  const [rowPhotoErr, setRowPhotoErr] = useState(false);
+
+  const onRowPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const name = photoFor;
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!name || !file) return;
+    setRowPhotoErr(false);
+    try {
+      const dataUrl = await merchantPhotoFromFile(file);
+      onSetPhoto(name, dataUrl);
+    } catch {
+      setRowPhotoErr(true);
+    }
+    setPhotoFor(null);
+  };
+
+  useEffect(() => {
+    if (photoFor) rowFileRef.current?.click();
+  }, [photoFor]);
 
   const submitOwn = () => {
     if (!addName.trim()) return;
-    onAddOwn({ name: addName, emoji: addEmoji, category: addCat });
+    onAddOwn({ name: addName, emoji: addEmoji, category: addCat, photo: addPhoto ?? undefined });
     setAddName('');
     setAddEmoji('');
     setAddCat('Інше');
+    setAddPhoto(null);
+    setAddPhotoErr(false);
     setShowAdd(false);
+  };
+
+  const onAddPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAddPhotoErr(false);
+    try {
+      setAddPhoto(await merchantPhotoFromFile(file));
+    } catch {
+      setAddPhotoErr(true);
+    }
   };
 
   const list = useMemo<MerchantOption[]>(() => {
@@ -186,12 +298,14 @@ function MerchantPicker({
       emoji: m.emoji,
       category: m.category,
       logo: MERCHANT_LOGO[m.name],
+      glyph: MERCHANT_GLYPH[m.name],
       own: false,
     }));
     const own = custom.map<MerchantOption>((m) => ({
       name: m.name,
       emoji: m.emoji,
       category: m.category,
+      photo: m.photo,
       own: true,
     }));
     const all = [...own, ...base];
@@ -244,13 +358,52 @@ function MerchantPicker({
         <div className="px-4 pb-3">
           {showAdd ? (
             <div className="rounded-[22px] bg-white/[0.07] px-4 pt-3 pb-4">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => addFileRef.current?.click()}
+                  aria-label="Завантажити фото магазину"
+                  className="relative w-[56px] h-[56px] shrink-0 rounded-[16px] overflow-hidden bg-white/10 grid place-items-center active:opacity-70 transition-opacity"
+                >
+                  {addPhoto ? (
+                    <img src={addPhoto} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <>
+                      <Icon name="cameraFill" size={22} className="text-white/60" />
+                      <span className="absolute bottom-[3px] right-[3px] w-[18px] h-[18px] rounded-full bg-[#f4ca19] grid place-items-center">
+                        <Icon name="plus" size={11} className="text-[#101010]" />
+                      </span>
+                    </>
+                  )}
+                </button>
+                <input
+                  placeholder="Назва магазину (наприклад «Кава біля дому»)"
+                  value={addName}
+                  onChange={(e) => setAddName(e.target.value)}
+                  maxLength={60}
+                  autoFocus
+                  className="flex-1 min-w-0 h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
+                />
+              </div>
+              {addPhoto && (
+                <button
+                  onClick={() => setAddPhoto(null)}
+                  className="mt-1.5 text-[12.5px] text-[#fb5a60] active:opacity-70"
+                >
+                  Убрати фото
+                </button>
+              )}
+              {addPhotoErr && (
+                <div className="mt-1.5 text-[12.5px] text-[#fb5a60]">
+                  Не вдалося відкрити фото. Спробуйте інший файл.
+                </div>
+              )}
               <input
-                placeholder="Назва магазину (наприклад «Кава біля дому»)"
-                value={addName}
-                onChange={(e) => setAddName(e.target.value)}
-                maxLength={60}
-                autoFocus
-                className="w-full h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
+                ref={addFileRef}
+                type="file"
+                accept="image/*"
+                onChange={onAddPhoto}
+                className="hidden"
+                aria-hidden
               />
               <div className="mt-2 flex gap-2 items-center">
                 <div className="w-[64px] shrink-0 flex items-center rounded-[16px] bg-white/10 h-12 px-3">
@@ -281,7 +434,11 @@ function MerchantPicker({
               </div>
               <div className="mt-3 flex gap-2">
                 <button
-                  onClick={() => setShowAdd(false)}
+                  onClick={() => {
+                    setShowAdd(false);
+                    setAddPhoto(null);
+                    setAddPhotoErr(false);
+                  }}
                   className="h-11 flex-1 rounded-full bg-white/10 text-[15px] font-[500] text-white active:opacity-70 transition-opacity"
                 >
                   Скасувати
@@ -321,7 +478,7 @@ function MerchantPicker({
                     <button
                       onClick={() => onPick(m)}
                       className={`w-full h-[60px] flex items-center pl-[16px] ${
-                        m.own ? 'pr-[52px]' : 'pr-[14px]'
+                        m.own ? 'pr-[88px]' : 'pr-[14px]'
                       } text-left active:bg-white/[0.06] transition-colors`}
                     >
                       <MerchantCircle m={m} size={40} />
@@ -351,13 +508,22 @@ function MerchantPicker({
                       )}
                     </button>
                     {m.own && (
-                      <button
-                        onClick={() => onRemoveOwn(m.name)}
-                        aria-label="Видалити свій магазин"
-                        className="absolute right-[10px] top-1/2 -translate-y-1/2 w-8 h-8 rounded-full grid place-items-center text-[#fb5a60] active:bg-white/10 transition-colors"
-                      >
-                        <Icon name="x" size={15} />
-                      </button>
+                      <span className="absolute right-[8px] top-1/2 -translate-y-1/2 flex items-center">
+                        <button
+                          onClick={() => setPhotoFor(m.name)}
+                          aria-label="Змінити фото"
+                          className="w-8 h-8 rounded-full grid place-items-center text-white/60 active:bg-white/10 transition-colors"
+                        >
+                          <Icon name="cameraFill" size={16} />
+                        </button>
+                        <button
+                          onClick={() => onRemoveOwn(m.name)}
+                          aria-label="Видалити свій магазин"
+                          className="w-8 h-8 rounded-full grid place-items-center text-[#fb5a60] active:bg-white/10 transition-colors"
+                        >
+                          <Icon name="x" size={15} />
+                        </button>
+                      </span>
                     )}
                   </div>
                 );
@@ -366,8 +532,22 @@ function MerchantPicker({
           )}
           <div className="mt-3 px-4 text-[12px] leading-[16px] text-white/35">
             Свої магазини додаються сюди автоматично, коли ти створюєш операцію з новою назвою.
+            Фото можна поставити кнопкою-камерою.
           </div>
+          {rowPhotoErr && (
+            <div className="mt-2 px-4 text-[12.5px] text-[#fb5a60]">
+              Не вдалося відкрити фото. Спробуйте інший файл.
+            </div>
+          )}
         </div>
+        <input
+          ref={rowFileRef}
+          type="file"
+          accept="image/*"
+          onChange={onRowPhoto}
+          className="hidden"
+          aria-hidden
+        />
       </div>
     </div>
   );
@@ -386,6 +566,7 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
     addMerchant,
     merchants,
     removeMerchant,
+    setMerchantPhoto,
     toggleCard,
     moveCard,
     addCard,
@@ -720,13 +901,14 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
             const own = merchants.find((m) => m.name === opMerchant);
             const ua = UA_MERCHANTS.find((m) => m.name === opMerchant);
             const cur: MerchantOption | null = own
-              ? { name: own.name, emoji: own.emoji, category: own.category, own: true }
+              ? { name: own.name, emoji: own.emoji, category: own.category, photo: own.photo, own: true }
               : ua
                 ? {
                     name: ua.name,
                     emoji: ua.emoji,
                     category: ua.category,
                     logo: MERCHANT_LOGO[ua.name],
+                    glyph: MERCHANT_GLYPH[ua.name],
                   }
                 : null;
             return (
@@ -958,6 +1140,7 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
           onPick={pickMerchant}
           onAddOwn={addMerchant}
           onRemoveOwn={removeOwnMerchant}
+          onSetPhoto={setMerchantPhoto}
           onClose={() => setPickOpen(false)}
         />
       )}

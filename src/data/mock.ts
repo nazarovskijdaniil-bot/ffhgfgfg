@@ -233,6 +233,18 @@ export const MERCHANT_LOGO: Record<string, string> = {
   'Книгарня «Є»': 'img/mono/m/ye.png',
 };
 
+/** Іконки-гліфи (стиль «переводів»: чорне коло + лавандовий знак) для мерчантів без логотипа */
+export const MERCHANT_GLYPH: Record<string, string> = {
+  'АТБ': 'img/mono/ic-m-cart.webp',
+  Varus: 'img/mono/ic-m-cart.webp',
+  Rocket: 'img/mono/ic-m-scooter.webp',
+  'Lviv Croissants': 'img/mono/ic-m-croissant.webp',
+  'Aroma Kava': 'img/mono/ic-q-coffee.webp',
+  Київенерго: 'img/mono/ic-m-bulb.webp',
+  Нафтогаз: 'img/mono/ic-m-flame.webp',
+  'Sport Life': 'img/mono/ic-m-dumbbell.webp',
+};
+
 export const CASHBACK_HISTORY = [
   { month: 'Жовтень', amount: 386.5 },
   { month: 'Вересень', amount: 412.1 },
