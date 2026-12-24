@@ -560,7 +560,7 @@ export function HomeCards({
                 src="img/mono/flag-us.webp"
                 alt=""
                 draggable={false}
-                className="h-[clamp(26px,6.98vw,30px)] w-auto shrink-0 max-[340px]:h-[24px]"
+                className="h-[clamp(22px,5.81vw,25px)] w-auto shrink-0 max-[340px]:h-[20px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
                 <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Долар</span>
@@ -577,7 +577,7 @@ export function HomeCards({
                 src="img/mono/flag-eu.webp"
                 alt=""
                 draggable={false}
-                className="h-[clamp(26px,6.98vw,30px)] w-auto shrink-0 max-[340px]:h-[24px]"
+                className="h-[clamp(22px,5.81vw,25px)] w-auto shrink-0 max-[340px]:h-[20px]"
               />
               <span className="flex min-w-0 flex-col justify-center">
                 <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Євро</span>
