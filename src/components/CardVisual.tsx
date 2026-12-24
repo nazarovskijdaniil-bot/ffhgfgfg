@@ -25,10 +25,10 @@ const ART: Record<Card['kind'], Art> = {
     light: false,
   },
   white: {
-    bg: 'linear-gradient(140deg,#f7f7fa 0%,#dedee6 55%,#bfbfc9 100%)',
+    bg: 'linear-gradient(140deg,#ffffff 0%,#f2f3f8 55%,#d9dbe3 100%)',
     glow:
-      'radial-gradient(110% 80% at 82% 12%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 50%)',
-    fg: '#101013',
+      'radial-gradient(110% 80% at 82% 12%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 50%)',
+    fg: '#232849',
     light: true,
   },
   navy: {
@@ -131,7 +131,7 @@ function NetworkMark({ light }: { light: boolean }) {
   return (
     <span
       className={`absolute right-[16px] bottom-[10px] italic font-black text-[26px] leading-none tracking-tight pointer-events-none ${
-        light ? 'text-[#1a1f71]' : 'text-white'
+        light ? 'text-[#2c3cc2]' : 'text-white'
       }`}
       aria-hidden
     >
@@ -265,26 +265,26 @@ interface Face {
 
 const FACES: Record<Card['kind'], Face> = {
   black: {
-    bg: 'linear-gradient(152deg,#2c2c34 0%,#1a1a20 34%,#0d0d11 76%,#08080b 100%)',
+    bg: 'linear-gradient(152deg,#34343e 0%,#1d1d25 32%,#0e0e14 74%,#07070a 100%)',
     sheen:
-      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 52%)',
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 55%)',
     word: '#ffffff',
-    bank: 'rgba(255,255,255,0.55)',
-    uni: 'rgba(255,255,255,0.35)',
-    num: '#ffffff',
+    bank: 'rgba(255,255,255,0.6)',
+    uni: 'rgba(255,255,255,0.4)',
+    num: '#f2f2f7',
     visa: '#ffffff',
-    rim: 'rgba(44,44,54,0.6)',
+    rim: 'rgba(64,64,78,0.65)',
   },
   white: {
-    bg: 'linear-gradient(152deg,#ffffff 0%,#f5f5f7 42%,#e6e7eb 78%,#d7d8de 100%)',
+    bg: 'linear-gradient(152deg,#ffffff 0%,#f8f8fc 40%,#edeff4 75%,#dee0e8 100%)',
     sheen:
       'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 55%)',
-    word: '#2b2c34',
-    bank: 'rgba(43,44,52,0.5)',
-    uni: 'rgba(43,44,52,0.4)',
-    num: '#42455c',
-    visa: '#1e2470',
-    rim: 'rgba(43,44,52,0.22)',
+    word: '#232849',
+    bank: 'rgba(35,40,73,0.55)',
+    uni: 'rgba(35,40,73,0.42)',
+    num: '#3a4070',
+    visa: '#2c3cc2',
+    rim: 'rgba(90,94,120,0.28)',
   },
   navy: {
     bg: 'linear-gradient(152deg,#232329 0%,#16161c 46%,#0c0c10 100%)',
@@ -350,7 +350,7 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {/* вордмарк */}
       <div className="absolute left-[17px] top-[9.4px] leading-none">
-        <div className="text-[15.5px] font-extrabold tracking-tight" style={{ color: f.word }}>
+        <div className="text-[16px] font-extrabold tracking-tight" style={{ color: f.word }}>
           mono<span style={{ color: f.bank }}>bank</span>
         </div>
         <div
@@ -363,8 +363,8 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {(card.currency === 'EUR' || card.currency === 'USD') && (
         <div
-          className="absolute right-[17px] top-[14px] text-[8.5px] font-bold tracking-[0.3em]"
-          style={{ color: f.num, opacity: 0.55 }}
+          className="absolute right-[17px] top-[13.5px] text-[9.5px] font-bold tracking-[0.3em]"
+          style={{ color: f.num, opacity: 0.6 }}
         >
           {card.currency}
         </div>
@@ -372,7 +372,7 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {/* номер */}
       <div
-        className="num absolute left-[17px] top-[46%] -translate-y-1/2 whitespace-nowrap text-[20.5px] font-semibold tracking-[0.1em]"
+        className="num absolute left-[17px] top-[47%] -translate-y-1/2 whitespace-nowrap text-[21px] font-semibold tracking-[0.13em]"
         style={{ color: f.num }}
       >
         {card.number ? card.number.replace(' •• ', ' **** **** ') : ''}
@@ -380,7 +380,7 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
 
       {/* VISA */}
       <div
-        className="absolute bottom-[15px] right-[17px] text-[16px] italic font-black leading-none tracking-tight"
+        className="absolute bottom-[14px] right-[17px] text-[17px] italic font-black leading-none tracking-tight"
         style={{ color: f.visa }}
       >
         VISA
