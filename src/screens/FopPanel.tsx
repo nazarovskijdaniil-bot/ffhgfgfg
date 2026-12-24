@@ -233,7 +233,7 @@ function MerchantPicker({
   selected: string;
   custom: CustomMerchant[];
   onPick: (m: MerchantOption) => void;
-  onAddOwn: (m: { name: string; emoji: string; category: string; photo?: string }) => void;
+  onAddOwn: (m: { name: string; category: string; photo?: string }) => void;
   onRemoveOwn: (name: string) => void;
   onSetPhoto: (name: string, photo: string | null) => void;
   onClose: () => void;
@@ -241,7 +241,6 @@ function MerchantPicker({
   const [q, setQ] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [addName, setAddName] = useState('');
-  const [addEmoji, setAddEmoji] = useState('');
   const [addCat, setAddCat] = useState('Інше');
   const [addPhoto, setAddPhoto] = useState<string | null>(null);
   const [addPhotoErr, setAddPhotoErr] = useState(false);
@@ -271,9 +270,8 @@ function MerchantPicker({
 
   const submitOwn = () => {
     if (!addName.trim()) return;
-    onAddOwn({ name: addName, emoji: addEmoji, category: addCat, photo: addPhoto ?? undefined });
+    onAddOwn({ name: addName, category: addCat, photo: addPhoto ?? undefined });
     setAddName('');
-    setAddEmoji('');
     setAddCat('Інше');
     setAddPhoto(null);
     setAddPhotoErr(false);
@@ -405,18 +403,7 @@ function MerchantPicker({
                 className="hidden"
                 aria-hidden
               />
-              <div className="mt-2 flex gap-2 items-center">
-                <div className="w-[64px] shrink-0 flex items-center rounded-[16px] bg-white/10 h-12 px-3">
-                  <input
-                    placeholder="🙂"
-                    value={addEmoji}
-                    onChange={(e) => setAddEmoji(e.target.value)}
-                    maxLength={4}
-                    aria-label="Іконка магазину"
-                    className="w-full bg-transparent outline-none text-[20px] text-center text-white placeholder:text-white/30"
-                  />
-                </div>
-                <div className="flex-1 flex gap-1.5 overflow-x-auto no-scrollbar px-1 -mx-1">
+              <div className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar px-1 -mx-1">
                   {CATEGORIES.map((cat) => (
                     <button
                       key={cat}
@@ -431,7 +418,6 @@ function MerchantPicker({
                     </button>
                   ))}
                 </div>
-              </div>
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => {
@@ -580,7 +566,6 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const [opAmount, setOpAmount] = useState('');
   const [opPositive, setOpPositive] = useState(false);
   const [opMerchant, setOpMerchant] = useState('');
-  const [opEmoji, setOpEmoji] = useState('');
   const [opCategory, setOpCategory] = useState('Інше');
   const [pickOpen, setPickOpen] = useState(false);
   const [flash, setFlash] = useState('');
@@ -652,7 +637,6 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
 
   const pickMerchant = (m: MerchantOption) => {
     setOpMerchant(m.name);
-    setOpEmoji(m.emoji);
     setOpCategory(m.category);
     setPickOpen(false);
     setFlash(`${m.emoji} ${m.name} обрано`);
@@ -662,7 +646,6 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
     removeMerchant(name);
     if (opMerchant === name) {
       setOpMerchant('');
-      setOpEmoji('');
       setOpCategory('Інше');
     }
     setFlash(`«${name}» видалено зі своїх магазинів`);
@@ -671,16 +654,18 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const addCustom = () => {
     if (parsedOp === null) return;
     const amount = opPositive ? parsedOp : -parsedOp;
-    const emoji = (opEmoji.trim() || (opPositive ? '⬆️' : '🧾')).slice(0, 4);
+    const name = opMerchant.trim();
+    const own = merchants.find((m) => m.name === name);
+    const ua = UA_MERCHANTS.find((m) => m.name === name);
+    const emoji = (own?.emoji || ua?.emoji || (opPositive ? '⬆️' : '🧾')).slice(0, 4);
     addOp({
       cardId: card.id,
       emoji,
-      merchant: opMerchant.trim() || (opPositive ? 'Поповнення картки' : 'Операція ФОП'),
+      merchant: name || (opPositive ? 'Поповнення картки' : 'Операція ФОП'),
       category: opCategory || (opPositive ? 'Поповнення' : 'Інше'),
       amount,
     });
     setOpMerchant('');
-    setOpEmoji('');
     setOpAmount('');
     setFlash(`${emoji} ${fmtDot(amount, '').trim()} ${s} — операцію додано`);
   };
@@ -938,25 +923,13 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
             );
           })()}
 
-          <div className="mt-2 flex gap-2">
-            <div className="w-[64px] shrink-0 flex items-center rounded-[16px] bg-white/10 h-12 px-3">
-              <input
-                placeholder="🙂"
-                value={opEmoji}
-                onChange={(e) => setOpEmoji(e.target.value)}
-                maxLength={4}
-                aria-label="Власна іконка"
-                className="w-full bg-transparent outline-none text-[20px] text-center text-white placeholder:text-white/30"
-              />
-            </div>
-            <input
-              placeholder="Назва операції"
-              value={opMerchant}
-              onChange={(e) => setOpMerchant(e.target.value)}
-              maxLength={60}
-              className="flex-1 min-w-0 h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
-            />
-          </div>
+          <input
+            placeholder="Назва операції"
+            value={opMerchant}
+            onChange={(e) => setOpMerchant(e.target.value)}
+            maxLength={60}
+            className="mt-2 w-full h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
+          />
           <div className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
             {CATEGORIES.map((cat) => (
               <button

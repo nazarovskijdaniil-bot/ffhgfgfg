@@ -209,7 +209,7 @@ interface BankContextValue {
   addOp: (op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => void;
   removeOp: (id: string) => void;
   /** додати свій магазин у список вибору */
-  addMerchant: (m: { name: string; emoji: string; category: string; photo?: string }) => void;
+  addMerchant: (m: { name: string; category: string; emoji?: string; photo?: string }) => void;
   /** видалити свій магазин зі списку */
   removeMerchant: (name: string) => void;
   /** зберегти фото свого магазину (data-URL) */
@@ -349,7 +349,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
     setBank((s) => ({ ...s, ops: s.ops.filter((o) => o.id !== id) }));
   }, []);
 
-  const addMerchant = useCallback((m: { name: string; emoji: string; category: string; photo?: string }) => {
+  const addMerchant = useCallback((m: { name: string; category: string; emoji?: string; photo?: string }) => {
     const name = m.name.trim();
     if (!name) return;
     setBank((s) => {
@@ -360,7 +360,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       const full: CustomMerchant = {
         id: `m${Date.now()}${Math.floor(Math.random() * 10_000)}`,
         name: name.slice(0, 60),
-        emoji: (m.emoji.trim() || '🛍️').slice(0, 4),
+        emoji: (m.emoji?.trim() || '🛍️').slice(0, 4),
         category: (m.category.trim() || 'Інше').slice(0, 40),
         photo: m.photo,
       };
