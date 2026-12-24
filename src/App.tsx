@@ -26,10 +26,13 @@ import { RatesCard, JarWidget, DepositWidget, CashWidget } from './components/Wi
 import {
   LayoutCtx,
   useLocalBool,
+  useToastHost,
   useWindowWidth,
+  ToastCtx,
   type Screen,
   type ThemeMode,
 } from './state';
+import { ToastHost } from './components/Toast';
 import { useBank } from './bank';
 
 const MOBILE_ONLY: Screen[] = [
@@ -72,6 +75,7 @@ export default function App() {
   );
   const dark = themeMode === 'system' ? systemDark : themeMode === 'dark';
   const { cards: bankCards } = useBank();
+  const [toasts, pushToast] = useToastHost();
 
   useEffect(() => {
     try {
@@ -197,6 +201,7 @@ export default function App() {
   return (
     <div style={zoom !== 1 ? ({ zoom } as CSSProperties) : undefined}>
       <LayoutCtx.Provider value={{ desktop, narrow }}>
+        <ToastCtx.Provider value={pushToast}>
         {desktop ? (
           <div className="flex min-h-screen">
             <Sidebar screen={screen} go={go} full={full} setFull={setFull} narrow={narrow} />
@@ -240,7 +245,9 @@ export default function App() {
         )}
 
         {openCard && <CardSheet card={openCard} onClose={() => setOpenCardId(null)} />}
+        </ToastCtx.Provider>
       </LayoutCtx.Provider>
+      <ToastHost toasts={toasts} />
     </div>
   );
 }

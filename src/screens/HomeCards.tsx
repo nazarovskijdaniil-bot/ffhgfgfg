@@ -207,9 +207,12 @@ export function HomeCards({
   const [pull, setPull] = useState(0);
   const [ptrPhase, setPtrPhase] = useState<'idle' | 'launching' | 'refreshing' | 'done'>('idle');
   const ptrStart = useRef<number | null>(null);
+  const ptrStartX = useRef<number>(0);
   const ptrLast = useRef<number>(0);
   const pullRef = useRef(0);
   const phaseRef = useRef<'idle' | 'launching' | 'refreshing' | 'done'>('idle');
+  const ptrMouse = useRef(false);
+  const suppressClick = useRef(0); // timestamp до якого гасимо кліки після пулла
   useEffect(() => {
     pullRef.current = pull;
   }, [pull]);
@@ -228,37 +231,9 @@ export function HomeCards({
     }
   };
 
-  const onPtrStart = (e: TouchEvent) => {
-    if (phaseRef.current !== 'idle') return;
-    if (window.scrollY > 2) return;
-    ptrStart.current = e.touches[0].clientY;
-    ptrLast.current = e.touches[0].clientY;
-  };
-
-  const onPtrMove = (e: TouchEvent) => {
-    if (ptrStart.current === null || phaseRef.current !== 'idle') return;
-    const y = e.touches[0].clientY;
-    const dy = y - ptrStart.current;
-    ptrLast.current = dy;
-    if (dy <= 0 || window.scrollY > 2) {
-      if (pullRef.current !== 0) setPull(0);
-      return;
-    }
-    // демпфування: перші 6px вільні, далі 0.55
-    const damped = Math.max(0, (dy - 6) * 0.55);
-    setPull(Math.min(PTR_MAX, damped));
-  };
-
-  const onPtrEnd = () => {
-    if (ptrStart.current === null) return;
-    ptrStart.current = null;
-    if (phaseRef.current !== 'idle') return;
-    // рахуємо тягу напряму з останнього clientY (React може не встигнути відрендерити pull)
-    const rawDy = Math.max(0, ptrLast.current - 6);
-    const p = Math.min(PTR_MAX, rawDy * 0.55);
-    setPull(0);
-    if (p < PTR_THRESHOLD) return;
-    // вібрація при запуску
+  /** запуск оновлення після успішного пулла */
+  const startRefresh = () => {
+    suppressClick.current = Date.now() + 600;
     buzz(24);
     setPtrPhase('launching');
     // ракета летить угору 360мс, потім спіннер + оновлення
@@ -273,16 +248,106 @@ export function HomeCards({
     }, 360);
   };
 
+  const onPtrStart = (e: TouchEvent) => {
+    ptrMouse.current = false;
+    if (phaseRef.current !== 'idle') return;
+    if (window.scrollY > 2) return;
+    if (e.touches.length !== 1) return;
+    ptrStart.current = e.touches[0].clientY;
+    ptrStartX.current = e.touches[0].clientX;
+    ptrLast.current = 0;
+  };
+
+  /** non-passive: preventDefault тримає жест за нами, поки тягнемо вниз з верху */
+  const onPtrTouchMove = (e: TouchEvent) => {
+    if (ptrStart.current === null || ptrMouse.current) return;
+    const y = e.touches[0].clientY;
+    const dy = y - (ptrStart.current ?? y);
+    const dx = Math.abs(e.touches[0].clientX - (ptrStartX.current ?? 0));
+    if (window.scrollY > 2) {
+      ptrStart.current = null;
+      if (pullRef.current !== 0) setPull(0);
+      return;
+    }
+    // горизонтальний жест (свайп каруселі) — не наш
+    if (dx > dy + 8) {
+      ptrStart.current = null;
+      if (pullRef.current !== 0) setPull(0);
+      return;
+    }
+    if (dy <= 4) {
+      if (pullRef.current !== 0) setPull(0);
+      return;
+    }
+    // жест наш: блокуємо скрол/elastic, інакше браузер пошле touchcancel
+    e.preventDefault();
+    ptrLast.current = dy;
+    const damped = Math.min(PTR_MAX, Math.max(0, (dy - 6) * 0.55));
+    setPull(damped);
+  };
+
+  const onPtrEnd = () => {
+    if (ptrStart.current === null) return;
+    const wasMouse = ptrMouse.current;
+    ptrStart.current = null;
+    if (phaseRef.current !== 'idle') return;
+    const rawDy = Math.max(0, ptrLast.current - 6);
+    const p = Math.min(PTR_MAX, rawDy * 0.55);
+    setPull(0);
+    if (p < PTR_THRESHOLD) return;
+    void wasMouse;
+    startRefresh();
+  };
+
+  /* --- мишка (десктоп-тест): тягнути вниз лівою кнопкою --- */
+  const onMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0) return;
+    if (phaseRef.current !== 'idle') return;
+    const sc = document.scrollingElement;
+    if (sc && sc.scrollTop > 2) return;
+    ptrMouse.current = true;
+    ptrStart.current = e.clientY;
+    ptrLast.current = 0;
+  };
+
+  const onMouseMove = (e: MouseEvent) => {
+    if (!ptrMouse.current || ptrStart.current === null) return;
+    const dy = e.clientY - ptrStart.current;
+    if (dy <= 4) {
+      if (pullRef.current !== 0) setPull(0);
+      return;
+    }
+    ptrLast.current = dy;
+    const damped = Math.min(PTR_MAX, Math.max(0, (dy - 6) * 0.55));
+    setPull(damped);
+  };
+
+  /** гасимо клік, якщо щойно запустили оновлення пуллом */
+  const onClickCapture = (e: MouseEvent) => {
+    if (Date.now() < suppressClick.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   useEffect(() => {
     window.addEventListener('touchstart', onPtrStart, { passive: true });
-    window.addEventListener('touchmove', onPtrMove, { passive: true });
+    window.addEventListener('touchmove', onPtrTouchMove, { passive: false });
     window.addEventListener('touchend', onPtrEnd, { passive: true });
     window.addEventListener('touchcancel', onPtrEnd, { passive: true });
+    window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mouseup', onPtrEnd, { passive: true });
+    window.addEventListener('click', onClickCapture, { capture: true });
     return () => {
       window.removeEventListener('touchstart', onPtrStart);
-      window.removeEventListener('touchmove', onPtrMove);
+      window.removeEventListener('touchmove', onPtrTouchMove);
       window.removeEventListener('touchend', onPtrEnd);
       window.removeEventListener('touchcancel', onPtrEnd);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onPtrEnd);
+      window.removeEventListener('click', onClickCapture, { capture: true });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
