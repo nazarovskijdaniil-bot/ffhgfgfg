@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { UA_MERCHANTS, MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
+import { PhotoCropSheet } from '../components/PhotoCropSheet';
 import type { Card, CardKind } from '../data/types';
 import { useBank, type CustomMerchant } from '../bank';
 import { curSymbol, fmtDot, timeHM, dayLabel } from '../lib/format';
@@ -233,9 +234,14 @@ function MerchantPicker({
   selected: string;
   custom: CustomMerchant[];
   onPick: (m: MerchantOption) => void;
-  onAddOwn: (m: { name: string; category: string; photo?: string }) => void;
+  onAddOwn: (m: {
+    name: string;
+    category: string;
+    photo?: string;
+    crop?: { x: number; y: number; size: number };
+  }) => void;
   onRemoveOwn: (name: string) => void;
-  onSetPhoto: (name: string, photo: string | null) => void;
+  onSetPhoto: (name: string, photo: string | null, crop?: { x: number; y: number; size: number } | null) => void;
   onClose: () => void;
 }) {
   const [q, setQ] = useState('');
@@ -243,8 +249,14 @@ function MerchantPicker({
   const [addName, setAddName] = useState('');
   const [addCat, setAddCat] = useState('Інше');
   const [addPhoto, setAddPhoto] = useState<string | null>(null);
+  const [addPhotoCrop, setAddPhotoCrop] = useState<{ x: number; y: number; size: number } | null>(null);
   const [addPhotoErr, setAddPhotoErr] = useState(false);
   const addFileRef = useRef<HTMLInputElement>(null);
+  const [addCrop, setAddCrop] = useState<{
+    src: string;
+    initial: { x: number; y: number; size: number } | null;
+    target: string | null;
+  } | null>(null);
   const [photoFor, setPhotoFor] = useState<string | null>(null);
   const rowFileRef = useRef<HTMLInputElement>(null);
   const [rowPhotoErr, setRowPhotoErr] = useState(false);
@@ -256,8 +268,10 @@ function MerchantPicker({
     if (!name || !file) return;
     setRowPhotoErr(false);
     try {
-      const dataUrl = await merchantPhotoFromFile(file);
-      onSetPhoto(name, dataUrl);
+      const src = await merchantPhotoFromFile(file);
+      const cur = custom.find((m) => m.name === name);
+      const initial = cur?.crop ?? null;
+      setAddCrop({ src, initial, target: name });
     } catch {
       setRowPhotoErr(true);
     }
@@ -270,12 +284,23 @@ function MerchantPicker({
 
   const submitOwn = () => {
     if (!addName.trim()) return;
-    onAddOwn({ name: addName, category: addCat, photo: addPhoto ?? undefined });
+    onAddOwn({ name: addName, category: addCat, photo: addPhoto ?? undefined, crop: addPhotoCrop ?? undefined });
     setAddName('');
     setAddCat('Інше');
     setAddPhoto(null);
+    setAddPhotoCrop(null);
     setAddPhotoErr(false);
     setShowAdd(false);
+  };
+
+  const finishCrop = (result: { avatar: string; crop: { x: number; y: number; size: number } }) => {
+    if (addCrop?.target) {
+      onSetPhoto(addCrop.target, result.avatar, result.crop);
+    } else {
+      setAddPhoto(result.avatar);
+      setAddPhotoCrop(result.crop);
+    }
+    setAddCrop(null);
   };
 
   const onAddPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -284,7 +309,8 @@ function MerchantPicker({
     if (!file) return;
     setAddPhotoErr(false);
     try {
-      setAddPhoto(await merchantPhotoFromFile(file));
+      const src = await merchantPhotoFromFile(file);
+      setAddCrop({ src, initial: null, target: null });
     } catch {
       setAddPhotoErr(true);
     }
@@ -534,6 +560,14 @@ function MerchantPicker({
           className="hidden"
           aria-hidden
         />
+        {addCrop && (
+          <PhotoCropSheet
+            src={addCrop.src}
+            initialCrop={addCrop.initial ?? undefined}
+            onCancel={() => setAddCrop(null)}
+            onSave={finishCrop}
+          />
+        )}
       </div>
     </div>
   );
