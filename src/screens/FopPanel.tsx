@@ -23,6 +23,7 @@ const KIND_LABEL: Record<CardKind2, string> = {
   kid: 'Дитяча',
   jar: 'Скарбничка',
   cashback: 'Кешбек',
+  usd: 'Долар',
 };
 
 const KIND_DOT: Record<CardKind2, string> = {
@@ -32,6 +33,7 @@ const KIND_DOT: Record<CardKind2, string> = {
   kid: 'bg-[#2a4894]',
   jar: 'bg-[#1e5c45]',
   cashback: 'bg-[#541d92]',
+  usd: 'bg-[#13515c]',
 };
 
 /** Швидкі операції: сума одразу зі знаком */
@@ -110,7 +112,7 @@ function OpRow({
   );
 }
 
-const ADD_KINDS: CardKind2[] = ['black', 'white', 'navy', 'cashback'];
+const ADD_KINDS: CardKind2[] = ['black', 'white', 'navy', 'cashback', 'usd'];
 const ADD_CURRENCIES: { id: 'UAH' | 'USD' | 'EUR'; label: string }[] = [
   { id: 'UAH', label: '₴ Гривня' },
   { id: 'USD', label: '$ Долар' },

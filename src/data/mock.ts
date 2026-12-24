@@ -61,6 +61,18 @@ export const CARDS: Card[] = [
     network: 'visa',
   },
   {
+    id: 'usd',
+    kind: 'usd',
+    name: 'Доларова картка',
+    number: '4874 •• 4872',
+    balance: 0,
+    currency: 'USD',
+    exp: '02/28',
+    full: '4874 9153 2260 4872',
+    cvv: '507',
+    network: 'visa',
+  },
+  {
     id: 'jar',
     kind: 'jar',
     name: 'Скарбничка «Відпустка»',

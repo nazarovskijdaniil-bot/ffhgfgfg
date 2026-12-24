@@ -63,6 +63,16 @@ const ART: Record<Card['kind'], Art> = {
     fg: '#ffffff',
     light: false,
   },
+  usd: {
+    bg: 'linear-gradient(140deg,#3c3c44 0%,#232329 50%,#0f0f13 100%)',
+    glow: [
+      'radial-gradient(120% 90% at 12% 8%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 48%)',
+      'radial-gradient(110% 80% at 88% 96%, rgba(52,199,89,0.28) 0%, rgba(52,199,89,0) 55%)',
+      'linear-gradient(125deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 38%)',
+    ].join(','),
+    fg: '#ffffff',
+    light: false,
+  },
 };
 
 /* ---------- svg parts ---------- */
@@ -320,6 +330,17 @@ const FACES: Record<Card['kind'], Face> = {
     visa: '#ffffff',
     rim: 'rgba(44,44,54,0.6)',
   },
+  usd: {
+    bg: 'linear-gradient(152deg,#3a3a42 0%,#232329 34%,#101014 76%,#0a0a0d 100%)',
+    sheen:
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 55%)',
+    word: '#ffffff',
+    bank: 'rgba(255,255,255,0.55)',
+    uni: 'rgba(255,255,255,0.35)',
+    num: '#ffffff',
+    visa: '#ffffff',
+    rim: 'rgba(52,199,89,0.9)',
+  },
 };
 
 function TileFace({ card, f }: { card: Card; f: Face }) {
@@ -340,12 +361,12 @@ function TileFace({ card, f }: { card: Card; f: Face }) {
         </div>
       </div>
 
-      {card.currency === 'EUR' && (
+      {(card.currency === 'EUR' || card.currency === 'USD') && (
         <div
           className="absolute right-[17px] top-[14px] text-[8.5px] font-bold tracking-[0.3em]"
           style={{ color: f.num, opacity: 0.55 }}
         >
-          EUR
+          {card.currency}
         </div>
       )}
 

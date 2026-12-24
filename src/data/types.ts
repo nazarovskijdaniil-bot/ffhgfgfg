@@ -6,7 +6,7 @@ export type Screen =
   | 'currency'
   | 'settings';
 
-export type CardKind = 'black' | 'white' | 'navy' | 'kid' | 'jar' | 'cashback';
+export type CardKind = 'black' | 'white' | 'navy' | 'kid' | 'jar' | 'cashback' | 'usd';
 
 export interface Card {
   id: string;

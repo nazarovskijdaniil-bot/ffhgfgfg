@@ -14,6 +14,7 @@ const ACT_IMGS: Record<string, string> = {
   transfer: 'img/mono/ic-act-transfer.webp',
   iban: 'img/mono/ic-act-iban.webp',
   euro: 'img/mono/ic-act-euro.webp',
+  dollar: 'img/mono/ic-act-dollar.webp',
   other: 'img/mono/ic-act-other.webp',
 };
 
@@ -200,6 +201,7 @@ export function HomeCards({
       'linear-gradient(180deg,#1d052d 0%,#2b0a39 6%,#360e43 10%,#441250 14%,#52175b 18%,#571a5f 25%,#541b5f 35%,#4e1b5b 45%,#3d1945 55%,#2d1632 65%,#1a121d 75%,#121212 88%)',
     cashback:
       'linear-gradient(180deg,#170748 0%,#240c58 6%,#321168 10%,#3c1778 14%,#4a1c88 18%,#541d92 25%,#581f94 35%,#5a1891 45%,#46196f 55%,#311648 65%,#1f1327 75%,#121212 88%)',
+    usd: 'linear-gradient(180deg,#0a262c 0%,#0d333b 5%,#0f3e47 9%,#114852 13%,#13515c 17%,#155964 22%,#155e6a 27%,#146166 33%,#125f60 39%,#105a57 45%,#0e504e 51%,#0d4544 57%,#0c3a3a 63%,#0b302f 69%,#0c2827 75%,#0e2322 81%,#101e1d 87%,#121212 93%)',
     jar: 'linear-gradient(180deg,#1e5c45 0%,#17513f 40%,#0f3a2e 75%,#121212 88%)',
   };
 
@@ -212,6 +214,7 @@ export function HomeCards({
       'linear-gradient(180deg,#290b45 0%,#3d1355 4%,#511d68 7%,#662579 10%,#7a2f8a 13%,#8a3998 18%,#9146a1 25%,#9550a5 32%,#af7dbf 39%,#c3a8d4 46%,#d7d2e8 52%,#e5e8f1 58%,#ffffff 66%)',
     cashback:
       'linear-gradient(180deg,#28116d 0%,#381684 4%,#461c97 7%,#5722ab 10%,#6827c1 13%,#772ccf 18%,#8235d3 25%,#8c39d6 32%,#a76ce2 39%,#bf9de7 46%,#d7ccee 52%,#e5e8f1 58%,#ffffff 66%)',
+    usd: 'linear-gradient(180deg,#0e3a42 0%,#115059 4%,#156872 8%,#1b8189 12%,#27959b 16%,#3aa7aa 22%,#5fb8b8 30%,#8ecac7 38%,#b8dcd8 46%,#d9e9e5 54%,#eff3f0 60%,#ffffff 68%)',
     jar:
       'linear-gradient(180deg,#0f3a2e 0%,#1e5c45 12%,#2f8a6a 30%,#6bb89a 46%,#a8d8c4 58%,#d9eee5 68%,#ffffff 78%)',
   };
@@ -236,19 +239,18 @@ export function HomeCards({
   };
   const bigFont = balanceStr.length > 11 ? 'text-[40px]' : 'text-[47px]';
   const hryvniaSize = balanceStr.length > 11 ? 29 : 34;
-  const actions: { key: string; label: string }[] =
+  const buyAction =
     card.currency === 'EUR'
-      ? [
-          { key: 'transfer', label: 'Переказати\nна картку' },
-          { key: 'iban', label: 'Платіж\nза IBAN' },
-          { key: 'euro', label: 'Купити\nєвро' },
-          { key: 'other', label: 'Інші\nплатежі' },
-        ]
-      : [
-          { key: 'transfer', label: 'Переказати\nна картку' },
-          { key: 'iban', label: 'Платіж\nза IBAN' },
-          { key: 'other', label: 'Інші\nплатежі' },
-        ];
+      ? { key: 'euro', label: 'Купити\nєвро' }
+      : card.currency === 'USD'
+        ? { key: 'dollar', label: 'Купити\nдолари' }
+        : null;
+  const actions: { key: string; label: string }[] = [
+    { key: 'transfer', label: 'Переказати\nна картку' },
+    { key: 'iban', label: 'Платіж\nза IBAN' },
+    ...(buyAction ? [buyAction] : []),
+    { key: 'other', label: 'Інші\nплатежі' },
+  ];
 
   return (
     <div
