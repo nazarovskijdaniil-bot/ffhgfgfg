@@ -201,15 +201,15 @@ export function HomeCards({
 
   const [swipeX, setSwipeX] = useState<number | null>(null);
 
-  /* --- pull-to-refresh: ракета піднімається з-за панелі «Операції» --- */
+  /* --- pull-to-refresh: ракета вилітає з-за панелі «Операції» і летить угору --- */
   const PTR_MAX = 132; // максимальна дистанція тягнення, px
   const PTR_THRESHOLD = 72; // поріг запуску оновлення
   const [pull, setPull] = useState(0);
-  const [ptrPhase, setPtrPhase] = useState<'idle' | 'refreshing' | 'done'>('idle');
+  const [ptrPhase, setPtrPhase] = useState<'idle' | 'launching' | 'refreshing' | 'done'>('idle');
   const ptrStart = useRef<number | null>(null);
   const ptrLast = useRef<number>(0);
   const pullRef = useRef(0);
-  const phaseRef = useRef<'idle' | 'refreshing' | 'done'>('idle');
+  const phaseRef = useRef<'idle' | 'launching' | 'refreshing' | 'done'>('idle');
   useEffect(() => {
     pullRef.current = pull;
   }, [pull]);
@@ -217,15 +217,26 @@ export function HomeCards({
     phaseRef.current = ptrPhase;
   }, [ptrPhase]);
 
+  // вібрація (если поддерживается)
+  const buzz = (pattern: number | number[]) => {
+    try {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(pattern);
+      }
+    } catch {
+      /* ignore */
+    }
+  };
+
   const onPtrStart = (e: TouchEvent) => {
-    if (phaseRef.current === 'refreshing') return;
+    if (phaseRef.current !== 'idle') return;
     if (window.scrollY > 2) return;
     ptrStart.current = e.touches[0].clientY;
     ptrLast.current = e.touches[0].clientY;
   };
 
   const onPtrMove = (e: TouchEvent) => {
-    if (ptrStart.current === null || phaseRef.current === 'refreshing') return;
+    if (ptrStart.current === null || phaseRef.current !== 'idle') return;
     const y = e.touches[0].clientY;
     const dy = y - ptrStart.current;
     ptrLast.current = dy;
@@ -241,19 +252,25 @@ export function HomeCards({
   const onPtrEnd = () => {
     if (ptrStart.current === null) return;
     ptrStart.current = null;
-    if (phaseRef.current === 'refreshing') return;
+    if (phaseRef.current !== 'idle') return;
     // рахуємо тягу напряму з останнього clientY (React може не встигнути відрендерити pull)
     const rawDy = Math.max(0, ptrLast.current - 6);
     const p = Math.min(PTR_MAX, rawDy * 0.55);
     setPull(0);
     if (p < PTR_THRESHOLD) return;
-    setPtrPhase('refreshing');
-    const minSpin = new Promise((r) => setTimeout(r, 900));
-    Promise.all([fetchRates(true), minSpin]).then(([next]) => {
-      if (next) setRates(next);
-      setPtrPhase('done');
-      setTimeout(() => setPtrPhase('idle'), 700);
-    });
+    // вібрація при запуску
+    buzz(24);
+    setPtrPhase('launching');
+    // ракета летить угору 360мс, потім спіннер + оновлення
+    setTimeout(() => {
+      setPtrPhase('refreshing');
+      const minSpin = new Promise((r) => setTimeout(r, 800));
+      Promise.all([fetchRates(true), minSpin]).then(([next]) => {
+        if (next) setRates(next);
+        setPtrPhase('done');
+        setTimeout(() => setPtrPhase('idle'), 550);
+      });
+    }, 360);
   };
 
   useEffect(() => {
@@ -358,21 +375,16 @@ export function HomeCards({
       )}
       <div className="relative mx-auto w-full max-w-[430px] pb-[138.5px]">
         {/* спінер оновлення згори (після pull-to-refresh) */}
-        <div
-          className="pointer-events-none absolute left-1/2 top-[calc(96px+var(--safe-top))] z-[3] -translate-x-1/2"
-          style={{
-            opacity: ptrPhase === 'refreshing' ? 1 : 0,
-            transform: `translateX(-50%) translateY(${ptrPhase === 'refreshing' ? 0 : -14}px)`,
-            transition: 'opacity 180ms ease-out, transform 180ms ease-out',
-          }}
-        >
-          <img
-            src="img/mono/pull-spin.png"
-            alt=""
-            draggable={false}
-            className={`w-[34px] h-[34px] object-contain ${ptrPhase === 'refreshing' ? 'animate-spin' : ''}`}
-          />
-        </div>
+        {ptrPhase === 'refreshing' && (
+          <div className="pointer-events-none absolute left-1/2 top-[calc(96px+var(--safe-top))] z-[3] -translate-x-1/2">
+            <img
+              src="img/mono/pull-spin.png"
+              alt=""
+              draggable={false}
+              className="w-[34px] h-[34px] object-contain animate-spin"
+            />
+          </div>
+        )}
         <HomeHeader
           onProfile={() => setProfileOpen(true)}
           onTelegram={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
@@ -474,7 +486,10 @@ export function HomeCards({
           {actions.map((a) => (
             <button
               key={a.key}
-              onClick={() => toast('🙂', 'Демо: платіж недоступний')}
+              onClick={() => {
+                buzz(14);
+                toast('🙂', 'Демо: платіж недоступний');
+              }}
               className="flex flex-col items-center gap-3 active:scale-[0.95] transition-transform"
             >
               <img
@@ -494,19 +509,25 @@ export function HomeCards({
           ))}
         </div>
 
-        {/* pull-to-refresh: ракета виринає з-за панелі «Операції» */}
-        {(pull > 0 || ptrPhase !== 'idle') && (
+        {/* pull-to-refresh: ракета вилітає з-за панелі «Операції» угору */}
+        {(pull > 0 || ptrPhase === 'launching') && (
           <div
-            className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2"
+            className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
             style={{
+              // стоїть одразу за панеллю «Операції» (верх панелі ≈ 214px над низом сторінки)
               bottom: 'calc(138.5px + var(--safe-bottom) + 214px)',
               width: 96,
               height: 124,
-              opacity: ptrPhase === 'idle' ? Math.min(1, pull / 40) : 1,
+              opacity: Math.min(1, pull / 40),
               transform: `translateX(-50%) translateY(${
-                ptrPhase === 'refreshing' ? 0 : (1 - Math.min(1, pull / PTR_MAX)) * 74
-              }px) scale(${ptrPhase === 'refreshing' ? 0.94 : 0.9 + 0.1 * Math.min(1, pull / PTR_MAX)})`,
-              transition: ptrPhase !== 'idle' ? 'transform 160ms ease-out, opacity 160ms ease-out' : 'none',
+                ptrPhase === 'launching'
+                  ? -150
+                  : (1 - Math.min(1, pull / PTR_MAX)) * 74
+              }px) scale(${ptrPhase === 'launching' ? 0.9 : 0.9 + 0.1 * Math.min(1, pull / PTR_MAX)})`,
+              transition:
+                ptrPhase === 'launching'
+                  ? 'transform 360ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 360ms ease-in'
+                  : 'none',
             }}
           >
             <img
@@ -519,7 +540,7 @@ export function HomeCards({
         )}
 
         {/* ── операции ── */}
-        <div className={`mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
+        <div className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
             <span className={`text-[17px] font-bold leading-[20px] ${th.text}`}>
               Операції
@@ -546,14 +567,15 @@ export function HomeCards({
               items.map((tx, i) => (
                 <button
                   key={tx.id}
-                  onClick={() =>
+                  onClick={() => {
+                    buzz(10);
                     toast(
                       tx.declined ? '⚠️' : tx.emoji,
                       tx.declined
                         ? `${tx.merchant} — відхилено: недостатньо коштів (демо)`
                         : `${tx.merchant} · ${tx.category} — демо-операція`,
-                    )
-                  }
+                    );
+                  }}
                   className="w-full h-[74px] flex items-start pl-[16px] pr-[17px] text-left active:opacity-70"
                 >
                   <span
@@ -690,7 +712,10 @@ export function HomeCards({
 
           <div className={`mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] ${th.tile}`}>
             <button
-              onClick={() => toast('💵', `Долар: ${ratePair(rates.usd)} ₴`)}
+              onClick={() => {
+                buzz(10);
+                toast('💵', `Долар: ${ratePair(rates.usd)} ₴`);
+              }}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
@@ -707,7 +732,10 @@ export function HomeCards({
               </span>
             </button>
             <button
-              onClick={() => toast('💶', `Євро: ${ratePair(rates.eur)} ₴`)}
+              onClick={() => {
+                buzz(10);
+                toast('💶', `Євро: ${ratePair(rates.eur)} ₴`);
+              }}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
