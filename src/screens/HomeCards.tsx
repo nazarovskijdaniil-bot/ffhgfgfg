@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TXS, USER, MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
@@ -93,6 +93,49 @@ function loadRates(): { rates: Rates; ts: number } {
   return { rates: FALLBACK_RATES, ts: 0 };
 }
 
+function saveRates(next: Rates) {
+  try {
+    localStorage.setItem(RATES_KEY, JSON.stringify({ ...next, ts: Date.now() }));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Загружает курсы; force — игнорировать TTL/лимит (для pull-to-refresh) */
+function fetchRates(force = false): Promise<Rates | null> {
+  const now = Date.now();
+  if (!force && (now - loadRates().ts < RATES_TTL || now - lastRatesAttempt < RATES_RETRY)) {
+    return Promise.resolve(null);
+  }
+  lastRatesAttempt = now;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  return fetch('https://api.monobank.ua/bank/currency', { signal: ctrl.signal })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((data: unknown) => {
+      if (!Array.isArray(data)) return null;
+      const pick = (code: number): { buy: number; sell: number } | null => {
+        const row = (data as Array<Record<string, unknown>>).find(
+          (x) => x && x.currencyCodeA === code && x.currencyCodeB === 980,
+        );
+        const buy = row?.rateBuy;
+        const sell = row?.rateSell;
+        return typeof buy === 'number' && typeof sell === 'number' && buy > 0 && sell > 0
+          ? { buy, sell }
+          : null;
+      };
+      const usd = pick(840);
+      const eur = pick(978);
+      if (!usd && !eur) return null;
+      const prev = loadRates().rates;
+      const next: Rates = { usd: usd ?? prev.usd, eur: eur ?? prev.eur };
+      saveRates(next);
+      return next;
+    })
+    .catch(() => null)
+    .finally(() => clearTimeout(timer));
+}
+
 function ratePair(r: { buy: number; sell: number }): string {
   return `${r.buy.toFixed(2)} / ${r.sell.toFixed(2)}`;
 }
@@ -116,39 +159,13 @@ export function HomeCards({
 
   // актуальні курси USD/EUR → UAH з публічного API monobank
   useEffect(() => {
-    const now = Date.now();
-    if (now - loadRates().ts < RATES_TTL || now - lastRatesAttempt < RATES_RETRY) return;
-    lastRatesAttempt = now;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8000);
-    fetch('https://api.monobank.ua/bank/currency', { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((data: unknown) => {
-        if (!Array.isArray(data)) return;
-        const pick = (code: number): { buy: number; sell: number } | null => {
-          const row = (data as Array<Record<string, unknown>>).find(
-            (x) => x && x.currencyCodeA === code && x.currencyCodeB === 980,
-          );
-          const buy = row?.rateBuy;
-          const sell = row?.rateSell;
-          return typeof buy === 'number' && typeof sell === 'number' && buy > 0 && sell > 0
-            ? { buy, sell }
-            : null;
-        };
-        const usd = pick(840);
-        const eur = pick(978);
-        if (!usd && !eur) return;
-        const prev = loadRates().rates;
-        const next: Rates = { usd: usd ?? prev.usd, eur: eur ?? prev.eur };
-        try {
-          localStorage.setItem(RATES_KEY, JSON.stringify({ ...next, ts: Date.now() }));
-        } catch {
-          /* ignore */
-        }
-        setRates(next);
-      })
-      .catch(() => undefined)
-      .finally(() => clearTimeout(timer));
+    let alive = true;
+    fetchRates().then((next) => {
+      if (alive && next) setRates(next);
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const ordered = useMemo(
@@ -183,6 +200,75 @@ export function HomeCards({
   }, [allOpen]);
 
   const [swipeX, setSwipeX] = useState<number | null>(null);
+
+  /* --- pull-to-refresh: ракета піднімається з-за панелі «Операції» --- */
+  const PTR_MAX = 132; // максимальна дистанція тягнення, px
+  const PTR_THRESHOLD = 72; // поріг запуску оновлення
+  const [pull, setPull] = useState(0);
+  const [ptrPhase, setPtrPhase] = useState<'idle' | 'refreshing' | 'done'>('idle');
+  const ptrStart = useRef<number | null>(null);
+  const ptrLast = useRef<number>(0);
+  const pullRef = useRef(0);
+  const phaseRef = useRef<'idle' | 'refreshing' | 'done'>('idle');
+  useEffect(() => {
+    pullRef.current = pull;
+  }, [pull]);
+  useEffect(() => {
+    phaseRef.current = ptrPhase;
+  }, [ptrPhase]);
+
+  const onPtrStart = (e: TouchEvent) => {
+    if (phaseRef.current === 'refreshing') return;
+    if (window.scrollY > 2) return;
+    ptrStart.current = e.touches[0].clientY;
+    ptrLast.current = e.touches[0].clientY;
+  };
+
+  const onPtrMove = (e: TouchEvent) => {
+    if (ptrStart.current === null || phaseRef.current === 'refreshing') return;
+    const y = e.touches[0].clientY;
+    const dy = y - ptrStart.current;
+    ptrLast.current = dy;
+    if (dy <= 0 || window.scrollY > 2) {
+      if (pullRef.current !== 0) setPull(0);
+      return;
+    }
+    // демпфування: перші 6px вільні, далі 0.55
+    const damped = Math.max(0, (dy - 6) * 0.55);
+    setPull(Math.min(PTR_MAX, damped));
+  };
+
+  const onPtrEnd = () => {
+    if (ptrStart.current === null) return;
+    ptrStart.current = null;
+    if (phaseRef.current === 'refreshing') return;
+    // рахуємо тягу напряму з останнього clientY (React може не встигнути відрендерити pull)
+    const rawDy = Math.max(0, ptrLast.current - 6);
+    const p = Math.min(PTR_MAX, rawDy * 0.55);
+    setPull(0);
+    if (p < PTR_THRESHOLD) return;
+    setPtrPhase('refreshing');
+    const minSpin = new Promise((r) => setTimeout(r, 900));
+    Promise.all([fetchRates(true), minSpin]).then(([next]) => {
+      if (next) setRates(next);
+      setPtrPhase('done');
+      setTimeout(() => setPtrPhase('idle'), 700);
+    });
+  };
+
+  useEffect(() => {
+    window.addEventListener('touchstart', onPtrStart, { passive: true });
+    window.addEventListener('touchmove', onPtrMove, { passive: true });
+    window.addEventListener('touchend', onPtrEnd, { passive: true });
+    window.addEventListener('touchcancel', onPtrEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onPtrStart);
+      window.removeEventListener('touchmove', onPtrMove);
+      window.removeEventListener('touchend', onPtrEnd);
+      window.removeEventListener('touchcancel', onPtrEnd);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!card) {
     // не може статись: ФОП-панель не дає сховати всі картки
@@ -271,6 +357,22 @@ export function HomeCards({
         />
       )}
       <div className="relative mx-auto w-full max-w-[430px] pb-[138.5px]">
+        {/* спінер оновлення згори (після pull-to-refresh) */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-[calc(96px+var(--safe-top))] z-[3] -translate-x-1/2"
+          style={{
+            opacity: ptrPhase === 'refreshing' ? 1 : 0,
+            transform: `translateX(-50%) translateY(${ptrPhase === 'refreshing' ? 0 : -14}px)`,
+            transition: 'opacity 180ms ease-out, transform 180ms ease-out',
+          }}
+        >
+          <img
+            src="img/mono/pull-spin.png"
+            alt=""
+            draggable={false}
+            className={`w-[34px] h-[34px] object-contain ${ptrPhase === 'refreshing' ? 'animate-spin' : ''}`}
+          />
+        </div>
         <HomeHeader
           onProfile={() => setProfileOpen(true)}
           onTelegram={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
@@ -391,6 +493,30 @@ export function HomeCards({
             </button>
           ))}
         </div>
+
+        {/* pull-to-refresh: ракета виринає з-за панелі «Операції» */}
+        {(pull > 0 || ptrPhase !== 'idle') && (
+          <div
+            className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2"
+            style={{
+              bottom: 'calc(138.5px + var(--safe-bottom) + 214px)',
+              width: 96,
+              height: 124,
+              opacity: ptrPhase === 'idle' ? Math.min(1, pull / 40) : 1,
+              transform: `translateX(-50%) translateY(${
+                ptrPhase === 'refreshing' ? 0 : (1 - Math.min(1, pull / PTR_MAX)) * 74
+              }px) scale(${ptrPhase === 'refreshing' ? 0.94 : 0.9 + 0.1 * Math.min(1, pull / PTR_MAX)})`,
+              transition: ptrPhase !== 'idle' ? 'transform 160ms ease-out, opacity 160ms ease-out' : 'none',
+            }}
+          >
+            <img
+              src="img/mono/pull-rocket.png"
+              alt=""
+              draggable={false}
+              className="h-full w-full object-contain"
+            />
+          </div>
+        )}
 
         {/* ── операции ── */}
         <div className={`mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
