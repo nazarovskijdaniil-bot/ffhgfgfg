@@ -32,10 +32,10 @@ const ART: Record<Card['kind'], Art> = {
     light: true,
   },
   navy: {
-    bg: '#0c1526',
+    bg: '#0d0d11',
     glow: [
-      'radial-gradient(120% 90% at 10% 10%, rgba(64,120,255,0.45) 0%, rgba(64,120,255,0) 48%)',
-      'radial-gradient(110% 90% at 90% 95%, rgba(20,60,130,0.6) 0%, rgba(20,60,130,0) 55%)',
+      'radial-gradient(120% 90% at 10% 10%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 48%)',
+      'radial-gradient(110% 90% at 90% 95%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 55%)',
       'linear-gradient(125deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 40%)',
     ].join(','),
     fg: '#ffffff',
@@ -277,9 +277,9 @@ const FACES: Record<Card['kind'], Face> = {
     rim: 'rgba(43,44,52,0.22)',
   },
   navy: {
-    bg: 'linear-gradient(152deg,#26385f 0%,#17273f 46%,#0d1727 100%)',
+    bg: 'linear-gradient(152deg,#232329 0%,#16161c 46%,#0c0c10 100%)',
     sheen:
-      'radial-gradient(100% 100% at 16% 0%, rgba(130,175,255,0.2) 0%, rgba(130,175,255,0) 55%)',
+      'radial-gradient(100% 100% at 16% 0%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 55%)',
     word: '#ffffff',
     bank: 'rgba(255,255,255,0.55)',
     uni: 'rgba(255,255,255,0.35)',
