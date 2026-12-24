@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TXS, USER, MERCHANT_LOGO } from '../data/mock';
+import { TXS, USER, MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
 import { useToast, type Screen } from '../state';
@@ -431,12 +431,14 @@ export function HomeCards({
                   className="w-full h-[74px] flex items-start pl-[16px] pr-[17px] text-left active:opacity-70"
                 >
                   <span
-                    className={`w-[44px] h-[44px] rounded-full grid place-items-center shrink-0 ${
+                    className={`w-[44px] h-[44px] rounded-full grid place-items-center shrink-0 overflow-hidden ${
                       MERCHANT_LOGO[tx.merchant]
                         ? `bg-white ${dark ? '' : 'ring-1 ring-black/[0.06]'}`
-                        : dark
-                          ? 'bg-white/10 text-white'
-                          : 'bg-[#eef0f5] text-[#16181d]'
+                        : MERCHANT_GLYPH[tx.merchant]
+                          ? 'bg-black'
+                          : dark
+                            ? 'bg-white/10 text-white'
+                            : 'bg-[#eef0f5] text-[#16181d]'
                     }`}
                   >
                     {MERCHANT_LOGO[tx.merchant] ? (
@@ -445,6 +447,13 @@ export function HomeCards({
                         alt=""
                         draggable={false}
                         className="w-7 object-contain"
+                      />
+                    ) : MERCHANT_GLYPH[tx.merchant] ? (
+                      <img
+                        src={MERCHANT_GLYPH[tx.merchant]}
+                        alt=""
+                        draggable={false}
+                        className="w-full h-full object-contain"
                       />
                     ) : tx.merchant === 'OpenAI' ? (
                       <Icon name="openai" size={27} />

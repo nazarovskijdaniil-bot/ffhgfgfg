@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Tx } from '../data/types';
-import { MERCHANT_LOGO } from '../data/mock';
+import { MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import { dayLabel, fmtSigned, timeHM } from '../lib/format';
 import { useToast } from '../state';
 import { Icon, type IconName } from './Icon';
@@ -79,13 +79,15 @@ export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
       }`}
     >
       <span
-        className={`${big ? 'w-12 h-12' : 'w-11 h-11'} rounded-full grid place-items-center shrink-0`}
+        className={`${big ? 'w-12 h-12' : 'w-11 h-11'} rounded-full grid place-items-center shrink-0 overflow-hidden`}
         style={
           MERCHANT_LOGO[tx.merchant]
             ? { background: '#ffffff', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }
-            : variant === 'card'
-              ? { backgroundColor: `${color}24`, boxShadow: `inset 0 0 0 1px ${color}33` }
-              : { backgroundColor: `${color}1f` }
+            : MERCHANT_GLYPH[tx.merchant]
+              ? { background: '#000000' }
+              : variant === 'card'
+                ? { backgroundColor: `${color}24`, boxShadow: `inset 0 0 0 1px ${color}33` }
+                : { backgroundColor: `${color}1f` }
         }
       >
         {(() => {
@@ -97,6 +99,16 @@ export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
                 alt=""
                 draggable={false}
                 className={big ? 'w-8 object-contain' : 'w-7 object-contain'}
+              />
+            );
+          const glyph = MERCHANT_GLYPH[tx.merchant];
+          if (glyph)
+            return (
+              <img
+                src={glyph}
+                alt=""
+                draggable={false}
+                className="w-full h-full object-contain"
               />
             );
           const brand = BRAND[tx.merchant];
