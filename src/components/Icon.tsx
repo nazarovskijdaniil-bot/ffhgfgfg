@@ -72,7 +72,9 @@ export type IconName =
   | 'docFill'
   | 'personFill'
   | 'cameraFill'
-  | 'imageFill';
+  | 'imageFill'
+  | 'calendar'
+  | 'arrowsH';
 
 const P: Record<IconName, ReactElement> = {
   home: (
@@ -585,6 +587,13 @@ const P: Record<IconName, ReactElement> = {
       <path d="M5.5 17.5l4.4-4.6a1.4 1.4 0 0 1 2 0l1.6 1.6 2.1-2.1a1.4 1.4 0 0 1 2 0l2.9 2.9v1.3a2 2 0 0 1-2 2H5.5z" fill="#1c1c22" stroke="none" />
     </>
   ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+      <path d="M8 3v4M16 3v4M3.5 10h17" />
+    </>
+  ),
+  arrowsH: <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16" />,
 };
 
 export function Icon({

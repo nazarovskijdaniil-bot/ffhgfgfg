@@ -344,9 +344,15 @@ export function BankProvider({ children }: { children: ReactNode }) {
         id: `op${Date.now()}${Math.floor(Math.random() * 10_000)}`,
         date: op.date ?? new Date().toISOString(),
       };
+      // системні назви (перекази/поповнення) не додаємо у «свої магазини»
+      const isSystem =
+        /^Переказ/.test(full.merchant) ||
+        full.merchant === 'Поповнення картки' ||
+        full.merchant === 'Операція ФОП';
       // свій магазин: якщо назви ще немає в популярних і в своїх — додаємо в список
       const name = full.merchant.trim();
       const known =
+        isSystem ||
         UA_MERCHANTS.some((m) => m.name.toLowerCase() === name.toLowerCase()) ||
         s.merchants.some((m) => m.name.toLowerCase() === name.toLowerCase());
       const merchants =

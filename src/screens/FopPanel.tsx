@@ -97,6 +97,60 @@ function parseAmount(raw: string, max: number): number | null {
   return n;
 }
 
+/* --- дата операції: '' = зараз --- */
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const toLocalInput = (d: Date) =>
+  `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+const fromLocalInput = (v: string) => new Date(v).toISOString();
+
+const dateLabel = (v: string) =>
+  v ? `${dayLabel(new Date(v).toISOString())} ${timeHM(new Date(v).toISOString())}` : 'Зараз';
+
+/** Рядок вибору дати операції: зараз або довільна дата/час */
+function DateRow({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="mt-2 w-full h-12 rounded-[16px] bg-white/10 flex items-center gap-3 px-4 text-left active:opacity-80 transition-opacity"
+      >
+        <Icon name="calendar" size={18} className="text-white/55 shrink-0" />
+        <span className={`flex-1 text-[15.5px] ${value ? 'text-white font-[500]' : 'text-white/60'}`}>
+          Дата: {dateLabel(value)}
+        </span>
+        {value && (
+          <span
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange('');
+              setOpen(false);
+            }}
+            className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[12px] text-white/70 active:opacity-70"
+          >
+            Зараз
+          </span>
+        )}
+        <Icon name={open ? 'chevronDown' : 'chevron'} size={14} className="text-white/35 shrink-0" />
+      </button>
+      {open && (
+        <input
+          type="datetime-local"
+          value={value ? toLocalInput(new Date(value)) : ''}
+          onChange={(e) => {
+            if (!e.target.value) return;
+            onChange(fromLocalInput(e.target.value));
+          }}
+          className="mt-2 w-full h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[15.5px] text-white [color-scheme:dark]"
+          style={{ colorScheme: 'dark' }}
+        />
+      )}
+    </div>
+  );
+}
+
 function OpRow({
   op,
   symbol,
@@ -601,6 +655,14 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const [opPositive, setOpPositive] = useState(false);
   const [opMerchant, setOpMerchant] = useState('');
   const [opCategory, setOpCategory] = useState('Інше');
+  const [opDate, setOpDate] = useState('');
+  const [showQuickDate, setShowQuickDate] = useState(false);
+  const [trTo, setTrTo] = useState('');
+  const [trAmount, setTrAmount] = useState('');
+  const [trDate, setTrDate] = useState('');
+  const [topAmount, setTopAmount] = useState('');
+  const [topFrom, setTopFrom] = useState('');
+  const [topDate, setTopDate] = useState('');
   const [pickOpen, setPickOpen] = useState(false);
   const [flash, setFlash] = useState('');
   const [resetArmed, setResetArmed] = useState(false);
@@ -665,8 +727,69 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
       merchant: q.merchant,
       category: q.category,
       amount: q.amount,
+      date: opDate || undefined,
     });
-    setFlash(`${q.label}: ${q.amount > 0 ? '+' : ''}${q.amount} ${s}`);
+    setFlash(
+      `${q.label}: ${q.amount > 0 ? '+' : ''}${q.amount} ${s}${opDate ? ` · ${dateLabel(opDate)}` : ''}`,
+    );
+  };
+
+  const doTransfer = () => {
+    const target = cardsOrdered.find((c) => c.id === trTo);
+    if (!target) {
+      setFlash('Оберіть картку отримувача');
+      return;
+    }
+    if (target.id === card.id) {
+      setFlash('Оберіть іншу картку отримувача');
+      return;
+    }
+    const a = parseAmount(trAmount, 999_999_999);
+    if (a === null) {
+      setFlash('Введіть суму переказу від 0.01');
+      return;
+    }
+    const date = trDate || undefined;
+    addOp({
+      cardId: card.id,
+      emoji: '💸',
+      merchant: `Переказ на картку «${customIds.includes(target.id) ? target.name : KIND_LABEL[target.kind]}»`,
+      category: 'Переказ',
+      amount: -a,
+      date,
+    });
+    addOp({
+      cardId: target.id,
+      emoji: '💰',
+      merchant: `Переказ з картки «${customIds.includes(card.id) ? card.name : KIND_LABEL[card.kind]}»`,
+      category: 'Переказ',
+      amount: a,
+      date,
+    });
+    setTrAmount('');
+    setTrDate('');
+    setFlash(`↔️ Переказ ${fmtDot(a, '').trim()} ${s}${date ? ` · ${dateLabel(date)}` : ''} ✓`);
+  };
+
+  const doTopUp = () => {
+    const a = parseAmount(topAmount, 999_999_999);
+    if (a === null) {
+      setFlash('Введіть суму поповнення від 0.01');
+      return;
+    }
+    const date = topDate || undefined;
+    addOp({
+      cardId: card.id,
+      emoji: '⬆️',
+      merchant: topFrom.trim().slice(0, 60) || 'Поповнення картки',
+      category: 'Поповнення',
+      amount: a,
+      date,
+    });
+    setTopAmount('');
+    setTopFrom('');
+    setTopDate('');
+    setFlash(`⬆️ Поповнення +${fmtDot(a, '').trim()} ${s}${date ? ` · ${dateLabel(date)}` : ''} ✓`);
   };
 
   const pickMerchant = (m: MerchantOption) => {
@@ -698,10 +821,14 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
       merchant: name || (opPositive ? 'Поповнення картки' : 'Операція ФОП'),
       category: opCategory || (opPositive ? 'Поповнення' : 'Інше'),
       amount,
+      date: opDate || undefined,
     });
     setOpMerchant('');
     setOpAmount('');
-    setFlash(`${emoji} ${fmtDot(amount, '').trim()} ${s} — операцію додано`);
+    setOpDate('');
+    setFlash(
+      `${emoji} ${fmtDot(amount, '').trim()} ${s} — операцію додано${opDate ? ` · ${dateLabel(opDate)}` : ''}`,
+    );
   };
 
   const createCard = () => {
@@ -860,7 +987,21 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
 
         {/* швидкі операції */}
         <div className="mx-4 mt-4">
-          <div className="text-[15px] font-[600] text-white">Швидкі операції</div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-[15px] font-[600] text-white">Швидкі операції</div>
+            <button
+              onClick={() => setShowQuickDate((v) => !v)}
+              className={`flex items-center gap-1.5 h-8 rounded-full px-3 text-[12.5px] transition-colors ${
+                opDate ? 'bg-white text-[#101010] font-[600]' : 'bg-white/10 text-white/60'
+              }`}
+            >
+              <Icon name="calendar" size={13} />
+              {opDate ? dateLabel(opDate) : 'Дата'}
+            </button>
+          </div>
+          {showQuickDate && (
+            <DateRow value={opDate} onChange={setOpDate} />
+          )}
           <div className="mt-2 grid grid-cols-3 gap-2">
             {QUICK.map((q) => {
               return (
@@ -979,12 +1120,103 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
               </button>
             ))}
           </div>
+          <DateRow value={opDate} onChange={setOpDate} />
           <button
             onClick={addCustom}
             disabled={parsedOp === null}
             className="mt-3 w-full h-12 rounded-full bg-white text-[15px] font-[600] text-[#101010] active:opacity-80 transition-opacity disabled:opacity-35"
           >
             Додати операцію
+          </button>
+        </div>
+
+        {/* переказ між власними картками */}
+        <div className="mx-4 mt-4 rounded-[22px] bg-white/[0.07] px-5 pt-4 pb-[18px]">
+          <div className="flex items-center gap-2">
+            <Icon name="arrowsH" size={16} className="text-white/55" />
+            <div className="text-[15px] font-[600] text-white">Переказ між картками</div>
+          </div>
+          <div className="mt-3 text-[12.5px] text-white/45">Картка отримувача</div>
+          <div className="mt-1.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            {cardsOrdered
+              .filter((c) => c.id !== card.id)
+              .map((c) => {
+                const on = trTo === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setTrTo(c.id)}
+                    className={`shrink-0 h-8 rounded-full px-3 flex items-center gap-1.5 text-[13px] transition-all ${
+                      on
+                        ? 'bg-white text-[#101010] font-[600]'
+                        : 'bg-white/10 text-white/75 active:opacity-70'
+                    }`}
+                  >
+                    <span className={`w-2 h-2 rounded-full ${KIND_DOT[c.kind]}`} />
+                    {customIds.includes(c.id) ? c.name : KIND_LABEL[c.kind]}
+                    <span className="opacity-55">
+                      {curSymbol(c.currency)}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+          <div className="mt-2 flex items-center rounded-[16px] bg-white/10 h-12 px-4">
+            <input
+              inputMode="decimal"
+              placeholder="Сума переказу"
+              value={trAmount}
+              onChange={(e) => setTrAmount(e.target.value.replace(/[^\d.,]/g, ''))}
+              className="flex-1 bg-transparent outline-none text-[17px] text-white placeholder:text-white/35"
+            />
+            <span className="text-[15px] text-white/45 ml-2">{s}</span>
+          </div>
+          {trAmount.trim() !== '' && parseAmount(trAmount, 999_999_999) === null && (
+            <div className="mt-2 text-[12.5px] text-[#fb5a60]">Сума від 0.01 до 999 999 999</div>
+          )}
+          <DateRow value={trDate} onChange={setTrDate} />
+          <button
+            onClick={doTransfer}
+            className="mt-3 w-full h-12 rounded-full bg-white text-[15px] font-[600] text-[#101010] active:opacity-80 transition-opacity"
+          >
+            Переказати
+          </button>
+        </div>
+
+        {/* поповнення */}
+        <div className="mx-4 mt-4 rounded-[22px] bg-white/[0.07] px-5 pt-4 pb-[18px]">
+          <div className="flex items-center gap-2">
+            <Icon name="plus" size={16} className="text-[#3ed071]" />
+            <div className="text-[15px] font-[600] text-white">Поповнення</div>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex-1 flex items-center rounded-[16px] bg-white/10 h-12 px-4">
+              <input
+                inputMode="decimal"
+                placeholder="Сума поповнення"
+                value={topAmount}
+                onChange={(e) => setTopAmount(e.target.value.replace(/[^\d.,]/g, ''))}
+                className="flex-1 bg-transparent outline-none text-[17px] text-white placeholder:text-white/35"
+              />
+              <span className="text-[15px] text-white/45 ml-2">{s}</span>
+            </div>
+          </div>
+          {topAmount.trim() !== '' && parseAmount(topAmount, 999_999_999) === null && (
+            <div className="mt-2 text-[12.5px] text-[#fb5a60]">Сума від 0.01 до 999 999 999</div>
+          )}
+          <input
+            placeholder="Від кого (необов'язково)"
+            value={topFrom}
+            onChange={(e) => setTopFrom(e.target.value)}
+            maxLength={60}
+            className="mt-2 w-full h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
+          />
+          <DateRow value={topDate} onChange={setTopDate} />
+          <button
+            onClick={doTopUp}
+            className="mt-3 w-full h-12 rounded-full bg-white text-[15px] font-[600] text-[#101010] active:opacity-80 transition-opacity"
+          >
+            Поповнити
           </button>
         </div>
 
