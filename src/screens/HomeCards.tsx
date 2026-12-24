@@ -199,9 +199,14 @@ export function HomeCards({
         <div className="mt-[118px] flex items-center justify-center gap-3 px-4">
           <button
             onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
-            className="w-8 h-8 rounded-full bg-white/25 grid place-items-center text-white active:scale-95 transition-transform shrink-0"
+            className="w-8 h-8 rounded-full grid place-items-center active:scale-95 transition-transform shrink-0"
           >
-            <Icon name="plus" size={14} />
+            <img
+              src="img/mono/ic-add.webp"
+              alt=""
+              draggable={false}
+              className="w-8 h-8 object-contain"
+            />
           </button>
           <span className={`font-balance font-[700] text-white leading-none whitespace-nowrap ${bigFont}`}>
             {balanceNum}
