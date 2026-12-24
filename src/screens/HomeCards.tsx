@@ -556,13 +556,12 @@ export function HomeCards({
               onClick={() => toast('💵', `Долар: ${ratePair(rates.usd)} ₴`)}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
-              <img
-                src="img/mono/flag-us.webp"
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
-              />
+              <span
+                aria-hidden
+                className="grid h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] place-items-center text-[clamp(26px,6.98vw,30px)] leading-none shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px] max-[340px]:text-[24px]"
+              >
+                🇺🇸
+              </span>
               <span className="flex min-w-0 flex-col justify-center">
                 <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Долар</span>
                 <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
@@ -574,13 +573,12 @@ export function HomeCards({
               onClick={() => toast('💶', `Євро: ${ratePair(rates.eur)} ₴`)}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
-              <img
-                src="img/mono/flag-eu.webp"
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] rounded-full shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px]"
-              />
+              <span
+                aria-hidden
+                className="grid h-[clamp(28px,7.44vw,32px)] w-[clamp(28px,7.44vw,32px)] place-items-center text-[clamp(26px,6.98vw,30px)] leading-none shrink-0 max-[340px]:h-[26px] max-[340px]:w-[26px] max-[340px]:text-[24px]"
+              >
+                🇪🇺
+              </span>
               <span className="flex min-w-0 flex-col justify-center">
                 <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Євро</span>
                 <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
