@@ -40,17 +40,17 @@ const KIND_DOT: Record<CardKind2, string> = {
 const QUICK: {
   key: string;
   label: string;
-  emoji: string;
+  icon: string;
   merchant: string;
   category: string;
   amount: number;
 }[] = [
-  { key: 'coffee', label: 'Кава', emoji: '☕', merchant: 'Aroma Kava', category: 'Кафе', amount: -86 },
-  { key: 'shop', label: 'Магазин', emoji: '🛒', merchant: 'Сільпо', category: 'Продукти', amount: -1247.3 },
-  { key: 'taxi', label: 'Таксі', emoji: '🚕', merchant: 'Uklon', category: 'Таксі', amount: -214.5 },
-  { key: 'salary', label: 'Зарплата', emoji: '💰', merchant: 'Зарплата, ТОВ «Ромашка»', category: 'Надходження', amount: 42500 },
-  { key: 'gift', label: 'Переказ', emoji: '💌', merchant: 'Переказ від Ірина', category: 'Переказ', amount: 1500 },
-  { key: 'topup', label: 'Поповнення', emoji: '⬆️', merchant: 'Поповнення картки', category: 'Поповнення', amount: 3000 },
+  { key: 'coffee', label: 'Кава', icon: 'img/mono/ic-q-coffee.webp', merchant: 'Aroma Kava', category: 'Кафе', amount: -86 },
+  { key: 'shop', label: 'Магазин', icon: 'img/mono/ic-q-shop.webp', merchant: 'Сільпо', category: 'Продукти', amount: -1247.3 },
+  { key: 'taxi', label: 'Таксі', icon: 'img/mono/ic-q-taxi.webp', merchant: 'Uklon', category: 'Таксі', amount: -214.5 },
+  { key: 'salary', label: 'Зарплата', icon: 'img/mono/ic-q-salary.webp', merchant: 'Зарплата, ТОВ «Ромашка»', category: 'Надходження', amount: 42500 },
+  { key: 'gift', label: 'Переказ', icon: 'img/mono/ic-q-gift.webp', merchant: 'Переказ від Ірина', category: 'Переказ', amount: 1500 },
+  { key: 'topup', label: 'Поповнення', icon: 'img/mono/ic-q-topup.webp', merchant: 'Поповнення картки', category: 'Поповнення', amount: 3000 },
 ];
 
 /** парсер «1234,56» → number | null */
@@ -112,7 +112,7 @@ function OpRow({
   );
 }
 
-const ADD_KINDS: CardKind2[] = ['black', 'white', 'navy', 'cashback', 'usd'];
+const ADD_KINDS: CardKind2[] = ['black', 'white', 'navy', 'usd'];
 const ADD_CURRENCIES: { id: 'UAH' | 'USD' | 'EUR'; label: string }[] = [
   { id: 'UAH', label: '₴ Гривня' },
   { id: 'USD', label: '$ Долар' },
@@ -461,12 +461,12 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const applyQuick = (q: (typeof QUICK)[number]) => {
     addOp({
       cardId: card.id,
-      emoji: q.emoji,
+      emoji: q.key === 'salary' ? '💰' : q.key === 'gift' ? '💌' : q.key === 'topup' ? '⬆️' : q.key === 'shop' ? '🛒' : q.key === 'taxi' ? '🚕' : '☕',
       merchant: q.merchant,
       category: q.category,
       amount: q.amount,
     });
-    setFlash(`${q.emoji} ${q.label}: ${q.amount > 0 ? '+' : ''}${q.amount} ${s}`);
+    setFlash(`${q.label}: ${q.amount > 0 ? '+' : ''}${q.amount} ${s}`);
   };
 
   const pickMerchant = (m: MerchantOption) => {
@@ -663,22 +663,18 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
           <div className="text-[15px] font-[600] text-white">Швидкі операції</div>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {QUICK.map((q) => {
-              const logo = MERCHANT_LOGO[q.merchant];
               return (
                 <button
                   key={q.key}
                   onClick={() => applyQuick(q)}
-                  className="h-[74px] rounded-[18px] bg-white/[0.07] flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform"
+                  className="h-[74px] rounded-[18px] bg-white/[0.07] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
                 >
-                  {logo ? (
-                    <span className="w-8 h-8 rounded-full bg-white grid place-items-center shrink-0">
-                      <img src={logo} alt="" draggable={false} className="w-5 object-contain" />
-                    </span>
-                  ) : (
-                    <span className="w-8 h-8 rounded-full bg-white/10 grid place-items-center shrink-0">
-                      <span className="text-[15px] leading-none">{q.emoji}</span>
-                    </span>
-                  )}
+                  <img
+                    src={q.icon}
+                    alt=""
+                    draggable={false}
+                    className="w-8 h-8 object-contain shrink-0"
+                  />
                   <span className="text-[12.5px] text-white/75">{q.label}</span>
                   <span className={`text-[11px] num ${q.amount > 0 ? 'text-[#3ed071]' : 'text-white/45'}`}>
                     {q.amount > 0 ? '+' : ''}

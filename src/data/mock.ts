@@ -49,18 +49,6 @@ export const CARDS: Card[] = [
     network: 'visa',
   },
   {
-    id: 'cashback',
-    kind: 'cashback',
-    name: 'Національний кешбек',
-    number: '5375 •• 2876',
-    balance: 0,
-    currency: 'UAH',
-    exp: '05/29',
-    full: '5375 5510 7723 2876',
-    cvv: '118',
-    network: 'visa',
-  },
-  {
     id: 'usd',
     kind: 'usd',
     name: 'Доларова картка',
@@ -71,14 +59,6 @@ export const CARDS: Card[] = [
     full: '4874 9153 2260 4872',
     cvv: '507',
     network: 'visa',
-  },
-  {
-    id: 'jar',
-    kind: 'jar',
-    name: 'Скарбничка «Відпустка»',
-    number: '',
-    balance: 8_450,
-    currency: 'UAH',
   },
 ];
 
@@ -111,7 +91,7 @@ const TEMPLATES: TxT[] = [
   [122, '🚕', 'Uber', 'Таксі', -186.4, 'black', 5.59],
   [124, '🛒', 'Amazon', 'Покупки', -45.2, 'black'],
   [146, '⛽', 'OKKO', 'АЗС', -1120, 'black', 33.6],
-  [147, '🍕', 'Dodo Pizza', 'Кафе', -285, 'cashback'],
+  [147, '🍕', 'Dodo Pizza', 'Кафе', -285, 'black'],
   [170, '🛒', 'Сільпо', 'Продукти', -1530.6, 'black', 45.92],
   [171, '🌐', 'Інтернет Volia', 'Інтернет', -250, 'white'],
   [194, '🏠', 'Оренда квартири', 'Житло', -12000, 'black'],
