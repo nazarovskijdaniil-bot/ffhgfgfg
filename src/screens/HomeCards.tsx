@@ -52,6 +52,50 @@ const PRODUCTS = [
   },
 ];
 
+interface Rates {
+  usd: { buy: number; sell: number };
+  eur: { buy: number; sell: number };
+}
+
+/** Резервні курси, якщо API недоступне і немає збереженого кеша */
+const FALLBACK_RATES: Rates = {
+  usd: { buy: 45.43, sell: 45.83 },
+  eur: { buy: 50.25, sell: 50.95 },
+};
+
+const RATES_KEY = 'mono-rates-v1';
+/** Свіжість успішно завантажених курсів */
+const RATES_TTL = 5 * 60_000;
+/** Мінімальний інтервал між спробами (у API ліміт ~1 запит/хв) */
+const RATES_RETRY = 60_000;
+let lastRatesAttempt = 0;
+
+function loadRates(): { rates: Rates; ts: number } {
+  try {
+    const raw = localStorage.getItem(RATES_KEY);
+    if (raw) {
+      const p = JSON.parse(raw) as Partial<Rates & { ts: number }> | null;
+      const ok = (v: unknown): v is { buy: number; sell: number } =>
+        !!v &&
+        typeof (v as { buy?: unknown }).buy === 'number' &&
+        typeof (v as { sell?: unknown }).sell === 'number';
+      if (ok(p?.usd) && ok(p?.eur)) {
+        return {
+          rates: { usd: p.usd, eur: p.eur },
+          ts: typeof p?.ts === 'number' ? p.ts : 0,
+        };
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return { rates: FALLBACK_RATES, ts: 0 };
+}
+
+function ratePair(r: { buy: number; sell: number }): string {
+  return `${r.buy.toFixed(2)} / ${r.sell.toFixed(2)}`;
+}
+
 export function HomeCards({
   onOpenCard,
   go,
@@ -67,6 +111,44 @@ export function HomeCards({
   const [allOpen, setAllOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [rates, setRates] = useState<Rates>(() => loadRates().rates);
+
+  // актуальні курси USD/EUR → UAH з публічного API monobank
+  useEffect(() => {
+    const now = Date.now();
+    if (now - loadRates().ts < RATES_TTL || now - lastRatesAttempt < RATES_RETRY) return;
+    lastRatesAttempt = now;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    fetch('https://api.monobank.ua/bank/currency', { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data: unknown) => {
+        if (!Array.isArray(data)) return;
+        const pick = (code: number): { buy: number; sell: number } | null => {
+          const row = (data as Array<Record<string, unknown>>).find(
+            (x) => x && x.currencyCodeA === code && x.currencyCodeB === 980,
+          );
+          const buy = row?.rateBuy;
+          const sell = row?.rateSell;
+          return typeof buy === 'number' && typeof sell === 'number' && buy > 0 && sell > 0
+            ? { buy, sell }
+            : null;
+        };
+        const usd = pick(840);
+        const eur = pick(978);
+        if (!usd && !eur) return;
+        const prev = loadRates().rates;
+        const next: Rates = { usd: usd ?? prev.usd, eur: eur ?? prev.eur };
+        try {
+          localStorage.setItem(RATES_KEY, JSON.stringify({ ...next, ts: Date.now() }));
+        } catch {
+          /* ignore */
+        }
+        setRates(next);
+      })
+      .catch(() => undefined)
+      .finally(() => clearTimeout(timer));
+  }, []);
 
   const ordered = useMemo(
     () => visibleCards.filter((c) => c.kind !== 'jar'),
@@ -471,7 +553,7 @@ export function HomeCards({
 
           <div className={`mt-[17.9px] grid h-[70.3px] grid-cols-2 items-center rounded-[17px] ${th.tile}`}>
             <button
-              onClick={() => toast('💵', 'Курси валют — демо')}
+              onClick={() => toast('💵', `Долар: ${ratePair(rates.usd)} ₴`)}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
@@ -484,12 +566,12 @@ export function HomeCards({
               <span className="flex min-w-0 flex-col justify-center">
                 <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Долар</span>
                 <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
-                  45.43 / 45.83
+                  {ratePair(rates.usd)}
                 </span>
               </span>
             </button>
             <button
-              onClick={() => toast('💶', 'Курси валют — демо')}
+              onClick={() => toast('💶', `Євро: ${ratePair(rates.eur)} ₴`)}
               className="flex h-full min-w-0 items-center justify-center gap-[6px] text-left active:opacity-70 max-[340px]:gap-[4px]"
             >
               <img
@@ -502,7 +584,7 @@ export function HomeCards({
               <span className="flex min-w-0 flex-col justify-center">
                 <span className={`block text-[13.5px] leading-[13px] ${th.sub}`}>Євро</span>
                 <span className={`block text-[clamp(13.3px,4.14vw,17.8px)] font-medium leading-[18px] num whitespace-nowrap max-[340px]:text-[12.5px] ${th.text}`}>
-                  50.25 / 50.95
+                  {ratePair(rates.eur)}
                 </span>
               </span>
             </button>
