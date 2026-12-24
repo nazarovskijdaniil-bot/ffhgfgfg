@@ -587,7 +587,7 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
               >
                 <span className={`w-2 h-2 rounded-full ${KIND_DOT[c.kind]}`} />
                 {customIds.includes(c.id) ? c.name : KIND_LABEL[c.kind]}
-                {hidden && <span className="text-[11px] opacity-60">👁</span>}
+                {hidden && <Icon name="eyeOff" size={12} className="opacity-60 shrink-0" />}
               </button>
             );
           })}
@@ -671,11 +671,13 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
                   className="h-[74px] rounded-[18px] bg-white/[0.07] flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform"
                 >
                   {logo ? (
-                    <span className="w-8 h-8 rounded-full bg-white grid place-items-center">
+                    <span className="w-8 h-8 rounded-full bg-white grid place-items-center shrink-0">
                       <img src={logo} alt="" draggable={false} className="w-5 object-contain" />
                     </span>
                   ) : (
-                    <span className="text-[20px]">{q.emoji}</span>
+                    <span className="w-8 h-8 rounded-full bg-white/10 grid place-items-center shrink-0">
+                      <span className="text-[15px] leading-none">{q.emoji}</span>
+                    </span>
                   )}
                   <span className="text-[12.5px] text-white/75">{q.label}</span>
                   <span className={`text-[11px] num ${q.amount > 0 ? 'text-[#3ed071]' : 'text-white/45'}`}>
@@ -690,10 +692,9 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
 
         {/* власна операція */}
         <div className="mx-4 mt-4 rounded-[22px] bg-white/[0.07] px-5 pt-4 pb-[18px]">
-          <div className="text-[15px] font-[600] text-white">Свої суми</div>
+          <div className="text-[15px] font-[600] text-white">Власна операція</div>
           <div className="mt-3 flex items-center gap-2">
             <div className="flex-1 flex items-center rounded-[16px] bg-white/10 h-12 px-4">
-              <span className="text-[17px] text-white/60 mr-2 w-4">{opPositive ? '+' : '−'}</span>
               <input
                 inputMode="decimal"
                 placeholder="Сума"
@@ -701,15 +702,16 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
                 onChange={(e) => setOpAmount(e.target.value.replace(/[^\d.,]/g, ''))}
                 className="flex-1 bg-transparent outline-none text-[17px] text-white placeholder:text-white/35"
               />
+              <span className="text-[15px] text-white/45 ml-2">{s}</span>
             </div>
             <button
               onClick={() => setOpPositive((v) => !v)}
-              aria-label="Знак суми"
-              className={`w-12 h-12 rounded-[16px] grid place-items-center text-[18px] font-[600] transition-colors ${
+              aria-label="Змінити знак суми"
+              className={`w-12 h-12 rounded-[16px] grid place-items-center text-[20px] font-[600] leading-none transition-colors ${
                 opPositive ? 'bg-[#173324] text-[#3ed071]' : 'bg-white/10 text-white/70'
               }`}
             >
-              ±
+              {opPositive ? '+' : '−'}
             </button>
           </div>
           {opAmount.trim() !== '' && parsedOp === null && (
@@ -758,13 +760,6 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
             );
           })()}
 
-          <input
-            placeholder="Назва операції (своя)"
-            value={opMerchant}
-            onChange={(e) => setOpMerchant(e.target.value)}
-            maxLength={60}
-            className="mt-2 w-full h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
-          />
           <div className="mt-2 flex gap-2">
             <div className="w-[64px] shrink-0 flex items-center rounded-[16px] bg-white/10 h-12 px-3">
               <input
@@ -772,13 +767,17 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
                 value={opEmoji}
                 onChange={(e) => setOpEmoji(e.target.value)}
                 maxLength={4}
-                aria-label="Своє іконка"
+                aria-label="Власна іконка"
                 className="w-full bg-transparent outline-none text-[20px] text-center text-white placeholder:text-white/30"
               />
             </div>
-            <div className="flex-1 flex items-center rounded-[16px] bg-white/10 h-12 px-4 text-[15px] text-white/60">
-              Категорія: <span className="ml-1 text-white font-[500] truncate">{opCategory}</span>
-            </div>
+            <input
+              placeholder="Назва операції"
+              value={opMerchant}
+              onChange={(e) => setOpMerchant(e.target.value)}
+              maxLength={60}
+              className="flex-1 min-w-0 h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[16px] text-white placeholder:text-white/35"
+            />
           </div>
           <div className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
             {CATEGORIES.map((cat) => (
@@ -813,7 +812,7 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
             {cardOps.length > 0 && (
               <button
                 onClick={clearCardOps}
-                className="text-[13px] text-white/50 active:text-white transition-colors"
+                className="text-[13px] text-[#fb5a60]/80 active:text-[#fb5a60] transition-colors"
               >
                 Очистити картку
               </button>
@@ -922,14 +921,14 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
                     aria-label="Вище"
                     className="w-9 h-9 rounded-full grid place-items-center text-white/60 active:bg-white/10 transition-colors shrink-0"
                   >
-                    <Icon name="back" size={15} className="-rotate-90" />
+                    <Icon name="chevronUp" size={15} />
                   </button>
                   <button
                     onClick={() => moveCard(c.id, 1)}
                     aria-label="Нижче"
                     className="w-9 h-9 rounded-full grid place-items-center text-white/60 active:bg-white/10 transition-colors shrink-0"
                   >
-                    <Icon name="back" size={15} className="rotate-90" />
+                    <Icon name="chevronDown" size={15} />
                   </button>
                   <button
                     onClick={() => toggleCard(c.id)}
@@ -953,13 +952,6 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
               );
             })}
           </div>
-          <div className="mt-2 text-[12px] text-white/35">
-            ↑↓ — порядок на головному екрані · 👁 — приховати/показати · ✕ — видалити свою картку
-          </div>
-        </div>
-
-        <div className="mx-4 mt-4 text-[12px] leading-[16px] text-white/35">
-          Демо-панель: зміни зберігаються локально на цьому пристрої. ФОП — вигаданий розділ для розваги.
         </div>
       </div>
 

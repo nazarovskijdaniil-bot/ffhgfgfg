@@ -13,6 +13,8 @@ export type IconName =
   | 'plus'
   | 'back'
   | 'chevron'
+  | 'chevronUp'
+  | 'chevronDown'
   | 'x'
   | 'check'
   | 'card'
@@ -134,6 +136,8 @@ const P: Record<IconName, ReactElement> = {
   plus: <path d="M12 5v14M5 12h14" />,
   back: <path d="M15 5l-7 7 7 7" />,
   chevron: <path d="M9 5l7 7-7 7" />,
+  chevronUp: <path d="M5 15l7-7 7 7" />,
+  chevronDown: <path d="M5 9l7 7 7-7" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   check: <path d="M4 12l5 5L20 7" />,
   card: (
