@@ -204,6 +204,7 @@ export function HomeCards({
   /* --- pull-to-refresh: ракета вилітає з-за панелі «Операції» і летить угору --- */
   const PTR_MAX = 132; // максимальна дистанція тягнення, px
   const PTR_THRESHOLD = 72; // поріг запуску оновлення
+  const ROCKET_TRACK = 0.55; // ракета спускається слідом за шторкою на 55% її ходу
   const [pull, setPull] = useState(0);
   const [ptrPhase, setPtrPhase] = useState<'idle' | 'launching' | 'refreshing' | 'done'>('idle');
   const ptrStart = useRef<number | null>(null);
@@ -230,7 +231,9 @@ export function HomeCards({
     const img = el?.firstElementChild as HTMLElement | null;
     if (!el || !img) return;
     const top = img.getBoundingClientRect().top;
-    el.style.setProperty('--rocket-to', `${-(Math.round(top) + 90)}px`);
+    const from = parseFloat(el.style.getPropertyValue('--rocket-from')) || 0;
+    // полёт: подняться на (текущий top + запас 90px) относительно стартовой точки
+    el.style.setProperty('--rocket-to', `${(from - top - 90).toFixed(1)}px`);
   }, [ptrPhase]);
 
   // вібрація (если поддерживается)
@@ -249,7 +252,7 @@ export function HomeCards({
     suppressClick.current = Date.now() + 600;
     buzz(24);
     setPtrPhase('launching');
-    // ракета летить угору 500мс (rocket-launch до верху), потім спіннер + оновлення
+    // ракета летить угору 650мс (rocket-launch до верху), потім спіннер + оновлення
     setTimeout(() => {
       setPtrPhase('refreshing');
       const minSpin = new Promise((r) => setTimeout(r, 700));
@@ -261,7 +264,7 @@ export function HomeCards({
           setPullFrozen(0);
         }, 550);
       });
-    }, 500);
+    }, 700);
   };
 
   const onPtrStart = (e: TouchEvent) => {
@@ -618,8 +621,13 @@ export function HomeCards({
                 {
                   width: 48,
                   height: 62,
-                  // ракета стоит за верхним краем шторки: панель съезжает вниз — ракета выныривает
-                  '--rocket-from': '0px',
+                  // під час тяги ракета трохи спускається слідом за шторкою (55% її ходу),
+                  // лишаючись притиснутою до верхньої кромки: низ схований за панеллю,
+                  // видна лише частина трохи вище кромки — не поверх шторки.
+                  // на запуску анімація стартує з цієї ж точки: рух строго вертикальний
+                  ...(ptrPhase === 'launching'
+                    ? ({ '--rocket-from': `${(pullFrozen * ROCKET_TRACK).toFixed(1)}px` } as CSSProperties)
+                    : { transform: `translateX(-50%) translateY(${(pull * ROCKET_TRACK).toFixed(1)}px)` }),
                 } as CSSProperties
               }
             >
@@ -627,7 +635,7 @@ export function HomeCards({
                 src="img/mono/pull-rocket.png"
                 alt=""
                 draggable={false}
-                className="h-full w-full object-contain -translate-x-1/2"
+                className="h-full w-full object-contain"
               />
             </div>
           )}
