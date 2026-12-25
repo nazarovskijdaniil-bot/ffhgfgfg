@@ -239,10 +239,10 @@ export function HomeCards({
     suppressClick.current = Date.now() + 600;
     buzz(24);
     setPtrPhase('launching');
-    // ракета летить угору 420мс (rocket-launch), потім спіннер + оновлення
+    // ракета летить угору 500мс (rocket-launch до верху), потім спіннер + оновлення
     setTimeout(() => {
       setPtrPhase('refreshing');
-      const minSpin = new Promise((r) => setTimeout(r, 800));
+      const minSpin = new Promise((r) => setTimeout(r, 700));
       Promise.all([fetchRates(true), minSpin]).then(([next]) => {
         if (next) setRates(next);
         setPtrPhase('done');
@@ -251,7 +251,7 @@ export function HomeCards({
           setPullFrozen(0);
         }, 550);
       });
-    }, 430);
+    }, 500);
   };
 
   const onPtrStart = (e: TouchEvent) => {
@@ -593,23 +593,17 @@ export function HomeCards({
         {/* pull-to-refresh: ракета вилітає з-за панелі «Операції» угору */}
         {/* ── операции ── */}
         <div className="relative">
-          {/* ракета: прив'язана до верху панелі, ховається за нею та виринає при тягненні */}
-          {(pull > 0 || pullFrozen > 0 || ptrPhase === 'launching') && (
+          {/* ракета: з'являється лише коли тягу відпускають (поріг пройдено), мала, по центру панелі */}
+          {(ptrPhase === 'launching') && (
             <div
-              className={`pointer-events-none absolute left-1/2 bottom-full z-0 ${
-                ptrPhase === 'launching' ? 'rocket-launch' : ''
-              }`}
+              className="pointer-events-none absolute left-1/2 bottom-full z-0 rocket-launch"
               style={
                 {
-                  width: 96,
-                  height: 124,
-                  marginLeft: -48,
-                  opacity: ptrPhase === 'launching' ? 1 : Math.min(1, (pull > 0 ? pull : pullFrozen) / 40),
-                  // за панеллю (t=124) → виринає при тягненні (t = 124 - pull*2)
-                  transform: `translateX(-50%) translateY(${124 - (pull > 0 ? pull : pullFrozen) * 2}px)`,
-                  ...(ptrPhase === 'launching'
-                    ? ({ '--rocket-from': `${124 - pullFrozen * 2}px` } as CSSProperties)
-                    : {}),
+                  width: 48,
+                  height: 62,
+                  opacity: 1,
+                  '--rocket-from': '-20px',
+                  '--rocket-bottom': '260px',
                 } as CSSProperties
               }
             >

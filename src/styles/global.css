@@ -311,17 +311,17 @@ body::-webkit-scrollbar {
   }
 }
 
-/* --- pull-to-refresh: полёт ракеты вверх (старт с места тяги) --- */
+/* --- pull-to-refresh: полёт ракеты в самый верх экрана --- */
 @keyframes rocket-launch {
   from {
     transform: translateX(-50%) translateY(var(--rocket-from, -20px));
   }
   to {
-    transform: translateX(-50%) translateY(-360px);
+    transform: translateX(-50%) translateY(calc(-1 * (100vh - var(--rocket-bottom, 300px))));
   }
 }
 .rocket-launch {
-  animation: rocket-launch 420ms cubic-bezier(0.3, 0.55, 0.4, 1) forwards;
+  animation: rocket-launch 500ms cubic-bezier(0.25, 0.5, 0.4, 1) forwards;
 }
 
 /* --- typographic helpers --- */
