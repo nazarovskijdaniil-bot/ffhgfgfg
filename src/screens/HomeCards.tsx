@@ -602,7 +602,8 @@ export function HomeCards({
                   width: 48,
                   height: 62,
                   opacity: 1,
-                  '--rocket-from': '-20px',
+                  // стартует из-за нижней кромки панели (появляется снизу)
+                  '--rocket-from': '36px',
                   '--rocket-bottom': '260px',
                 } as CSSProperties
               }
