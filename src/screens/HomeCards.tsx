@@ -213,6 +213,7 @@ export function HomeCards({
   const phaseRef = useRef<'idle' | 'launching' | 'refreshing' | 'done'>('idle');
   const ptrMouse = useRef(false);
   const suppressClick = useRef(0); // timestamp до якого гасимо кліки після пулла
+  const [panelSnap, setPanelSnap] = useState(false);
   useEffect(() => {
     pullRef.current = pull;
   }, [pull]);
@@ -236,7 +237,7 @@ export function HomeCards({
     suppressClick.current = Date.now() + 600;
     buzz(24);
     setPtrPhase('launching');
-    // ракета летить угору 360мс, потім спіннер + оновлення
+    // панель поїхала назад — ракета вилітає з-за неї угору
     setTimeout(() => {
       setPtrPhase('refreshing');
       const minSpin = new Promise((r) => setTimeout(r, 800));
@@ -245,7 +246,7 @@ export function HomeCards({
         setPtrPhase('done');
         setTimeout(() => setPtrPhase('idle'), 550);
       });
-    }, 360);
+    }, 120);
   };
 
   const onPtrStart = (e: TouchEvent) => {
@@ -293,10 +294,16 @@ export function HomeCards({
     if (phaseRef.current !== 'idle') return;
     const rawDy = Math.max(0, ptrLast.current - 6);
     const p = Math.min(PTR_MAX, rawDy * 0.55);
-    setPull(0);
-    if (p < PTR_THRESHOLD) return;
-    void wasMouse;
-    startRefresh();
+    // 1) включаємо transition на поточній позиції (рендер із тягою)
+    setPanelSnap(true);
+    // 2) через кадр відпускаємо — панель пружно повертається, ракета вилітає
+    setTimeout(() => {
+      setPull(0);
+      setTimeout(() => setPanelSnap(false), 480);
+      if (p < PTR_THRESHOLD) return;
+      void wasMouse;
+      startRefresh();
+    }, 26);
   };
 
   /* --- мишка (десктоп-тест): тягнути вниз лівою кнопкою --- */
@@ -605,7 +612,16 @@ export function HomeCards({
         )}
 
         {/* ── операции ── */}
-        <div className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}>
+        <div
+          className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
+          style={{
+            // панель тягнеться вниз разом із пальцем; на відпусканні пружно повертається
+            transform: `translateY(${pull}px)`,
+            transition: panelSnap
+              ? 'transform 430ms cubic-bezier(0.2, 0.9, 0.3, 1.08)'
+              : 'none',
+          }}
+        >
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
             <span className={`text-[17px] font-bold leading-[20px] ${th.text}`}>
               Операції
