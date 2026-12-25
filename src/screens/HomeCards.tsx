@@ -474,9 +474,13 @@ export function HomeCards({
         />
       )}
       <div className="relative mx-auto w-full max-w-[430px] pb-[138.5px]">
-        {/* спінер оновлення згори (після pull-to-refresh) */}
-        {ptrPhase === 'refreshing' && (
-          <div className="pointer-events-none absolute left-1/2 top-[calc(96px+var(--safe-top))] z-[3] -translate-x-1/2">
+        {/* спінер оновлення: виїжджає з-за верхнього краю, після завершення — ховається назад угору */}
+        {(ptrPhase === 'refreshing' || ptrPhase === 'done') && (
+          <div
+            className={`pointer-events-none absolute left-1/2 top-[calc(96px+var(--safe-top))] z-[3] ${
+              ptrPhase === 'done' ? 'spin-out' : 'spin-in'
+            }`}
+          >
             <img
               src="img/mono/pull-spin.png"
               alt=""
@@ -614,7 +618,7 @@ export function HomeCards({
           {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
             <div
               ref={rocketRef}
-              className={`pointer-events-none absolute left-1/2 -top-[14px] z-0 ${
+              className={`pointer-events-none absolute left-1/2 -top-[26px] z-0 ${
                 ptrPhase === 'launching' ? 'rocket-launch' : ''
               }`}
               style={

@@ -324,6 +324,34 @@ body::-webkit-scrollbar {
   animation: rocket-launch 650ms cubic-bezier(0.25, 0.5, 0.4, 1) forwards;
 }
 
+/* --- спінер оновлення: виїжджає з-за верхнього края і ховається назад --- */
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-46px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+@keyframes spin-out {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-46px);
+  }
+}
+.spin-in {
+  animation: spin-in 240ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+.spin-out {
+  animation: spin-out 260ms ease-in forwards;
+}
+
 /* --- typographic helpers --- */
 .num {
   font-variant-numeric: tabular-nums;
