@@ -272,16 +272,20 @@ export function HomeCards({
     const dx = Math.abs(e.touches[0].clientX - (ptrStartX.current ?? 0));
     if (window.scrollY > 2) {
       ptrStart.current = null;
+      ptrLast.current = 0;
       if (pullRef.current !== 0) setPull(0);
       return;
     }
     // горизонтальний жест (свайп каруселі) — не наш
     if (dx > dy + 8) {
       ptrStart.current = null;
+      ptrLast.current = 0;
       if (pullRef.current !== 0) setPull(0);
       return;
     }
     if (dy <= 4) {
+      // повернув шторку назад — тяга скасовується
+      ptrLast.current = 0;
       if (pullRef.current !== 0) setPull(0);
       return;
     }
@@ -330,6 +334,8 @@ export function HomeCards({
     if (!ptrMouse.current || ptrStart.current === null) return;
     const dy = e.clientY - ptrStart.current;
     if (dy <= 4) {
+      // повернули шторку назад — тяга скасовується
+      ptrLast.current = 0;
       if (pullRef.current !== 0) setPull(0);
       return;
     }
@@ -593,17 +599,21 @@ export function HomeCards({
         {/* pull-to-refresh: ракета вилітає з-за панелі «Операції» угору */}
         {/* ── операции ── */}
         <div className="relative">
-          {/* ракета: з'являється лише коли тягу відпускають (поріг пройдено), мала, по центру панелі */}
-          {(ptrPhase === 'launching') && (
+          {/* ракета: під час тягнення визирає з-за панелі; на відпусканні — летить угору */}
+          {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
             <div
-              className="pointer-events-none absolute left-1/2 bottom-full z-0 rocket-launch"
+              className={`pointer-events-none absolute left-1/2 bottom-full z-0 ${
+                ptrPhase === 'launching' ? 'rocket-launch' : ''
+              }`}
               style={
                 {
                   width: 48,
                   height: 62,
-                  opacity: 1,
-                  // стартует из-за нижней кромки панели (появляется снизу)
-                  '--rocket-from': '36px',
+                  // під час тяги ракета визирає тим більше, чим сильніше тягнеш:
+                  // при 0 тягні повністю за панеллю, при порозі — на 3/4 видима
+                  ...(ptrPhase === 'launching'
+                    ? ({ '--rocket-from': '36px' } as CSSProperties)
+                    : {}),
                   '--rocket-bottom': '260px',
                 } as CSSProperties
               }
@@ -613,6 +623,12 @@ export function HomeCards({
                 alt=""
                 draggable={false}
                 className="h-full w-full object-contain"
+                style={
+                  // inline-трансформація під час тяги (без анімації)
+                  ptrPhase === 'launching'
+                    ? undefined
+                    : { transform: `translateY(${62 - Math.min(1, pull / PTR_THRESHOLD) * 52}px)` }
+                }
               />
             </div>
           )}
