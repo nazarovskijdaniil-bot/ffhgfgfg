@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { TXS, USER, MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
@@ -216,11 +216,21 @@ export function HomeCards({
   const [panelSnap, setPanelSnap] = useState(false);
   /** тяга, зафіксована на момент відпускання (для старту польоту ракети) */
   const [pullFrozen, setPullFrozen] = useState(0);
+  const rocketRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     pullRef.current = pull;
   }, [pull]);
   useEffect(() => {
     phaseRef.current = ptrPhase;
+  }, [ptrPhase]);
+  /** на запуску рахуємо, скільки ракеті летіти до самого верху екрана (по її фактичному положенню) */
+  useLayoutEffect(() => {
+    if (ptrPhase !== 'launching') return;
+    const el = rocketRef.current;
+    const img = el?.firstElementChild as HTMLElement | null;
+    if (!el || !img) return;
+    const top = img.getBoundingClientRect().top;
+    el.style.setProperty('--rocket-to', `${-(Math.round(top) + 90)}px`);
   }, [ptrPhase]);
 
   // вібрація (если поддерживается)
@@ -596,40 +606,33 @@ export function HomeCards({
           ))}
         </div>
 
-        {/* pull-to-refresh: ракета (fixed) з'являється знизу екрана по центру і летить угору */}
-        {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
-          <div
-            className={`pointer-events-none fixed left-1/2 z-[2] ${
-              ptrPhase === 'launching' ? 'rocket-launch' : ''
-            }`}
-            style={
-              {
-                width: 48,
-                height: 62,
-                // стоїть за нижньою панеллю операцій/таббаром: низ ракети приховано за ними
-                bottom: 'calc(20px + var(--safe-bottom))',
-                '--rocket-bottom': '20px',
-              } as CSSProperties
-            }
-          >
-            <img
-              src="img/mono/pull-rocket.png"
-              alt=""
-              draggable={false}
-              className="h-full w-full object-contain"
+        {/* ── операции ── шторка тянется вниз, ракета выныривает из-за её верхней кромки */}
+        <div className="relative mt-[13.3px]">
+          {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
+            <div
+              ref={rocketRef}
+              className={`pointer-events-none absolute left-1/2 top-0 z-0 ${
+                ptrPhase === 'launching' ? 'rocket-launch' : ''
+              }`}
               style={
-                // під час тяги піднімається з-за нижнього краю (і центрується); при launch керує анімація
-                ptrPhase === 'launching'
-                  ? undefined
-                  : { transform: `translateX(-50%) translateY(${62 - Math.min(1, pull / PTR_THRESHOLD) * 56}px)` }
+                {
+                  width: 48,
+                  height: 62,
+                  // ракета стоит за верхним краем шторки: панель съезжает вниз — ракета выныривает
+                  '--rocket-from': '0px',
+                } as CSSProperties
               }
-            />
-          </div>
-        )}
-
-        {/* ── операции ── */}
-        <div
-          className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
+            >
+              <img
+                src="img/mono/pull-rocket.png"
+                alt=""
+                draggable={false}
+                className="h-full w-full object-contain -translate-x-1/2"
+              />
+            </div>
+          )}
+          <div
+            className={`relative z-[1] mx-[18px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
           style={{
             // панель тягнеться вниз разом із пальцем; на відпусканні пружно повертається
             transform: `translateY(${pull}px)`,
@@ -769,6 +772,7 @@ export function HomeCards({
               ))
             )}
           </div>
+        </div>
         </div>
 
         {/* ── лимиты ── */}

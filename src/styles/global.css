@@ -311,18 +311,13 @@ body::-webkit-scrollbar {
   }
 }
 
-/* --- pull-to-refresh: ракета появляется снизу экрана по центру и летит в самый верх --- */
+/* --- pull-to-refresh: ракета выныривает из-за верхней кромки шторки и летит в самый верх экрана --- */
 @keyframes rocket-launch {
-  0% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(var(--rocket-from, 40px));
+  from {
+    transform: translateX(-50%) translateY(var(--rocket-from, 0px));
   }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(calc(-1 * (100vh - var(--rocket-bottom, 20px))));
+  to {
+    transform: translateX(-50%) translateY(var(--rocket-to, -700px));
   }
 }
 .rocket-launch {
