@@ -618,13 +618,13 @@ export function HomeCards({
           {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
             <div
               ref={rocketRef}
-              className={`pointer-events-none absolute left-1/2 -top-[26px] z-0 ${
+              className={`pointer-events-none absolute left-1/2 -top-[18px] z-0 ${
                 ptrPhase === 'launching' ? 'rocket-launch' : ''
               }`}
               style={
                 {
-                  width: 48,
-                  height: 62,
+                  width: 54,
+                  height: 70,
                   // під час тяги ракета трохи спускається слідом за шторкою (55% її ходу),
                   // лишаючись притиснутою до верхньої кромки: низ схований за панеллю,
                   // видна лише частина трохи вище кромки — не поверх шторки.
