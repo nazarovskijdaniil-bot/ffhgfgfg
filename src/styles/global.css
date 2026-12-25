@@ -311,6 +311,19 @@ body::-webkit-scrollbar {
   }
 }
 
+/* --- pull-to-refresh: полёт ракеты вверх (старт с места тяги) --- */
+@keyframes rocket-launch {
+  from {
+    transform: translateX(-50%) translateY(var(--rocket-from, -20px));
+  }
+  to {
+    transform: translateX(-50%) translateY(-360px);
+  }
+}
+.rocket-launch {
+  animation: rocket-launch 420ms cubic-bezier(0.3, 0.55, 0.4, 1) forwards;
+}
+
 /* --- typographic helpers --- */
 .num {
   font-variant-numeric: tabular-nums;

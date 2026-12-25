@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { TXS, USER, MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import type { Card } from '../data/types';
 import { curSymbol, fmtDot } from '../lib/format';
@@ -214,6 +214,8 @@ export function HomeCards({
   const ptrMouse = useRef(false);
   const suppressClick = useRef(0); // timestamp до якого гасимо кліки після пулла
   const [panelSnap, setPanelSnap] = useState(false);
+  /** тяга, зафіксована на момент відпускання (для старту польоту ракети) */
+  const [pullFrozen, setPullFrozen] = useState(0);
   useEffect(() => {
     pullRef.current = pull;
   }, [pull]);
@@ -237,16 +239,19 @@ export function HomeCards({
     suppressClick.current = Date.now() + 600;
     buzz(24);
     setPtrPhase('launching');
-    // панель поїхала назад — ракета вилітає з-за неї угору
+    // ракета летить угору 420мс (rocket-launch), потім спіннер + оновлення
     setTimeout(() => {
       setPtrPhase('refreshing');
       const minSpin = new Promise((r) => setTimeout(r, 800));
       Promise.all([fetchRates(true), minSpin]).then(([next]) => {
         if (next) setRates(next);
         setPtrPhase('done');
-        setTimeout(() => setPtrPhase('idle'), 550);
+        setTimeout(() => {
+          setPtrPhase('idle');
+          setPullFrozen(0);
+        }, 550);
       });
-    }, 120);
+    }, 430);
   };
 
   const onPtrStart = (e: TouchEvent) => {
@@ -296,11 +301,15 @@ export function HomeCards({
     const p = Math.min(PTR_MAX, rawDy * 0.55);
     // 1) включаємо transition на поточній позиції (рендер із тягою)
     setPanelSnap(true);
+    setPullFrozen(p);
     // 2) через кадр відпускаємо — панель пружно повертається, ракета вилітає
     setTimeout(() => {
       setPull(0);
       setTimeout(() => setPanelSnap(false), 480);
-      if (p < PTR_THRESHOLD) return;
+      if (p < PTR_THRESHOLD) {
+        setTimeout(() => setPullFrozen(0), 480);
+        return;
+      }
       void wasMouse;
       startRefresh();
     }, 26);
@@ -582,46 +591,46 @@ export function HomeCards({
         </div>
 
         {/* pull-to-refresh: ракета вилітає з-за панелі «Операції» угору */}
-        {(pull > 0 || ptrPhase === 'launching') && (
+        {/* ── операции ── */}
+        <div className="relative">
+          {/* ракета: прив'язана до верху панелі, ховається за нею та виринає при тягненні */}
+          {(pull > 0 || pullFrozen > 0 || ptrPhase === 'launching') && (
+            <div
+              className={`pointer-events-none absolute left-1/2 bottom-full z-0 ${
+                ptrPhase === 'launching' ? 'rocket-launch' : ''
+              }`}
+              style={
+                {
+                  width: 96,
+                  height: 124,
+                  marginLeft: -48,
+                  opacity: ptrPhase === 'launching' ? 1 : Math.min(1, (pull > 0 ? pull : pullFrozen) / 40),
+                  // за панеллю (t=124) → виринає при тягненні (t = 124 - pull*2)
+                  transform: `translateX(-50%) translateY(${124 - (pull > 0 ? pull : pullFrozen) * 2}px)`,
+                  ...(ptrPhase === 'launching'
+                    ? ({ '--rocket-from': `${124 - pullFrozen * 2}px` } as CSSProperties)
+                    : {}),
+                } as CSSProperties
+              }
+            >
+              <img
+                src="img/mono/pull-rocket.png"
+                alt=""
+                draggable={false}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          )}
           <div
-            className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
+            className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
             style={{
-              // стоїть одразу за панеллю «Операції» (верх панелі ≈ 214px над низом сторінки)
-              bottom: 'calc(138.5px + var(--safe-bottom) + 214px)',
-              width: 96,
-              height: 124,
-              opacity: Math.min(1, pull / 40),
-              transform: `translateX(-50%) translateY(${
-                ptrPhase === 'launching'
-                  ? -150
-                  : (1 - Math.min(1, pull / PTR_MAX)) * 74
-              }px) scale(${ptrPhase === 'launching' ? 0.9 : 0.9 + 0.1 * Math.min(1, pull / PTR_MAX)})`,
-              transition:
-                ptrPhase === 'launching'
-                  ? 'transform 360ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 360ms ease-in'
-                  : 'none',
+              // панель тягнеться вниз разом із пальцем; на відпусканні пружно повертається
+              transform: `translateY(${pull}px)`,
+              transition: panelSnap
+                ? 'transform 430ms cubic-bezier(0.2, 0.9, 0.3, 1.08)'
+                : 'none',
             }}
           >
-            <img
-              src="img/mono/pull-rocket.png"
-              alt=""
-              draggable={false}
-              className="h-full w-full object-contain"
-            />
-          </div>
-        )}
-
-        {/* ── операции ── */}
-        <div
-          className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
-          style={{
-            // панель тягнеться вниз разом із пальцем; на відпусканні пружно повертається
-            transform: `translateY(${pull}px)`,
-            transition: panelSnap
-              ? 'transform 430ms cubic-bezier(0.2, 0.9, 0.3, 1.08)'
-              : 'none',
-          }}
-        >
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
             <span className={`text-[17px] font-bold leading-[20px] ${th.text}`}>
               Операції
@@ -752,6 +761,7 @@ export function HomeCards({
                 </button>
               ))
             )}
+          </div>
           </div>
         </div>
 
