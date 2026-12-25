@@ -614,7 +614,7 @@ export function HomeCards({
           {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
             <div
               ref={rocketRef}
-              className={`pointer-events-none absolute left-1/2 top-0 z-0 ${
+              className={`pointer-events-none absolute left-1/2 -top-[14px] z-0 ${
                 ptrPhase === 'launching' ? 'rocket-launch' : ''
               }`}
               style={
