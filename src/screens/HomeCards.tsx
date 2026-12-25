@@ -596,52 +596,48 @@ export function HomeCards({
           ))}
         </div>
 
-        {/* pull-to-refresh: ракета вилітає з-за панелі «Операції» угору */}
-        {/* ── операции ── */}
-        <div className="relative">
-          {/* ракета: під час тягнення визирає з-за панелі; на відпусканні — летить угору */}
-          {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
-            <div
-              className={`pointer-events-none absolute left-1/2 bottom-full z-0 ${
-                ptrPhase === 'launching' ? 'rocket-launch' : ''
-              }`}
-              style={
-                {
-                  width: 48,
-                  height: 62,
-                  // під час тяги ракета визирає тим більше, чим сильніше тягнеш:
-                  // при 0 тягні повністю за панеллю, при порозі — на 3/4 видима
-                  ...(ptrPhase === 'launching'
-                    ? ({ '--rocket-from': '36px' } as CSSProperties)
-                    : {}),
-                  '--rocket-bottom': '260px',
-                } as CSSProperties
-              }
-            >
-              <img
-                src="img/mono/pull-rocket.png"
-                alt=""
-                draggable={false}
-                className="h-full w-full object-contain"
-                style={
-                  // inline-трансформація під час тяги (без анімації)
-                  ptrPhase === 'launching'
-                    ? undefined
-                    : { transform: `translateY(${62 - Math.min(1, pull / PTR_THRESHOLD) * 52}px)` }
-                }
-              />
-            </div>
-          )}
+        {/* pull-to-refresh: ракета (fixed) з'являється знизу екрана по центру і летить угору */}
+        {((pull > 0 && ptrPhase === 'idle') || ptrPhase === 'launching') && (
           <div
-            className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
-            style={{
-              // панель тягнеться вниз разом із пальцем; на відпусканні пружно повертається
-              transform: `translateY(${pull}px)`,
-              transition: panelSnap
-                ? 'transform 430ms cubic-bezier(0.2, 0.9, 0.3, 1.08)'
-                : 'none',
-            }}
+            className={`pointer-events-none fixed left-1/2 z-[2] ${
+              ptrPhase === 'launching' ? 'rocket-launch' : ''
+            }`}
+            style={
+              {
+                width: 48,
+                height: 62,
+                // стоїть за нижньою панеллю операцій/таббаром: низ ракети приховано за ними
+                bottom: 'calc(20px + var(--safe-bottom))',
+                '--rocket-bottom': '20px',
+              } as CSSProperties
+            }
           >
+            <img
+              src="img/mono/pull-rocket.png"
+              alt=""
+              draggable={false}
+              className="h-full w-full object-contain"
+              style={
+                // під час тяги піднімається з-за нижнього краю (і центрується); при launch керує анімація
+                ptrPhase === 'launching'
+                  ? undefined
+                  : { transform: `translateX(-50%) translateY(${62 - Math.min(1, pull / PTR_THRESHOLD) * 56}px)` }
+              }
+            />
+          </div>
+        )}
+
+        {/* ── операции ── */}
+        <div
+          className={`relative z-[1] mx-[18px] mt-[13.3px] h-[272px] rounded-[27px] pt-[26px] overflow-hidden ${th.card}`}
+          style={{
+            // панель тягнеться вниз разом із пальцем; на відпусканні пружно повертається
+            transform: `translateY(${pull}px)`,
+            transition: panelSnap
+              ? 'transform 430ms cubic-bezier(0.2, 0.9, 0.3, 1.08)'
+              : 'none',
+          }}
+        >
           <div className="relative flex h-[21px] items-center justify-between px-[17px]">
             <span className={`text-[17px] font-bold leading-[20px] ${th.text}`}>
               Операції
@@ -772,7 +768,6 @@ export function HomeCards({
                 </button>
               ))
             )}
-          </div>
           </div>
         </div>
 
