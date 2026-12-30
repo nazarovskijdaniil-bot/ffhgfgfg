@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { CONTACTS } from '../data/mock';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useBank, type Contact } from '../bank';
 import type { Card, CardKind } from '../data/types';
-import { useBank } from '../bank';
 import { curSymbol, fmtDot } from '../lib/format';
 import { Icon } from '../components/Icon';
 import { MaskIcon } from '../components/MaskIcon';
@@ -221,7 +220,7 @@ function displayRaw(raw: string): string {
 
 type Recipient =
   | { type: 'own'; card: Card }
-  | { type: 'contact'; name: string; color: string }
+  | { type: 'contact'; name: string; color: string; photo?: string }
   | { type: 'card'; digits: string; bank: string }
   | { type: 'phone'; digits: string };
 
@@ -278,97 +277,27 @@ function PersonAvatar({ color, size, border }: { color: string; size: number; bo
   );
 }
 
-/* ─────────── мультяшні коти-аватарки (як у mono-референсі) ─────────── */
-
-/** Кіт у короні й окулярах на гірчичному фоні (Альфред М.) */
-function CatAlfred({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="24" r="24" fill="#d9a83f" />
-      {/* голова */}
-      <path d="M11 26c0-8 5-13 13-13s13 5 13 13-5 10-13 10-13-2-13-10z" fill="#fff" stroke="#111" strokeWidth="1.6" />
-      {/* вуха */}
-      <path d="M12 18l-2-7 7 3zM36 18l2-7-7 3z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
-      {/* корона */}
-      <path d="M16 9l3 4 5-5 5 5 3-4v7H16z" fill="#f4c531" stroke="#111" strokeWidth="1.4" strokeLinejoin="round" />
-      {/* окуляри */}
-      <rect x="14.5" y="23" width="8.4" height="5.4" rx="1.6" fill="#111" />
-      <rect x="25.1" y="23" width="8.4" height="5.4" rx="1.6" fill="#111" />
-      <path d="M22.9 25h2.2" stroke="#111" strokeWidth="1.6" />
-      {/* ніс і вуса */}
-      <path d="M23.2 31.6h1.6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M17 31l-5-1M17 33.4l-5 1M31 31l5-1M31 33.4l5 1" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Спокійний кіт у жовтому панамі на синьому фоні (Андрій М.) */
-function CatAndriy({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="24" r="24" fill="#3f8cff" />
-      {/* голова */}
-      <path d="M11 27c0-8 5-13 13-13s13 5 13 13-5 10-13 10-13-2-13-10z" fill="#fff" stroke="#111" strokeWidth="1.6" />
-      {/* вуха */}
-      <path d="M12 19l-2-7 7 3zM36 19l2-7-7 3z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
-      {/* панама */}
-      <path d="M13 16c0-6 5-9 11-9s11 3 11 9z" fill="#f4c531" stroke="#111" strokeWidth="1.5" />
-      <path d="M10 16.5h28" stroke="#111" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M22 8.5l2-2 2 2" fill="none" stroke="#111" strokeWidth="1.3" strokeLinecap="round" />
-      {/* очі напівзаплющені */}
-      <path d="M17.5 26.5h4M26.5 26.5h4" stroke="#111" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M17.5 26.5c1-1.4 3-1.4 4 0M26.5 26.5c1-1.4 3-1.4 4 0" fill="none" stroke="#111" strokeWidth="1.2" />
-      {/* ніс і вуса */}
-      <path d="M23.2 31.6h1.6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M17 31l-5-1M17 33.4l-5 1M31 31l5-1M31 33.4l5 1" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Сердитий кіт на синьо-бузковому фоні (Аня Обшага) */
-function CatAnya({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="24" r="24" fill="#7583e8" />
-      {/* голова */}
-      <path d="M11 27c0-8 5-13 13-13s13 5 13 13-5 10-13 10-13-2-13-10z" fill="#fff" stroke="#111" strokeWidth="1.6" />
-      {/* вуха */}
-      <path d="M12 19l-2-7 7 3zM36 19l2-7-7 3z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
-      {/* сердиті брови */}
-      <path d="M16 22.5l5 1.6M32 22.5l-5 1.6" stroke="#111" strokeWidth="1.8" strokeLinecap="round" />
-      {/* очі */}
-      <circle cx="19" cy="27" r="1.7" fill="#111" />
-      <circle cx="29" cy="27" r="1.7" fill="#111" />
-      {/* ніс і вуса */}
-      <path d="M23.2 32h1.6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M17 31.4l-5-1M17 33.8l-5 1M31 31.4l5-1M31 33.8l5 1" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-const CAT_AVATARS: Record<string, (p: { size: number }) => ReactElement> = {
-  'Альфред М.': CatAlfred,
-  'Андрій М.': CatAndriy,
-  'Аня Обшага': CatAnya,
-};
-
-/** аватар контакта: кот (у деяких) або силует; бейдж «m» — чорний */
+/** аватар контакта: фото (якщо є) або кольоровий силует; бейдж «m» — чорний */
 function ContactAvatar({
-  name,
   color,
+  photo,
   size,
   border,
 }: {
-  name: string;
   color: string;
+  photo?: string;
   size: number;
   border: string;
 }) {
-  const Cat = CAT_AVATARS[name];
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
-      {Cat ? (
-        <Cat size={size} />
+      {photo ? (
+        <img
+          src={photo}
+          alt=""
+          draggable={false}
+          className="rounded-full w-full h-full object-cover"
+        />
       ) : (
         <span
           className="rounded-full grid place-items-center overflow-hidden"
@@ -540,7 +469,7 @@ export function TransferToCard({
   fromCardId: string | null;
   dark?: boolean;
 }) {
-  const { cardsOrdered, visibleCards, balanceOf, addOp, removeOp, customIds } = useBank();
+  const { cardsOrdered, visibleCards, balanceOf, addOp, removeOp, customIds, contacts } = useBank();
 
   const sender = useMemo(
     () =>
@@ -684,15 +613,15 @@ export function TransferToCard({
   const contactList = useMemo(() => {
     const ql = q.trim().toLowerCase();
     const filtered = ql
-      ? CONTACTS.filter((c) => c.name.toLowerCase().includes(ql))
-      : CONTACTS;
+      ? contacts.filter((c) => c.name.toLowerCase().includes(ql))
+      : contacts;
     const sorted = [...filtered].sort((a, b) => {
       const fa = favs.includes(a.name) ? 0 : 1;
       const fb = favs.includes(b.name) ? 0 : 1;
       return fa - fb;
     });
     return sorted;
-  }, [q, favs]);
+  }, [q, favs, contacts]);
 
   const toggleFav = (name: string) => {
     buzz(8);
@@ -712,9 +641,9 @@ export function TransferToCard({
     setRecipient({ type: 'own', card: c });
     setStep('amount');
   };
-  const pickContact = (name: string, color: string) => {
+  const pickContact = (c: Contact) => {
     buzz(10);
-    setRecipient({ type: 'contact', name, color });
+    setRecipient({ type: 'contact', name: c.name, color: c.color, photo: c.photo });
     setStep('amount');
   };
   const pickCardNumber = (d: string, bank: string) => {
@@ -1056,12 +985,12 @@ export function TransferToCard({
                     contactList.map((c) => {
                       const fav = favs.includes(c.name);
                       return (
-                        <div key={c.name} className="flex items-center h-[54px]">
+                        <div key={c.id} className="flex items-center h-[54px]">
                           <button
-                            onClick={() => pickContact(c.name, c.color)}
+                            onClick={() => pickContact(c)}
                             className="flex-1 min-w-0 flex items-center gap-[13px] text-left active:opacity-70 transition-opacity"
                           >
-                            <ContactAvatar name={c.name} color={c.color} size={42} border={th.badgeBorder} />
+                            <ContactAvatar color={c.color} photo={c.photo} size={42} border={th.badgeBorder} />
                             <span className={`text-[18px] truncate ${th.text}`}>{c.name}</span>
                           </button>
                           <button
@@ -1133,7 +1062,7 @@ export function TransferToCard({
             {recipient?.type === 'own' ? (
               <MBadge color={KIND_CIRCLE[recipient.card.kind]} size={56} />
             ) : recipient?.type === 'contact' ? (
-              <ContactAvatar name={recipient.name} color={recipient.color} size={56} border={th.badgeBorder} />
+              <ContactAvatar color={recipient.color} photo={recipient.photo} size={56} border={th.badgeBorder} />
             ) : recipient?.type === 'card' ? (
               <span className="relative shrink-0" style={{ width: 56, height: 56 }}>
                 <span className="w-full h-full rounded-full bg-[#3f8cff] grid place-items-center">

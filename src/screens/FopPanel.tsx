@@ -143,6 +143,26 @@ const ADD_CURRENCIES: { id: 'UAH' | 'USD' | 'EUR'; label: string }[] = [
   { id: 'EUR', label: '€ Євро' },
 ];
 
+/** палітра кольорів аватарок контактів */
+const CONTACT_COLORS = [
+  '#a03ee6',
+  '#d8a648',
+  '#3f6fd8',
+  '#4a54c8',
+  '#8a52d8',
+  '#3b4fd0',
+  '#c85a9e',
+  '#4d9be8',
+  '#b04ee0',
+  '#e0789a',
+  '#6a52d8',
+  '#38a89d',
+  '#5a68d8',
+  '#d8527e',
+  '#1fc8c6',
+  '#f4c531',
+];
+
 const CATEGORIES = [
   'Інше',
   'Кафе',
@@ -573,6 +593,10 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
     merchants,
     removeMerchant,
     setMerchantPhoto,
+    contacts,
+    addContact,
+    updateContact,
+    removeContact,
     toggleCard,
     moveCard,
     addCard,
@@ -606,6 +630,35 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const [newName, setNewName] = useState('');
   const [newKind, setNewKind] = useState<CardKind2>('white');
   const [newCurrency, setNewCurrency] = useState<'UAH' | 'USD' | 'EUR'>('UAH');
+  /* ── вкладка «Контакти»: редагування имён/аватарок ── */
+  const [contactsOpen, setContactsOpen] = useState(false);
+  const [newContactName, setNewContactName] = useState('');
+  const [contactCrop, setContactCrop] = useState<{
+    src: string;
+    initial: { x: number; y: number; size: number } | null;
+    id: string;
+  } | null>(null);
+  const [contactPhotoFor, setContactPhotoFor] = useState<string | null>(null);
+  const contactFileRef = useRef<HTMLInputElement>(null);
+
+  const onContactPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const id = contactPhotoFor;
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!id || !file) return;
+    try {
+      const src = await merchantPhotoFromFile(file);
+      const cur = contacts.find((c) => c.id === id);
+      setContactCrop({ src, initial: cur?.crop ?? null, id });
+    } catch {
+      setFlash('Не вдалося відкрити фото. Спробуйте інший файл.');
+    }
+    setContactPhotoFor(null);
+  };
+
+  useEffect(() => {
+    if (contactPhotoFor) contactFileRef.current?.click();
+  }, [contactPhotoFor]);
 
   const card = (cardsOrdered.find((c) => c.id === selId) ?? cardsOrdered[0]) as Card;
   const s = curSymbol(card.currency);
@@ -1308,6 +1361,153 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
               );
             })}
           </div>
+        </div>
+
+        {/* ── вкладка «Контакти»: редагування имён та аватарок ── */}
+        <div className="mx-4 mt-4">
+          <button
+            onClick={() => setContactsOpen((v) => !v)}
+            aria-expanded={contactsOpen}
+            className="w-full flex items-center gap-2 text-left active:opacity-70 transition-opacity"
+          >
+            <Icon name="user" size={16} className="text-white/55" />
+            <span className="flex-1 text-[15px] font-[600] text-white">
+              Контакти ({contacts.length})
+            </span>
+            <Icon name={contactsOpen ? 'chevronDown' : 'chevron'} size={14} className="text-white/35" />
+          </button>
+
+          {contactsOpen && (
+            <>
+              <div className="mt-2 rounded-[22px] bg-white/[0.07] overflow-hidden divide-y divide-white/[0.06]">
+                {contacts.map((c) => (
+                  <div key={c.id} className="px-[14px] py-[12px]">
+                    <div className="flex items-center gap-[12px]">
+                      <button
+                        onClick={() => setContactPhotoFor(c.id)}
+                        aria-label="Змінити аватар"
+                        className="relative shrink-0 active:opacity-70 transition-opacity"
+                      >
+                        <span
+                          className="rounded-full grid place-items-center overflow-hidden"
+                          style={{ width: 44, height: 44, background: c.color }}
+                        >
+                          {c.photo ? (
+                            <img src={c.photo} alt="" draggable={false} className="w-full h-full object-cover" />
+                          ) : (
+                            <svg viewBox="0 0 24 24" style={{ width: 27, height: 27 }} fill="#fff">
+                              <circle cx="12" cy="8.2" r="3.4" />
+                              <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="absolute rounded-full bg-[#0b0b0b] grid place-items-center" style={{ width: 17, height: 17, right: -1, bottom: -1, border: '2.5px solid #161616' }}>
+                          <span className="text-white font-[700] leading-none" style={{ fontSize: 8.5 }}>m</span>
+                        </span>
+                      </button>
+                      <input
+                        value={c.name}
+                        onChange={(e) => updateContact(c.id, { name: e.target.value })}
+                        maxLength={40}
+                        placeholder="Им'я"
+                        className="flex-1 min-w-0 h-10 rounded-[12px] bg-white/10 px-3 outline-none text-[15px] text-white placeholder:text-white/35"
+                      />
+                      <button
+                        onClick={() => setContactPhotoFor(c.id)}
+                        aria-label="Фото аватарки"
+                        className="w-9 h-9 rounded-full grid place-items-center text-white/60 active:bg-white/10 transition-colors shrink-0"
+                      >
+                        <Icon name="cameraFill" size={17} />
+                      </button>
+                      {c.photo && (
+                        <button
+                          onClick={() => updateContact(c.id, { photo: null, crop: null })}
+                          aria-label="Убрати фото"
+                          className="w-9 h-9 rounded-full grid place-items-center text-[#fb5a60] active:bg-white/10 transition-colors shrink-0"
+                        >
+                          <Icon name="imageFill" size={17} />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => removeContact(c.id)}
+                        aria-label="Видалити контакт"
+                        className="w-9 h-9 rounded-full grid place-items-center text-[#fb5a60] active:bg-white/10 transition-colors shrink-0"
+                      >
+                        <Icon name="x" size={15} />
+                      </button>
+                    </div>
+                    <div className="mt-[9px] flex items-center gap-[7px] overflow-x-auto no-scrollbar pb-[2px]">
+                      {CONTACT_COLORS.map((col) => (
+                        <button
+                          key={col}
+                          onClick={() => updateContact(c.id, { color: col })}
+                          aria-label={`Колір ${col}`}
+                          className={`shrink-0 w-[26px] h-[26px] rounded-full grid place-items-center transition-all ${
+                            c.color === col ? 'ring-2 ring-white/80 scale-105' : 'opacity-80 active:opacity-100'
+                          }`}
+                          style={{ background: col }}
+                        >
+                          {c.color === col && <Icon name="check" size={13} className="text-white" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* новий контакт */}
+              <div className="mt-2 rounded-[22px] bg-white/[0.07] px-[14px] pt-3 pb-4">
+                <div className="text-[13px] text-white/45">Новий контакт</div>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    value={newContactName}
+                    onChange={(e) => setNewContactName(e.target.value)}
+                    maxLength={40}
+                    placeholder="Им'я контакту"
+                    className="flex-1 min-w-0 h-11 rounded-[14px] bg-white/10 px-3 outline-none text-[15px] text-white placeholder:text-white/35"
+                  />
+                  <button
+                    onClick={() => {
+                      addContact(newContactName);
+                      setNewContactName('');
+                      setFlash('Контакт додано ✓');
+                    }}
+                    disabled={!newContactName.trim()}
+                    className="h-11 rounded-full bg-[#f4ca19] px-5 text-[14px] font-[600] text-[#101010] active:opacity-80 transition-opacity disabled:opacity-35 shrink-0"
+                  >
+                    Додати
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-2 px-1 text-[12px] leading-[16px] text-white/35">
+                Ім'я та колір зберігаються автоматично. Тапни по аватарці або камері, щоб
+                поставити фото (з кадруванням). Ці контакти показуються в екрані «Переказ на
+                картку».
+              </div>
+
+              <input
+                ref={contactFileRef}
+                type="file"
+                accept="image/*"
+                onChange={onContactPhoto}
+                className="hidden"
+                aria-hidden
+              />
+              {contactCrop && (
+                <PhotoCropSheet
+                  src={contactCrop.src}
+                  initialCrop={contactCrop.initial ?? undefined}
+                  onCancel={() => setContactCrop(null)}
+                  onSave={(result: { avatar: string; crop: { x: number; y: number; size: number } }) => {
+                    updateContact(contactCrop.id, { photo: result.avatar, crop: result.crop });
+                    setContactCrop(null);
+                    setFlash('Аватарку оновлено ✓');
+                  }}
+                />
+              )}
+            </>
+          )}
         </div>
       </div>
 

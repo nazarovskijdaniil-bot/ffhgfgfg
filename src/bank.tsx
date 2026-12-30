@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CARDS, UA_MERCHANTS } from './data/mock';
+import { CARDS, UA_MERCHANTS, CONTACTS } from './data/mock';
 import type { Card, CardKind } from './data/types';
 
 /** Операція, створена через ФОП-панель. Сумісна з Tx із data/types. */
@@ -50,6 +50,16 @@ export interface CustomMerchant {
   crop?: { x: number; y: number; size: number };
 }
 
+/** Контакт для «Переказ на картку»: редагується у ФОП-панелі */
+export interface Contact {
+  id: string;
+  name: string;
+  color: string;
+  /** data-URL аватарки, необов'язково */
+  photo?: string;
+  crop?: { x: number; y: number; size: number };
+}
+
 const BANK_KEY = 'mono-bank-v1';
 const BAL_LIMIT = 1_000_000_000;
 const OPS_LIMIT = 200;
@@ -66,6 +76,8 @@ interface BankState {
   order: string[];
   custom: CustomCard[];
   merchants: CustomMerchant[];
+  /** контакти для переказу на картку */
+  contacts: Contact[];
 }
 
 const EMPTY: BankState = {
@@ -75,6 +87,7 @@ const EMPTY: BankState = {
   order: [],
   custom: [],
   merchants: [],
+  contacts: [],
 };
 
 const clampBal = (v: number) =>
@@ -177,7 +190,38 @@ function sanitize(raw: unknown): BankState {
               : undefined,
         }))
     : [];
-  return { balances, ops, hidden, order, custom, merchants };
+  return { balances, ops, hidden, order, custom, merchants, contacts: sanitizeContacts(r.contacts) };
+}
+
+/** контакти: валідація; якщо їх ще немає в сховищі — дефолтний список із mock */
+function sanitizeContacts(raw: unknown): Contact[] {
+  if (!Array.isArray(raw)) {
+    return CONTACTS.map((c, i) => ({ id: `ct${i + 1}`, name: c.name, color: c.color }));
+  }
+  const list = raw
+    .filter(
+      (c): c is Contact =>
+        !!c &&
+        typeof c === 'object' &&
+        typeof (c as Contact).name === 'string' &&
+        (c as Contact).name.trim().length > 0,
+    )
+    .slice(0, 60)
+    .map((c, i) => ({
+      id: typeof c.id === 'string' && c.id ? c.id : `ct${i + 1}`,
+      name: c.name.trim().slice(0, 40),
+      color: typeof c.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c.color) ? c.color : '#8a52d8',
+      photo: typeof c.photo === 'string' && c.photo.startsWith('data:image/') ? c.photo : undefined,
+      crop:
+        c.crop &&
+        typeof c.crop === 'object' &&
+        Number.isFinite(c.crop.x) &&
+        Number.isFinite(c.crop.y) &&
+        Number.isFinite(c.crop.size)
+          ? c.crop
+          : undefined,
+    }));
+  return list.length > 0 ? list : CONTACTS.map((c, i) => ({ id: `ct${i + 1}`, name: c.name, color: c.color }));
 }
 
 function load(): BankState {
@@ -234,6 +278,22 @@ interface BankContextValue {
     photo: string | null,
     crop?: { x: number; y: number; size: number } | null,
   ) => void;
+  /** контакти для «Переказ на картку» */
+  contacts: Contact[];
+  /** додати контакт, повертає id */
+  addContact: (name: string, color?: string) => string;
+  /** оновити контакт (им'я/колір/фото) */
+  updateContact: (
+    id: string,
+    patch: {
+      name?: string;
+      color?: string;
+      photo?: string | null;
+      crop?: { x: number; y: number; size: number } | null;
+    },
+  ) => void;
+  /** видалити контакт */
+  removeContact: (id: string) => void;
   /** показати/приховати картку (не дає сховати останню) */
   toggleCard: (cardId: string) => void;
   /** рух картки в порядку: -1 вліво/вгору, +1 вправо/вниз */
@@ -261,6 +321,10 @@ const BankCtx = createContext<BankContextValue>({
   addMerchant: () => {},
   removeMerchant: () => {},
   setMerchantPhoto: () => {},
+  contacts: CONTACTS.map((c, i) => ({ id: `ct${i + 1}`, name: c.name, color: c.color })),
+  addContact: () => '',
+  updateContact: () => {},
+  removeContact: () => {},
   toggleCard: () => {},
   moveCard: () => {},
   addCard: () => '',
@@ -493,6 +557,65 @@ export function BankProvider({ children }: { children: ReactNode }) {
 
   const resetBank = useCallback(() => setBank(EMPTY), []);
 
+  /** додати контакт (им'я + вільний колір) */
+  const addContact = useCallback((name: string, color?: string) => {
+    const id = `ct${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    setBank((s) => {
+      const used = new Set(s.contacts.map((c) => c.color));
+      const pick =
+        color ??
+        [...CONTACTS.map((c) => c.color), '#1fc8c6', '#f4c531'].find((cc) => !used.has(cc)) ??
+        '#8a52d8';
+      return {
+        ...s,
+        contacts: [
+          ...s.contacts,
+          { id, name: name.trim().slice(0, 40) || 'Контакт', color: pick },
+        ],
+      };
+    });
+    return id;
+  }, []);
+
+  /** оновити контакт: им'я, колір, фото */
+  const updateContact = useCallback(
+    (
+      id: string,
+      patch: {
+        name?: string;
+        color?: string;
+        photo?: string | null;
+        crop?: { x: number; y: number; size: number } | null;
+      },
+    ) => {
+      setBank((s) => ({
+        ...s,
+        contacts: s.contacts.map((c) =>
+          c.id === id
+            ? {
+                ...c,
+                name: patch.name !== undefined ? (patch.name.trim().slice(0, 40) || c.name) : c.name,
+                color: patch.color ?? c.color,
+                photo:
+                  patch.photo !== undefined
+                    ? patch.photo ?? undefined
+                    : c.photo,
+                crop:
+                  patch.crop !== undefined
+                    ? patch.crop ?? undefined
+                    : c.crop,
+              }
+            : c,
+        ),
+      }));
+    },
+    [],
+  );
+
+  const removeContact = useCallback((id: string) => {
+    setBank((s) => ({ ...s, contacts: s.contacts.filter((c) => c.id !== id) }));
+  }, []);
+
   const value = useMemo(
     () => ({
       cards,
@@ -500,6 +623,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       visibleCards,
       customIds,
       merchants: bank.merchants,
+      contacts: bank.contacts,
       balances: bank.balances,
       ops: bank.ops,
       balanceOf,
@@ -510,6 +634,9 @@ export function BankProvider({ children }: { children: ReactNode }) {
       addMerchant,
       removeMerchant,
       setMerchantPhoto,
+      addContact,
+      updateContact,
+      removeContact,
       toggleCard,
       moveCard,
       addCard,
