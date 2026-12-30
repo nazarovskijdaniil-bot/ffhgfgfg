@@ -186,7 +186,7 @@ export default function App() {
     ) : screen === 'fop' ? (
       <FopPanel onBack={closeSub} />
     ) : screen === 'transferCard' ? (
-      <TransferToCard onBack={closeSub} fromCardId={transferFromId} />
+      <TransferToCard onBack={closeSub} fromCardId={transferFromId} dark={dark} />
     ) : null;
 
   const desktopNode = (() => {

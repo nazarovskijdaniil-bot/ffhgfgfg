@@ -247,8 +247,8 @@ function MBadge({ color, size }: { color: string; size: number }) {
   );
 }
 
-/** силует людини білим по кольоровому кружку + чорний бейдж «m» */
-function PersonAvatar({ color, size }: { color: string; size: number }) {
+/** силует людини білим по кольоровому кружку + бейдж «m» (обводка = фон картки) */
+function PersonAvatar({ color, size, border }: { color: string; size: number; border: string }) {
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
       <span
@@ -267,7 +267,7 @@ function PersonAvatar({ color, size }: { color: string; size: number }) {
           height: size * 0.38,
           right: -size * 0.02,
           bottom: -size * 0.02,
-          border: `${Math.max(2, size * 0.055)}px solid #1b1b1d`,
+          border: `${Math.max(2, size * 0.055)}px solid ${border}`,
         }}
       >
         <span className="text-white font-[700] leading-none" style={{ fontSize: size * 0.2 }}>
@@ -353,7 +353,17 @@ const CAT_AVATARS: Record<string, (p: { size: number }) => ReactElement> = {
 };
 
 /** аватар контакта: кот (у деяких) або силует; бейдж «m» — чорний */
-function ContactAvatar({ name, color, size }: { name: string; color: string; size: number }) {
+function ContactAvatar({
+  name,
+  color,
+  size,
+  border,
+}: {
+  name: string;
+  color: string;
+  size: number;
+  border: string;
+}) {
   const Cat = CAT_AVATARS[name];
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
@@ -377,7 +387,7 @@ function ContactAvatar({ name, color, size }: { name: string; color: string; siz
           height: size * 0.4,
           right: -size * 0.03,
           bottom: -size * 0.03,
-          border: `${Math.max(2, size * 0.06)}px solid #1b1b1d`,
+          border: `${Math.max(2, size * 0.06)}px solid ${border}`,
         }}
       >
         <span className="text-white font-[700] leading-none" style={{ fontSize: size * 0.21 }}>
@@ -397,7 +407,7 @@ const bankBadgeColor = (bank: string) => {
 };
 
 /** бейдж банку на аватарі отримувача (як кольоровий кружок із літерою) */
-function BankBadge({ bank, size }: { bank: string; size: number }) {
+function BankBadge({ bank, size, border }: { bank: string; size: number; border: string }) {
   const color = bankBadgeColor(bank);
   return (
     <span
@@ -408,7 +418,7 @@ function BankBadge({ bank, size }: { bank: string; size: number }) {
         right: 0,
         bottom: -2,
         background: color,
-        border: `${Math.max(2.5, size * 0.1)}px solid #1b1b1d`,
+        border: `${Math.max(2.5, size * 0.1)}px solid ${border}`,
       }}
     >
       <span className="text-white font-[700] leading-none" style={{ fontSize: size * 0.52 }}>
@@ -449,19 +459,27 @@ function CalcKeyboard({
   onDigit,
   onComma,
   onBack,
+  dark,
 }: {
   onDigit: (d: string) => void;
   onComma: () => void;
   onBack: () => void;
+  dark: boolean;
 }) {
-  const key =
-    'h-[57px] rounded-[10px] bg-[#48484c] active:bg-[#606064] flex flex-col items-center justify-center select-none';
+  const key = dark
+    ? 'h-[57px] rounded-[10px] bg-[#48484c] active:bg-[#606064] flex flex-col items-center justify-center select-none'
+    : 'h-[57px] rounded-[10px] bg-white active:bg-[#f2f2f5] flex flex-col items-center justify-center select-none shadow-[0_1px_0_rgba(0,0,0,0.12)]';
+  const digitC = dark ? 'text-white' : 'text-[#16181d]';
+  const letterC = dark ? 'text-white/75' : 'text-[#8e9297]';
+  const opsC = dark ? 'text-white/90' : 'text-[#16181d]';
   return (
-    <div className="shrink-0 bg-[#262629] pt-1 pb-[calc(6px+var(--safe-bottom))] px-[6px] select-none">
+    <div
+      className={`shrink-0 ${dark ? 'bg-[#262629]' : 'bg-[#e2e2e7]'} pt-1 pb-[calc(6px+var(--safe-bottom))] px-[6px] select-none`}
+    >
       {/* оператори — декоративні */}
       <div className="grid grid-cols-6 h-[58px] items-center text-center">
         {['+', '−', '×', '÷', '%', '='].map((o) => (
-          <span key={o} className="text-[26px] font-[300] text-white/90">
+          <span key={o} className={`text-[26px] font-[300] ${opsC}`}>
             {o}
           </span>
         ))}
@@ -473,22 +491,22 @@ function CalcKeyboard({
             onPointerDown={() => onDigit(d)}
             className={key}
           >
-            <span className="text-[27px] leading-[30px] text-white">{d}</span>
+            <span className={`text-[27px] leading-[30px] ${digitC}`}>{d}</span>
             {NUM_LETTERS[d] && (
-              <span className="text-[10px] leading-[11px] tracking-[0.08em] text-white/75">
+              <span className={`text-[10px] leading-[11px] tracking-[0.08em] ${letterC}`}>
                 {NUM_LETTERS[d]}
               </span>
             )}
           </button>
         ))}
         <button onPointerDown={() => onComma()} className={key}>
-          <span className="text-[27px] leading-[30px] text-white">,</span>
+          <span className={`text-[27px] leading-[30px] ${digitC}`}>,</span>
         </button>
         <button onPointerDown={() => onDigit('0')} className={key}>
-          <span className="text-[27px] leading-[30px] text-white">0</span>
+          <span className={`text-[27px] leading-[30px] ${digitC}`}>0</span>
         </button>
         <button onPointerDown={() => onBack()} className={key}>
-          <Icon name="backspace" size={24} className="text-white" />
+          <Icon name="backspace" size={24} className={digitC} />
         </button>
       </div>
     </div>
@@ -516,9 +534,11 @@ function loadFavs(): string[] {
 export function TransferToCard({
   onBack,
   fromCardId,
+  dark = true,
 }: {
   onBack: () => void;
   fromCardId: string | null;
+  dark?: boolean;
 }) {
   const { cardsOrdered, visibleCards, balanceOf, addOp, removeOp, customIds } = useBank();
 
@@ -546,6 +566,49 @@ export function TransferToCard({
   const bankCacheRef = useRef<Record<string, string>>({});
 
   const rates = useMemo(() => loadRates(), []);
+
+  /* ── кольори теми (екран має слідувати системній темі, як в оригіналі) ── */
+  const th = dark
+    ? {
+        page: '#050505',
+        page2: '#111112',
+        page3: '#0c0c0c',
+        card: '#1b1b1d',
+        text: 'text-white',
+        sub: 'text-white/50',
+        divider: 'bg-white/10',
+        badgeBorder: '#1b1b1d',
+        star: 'rgba(255,255,255,0.8)',
+        pill: 'bg-[#1f1f22]',
+        pillCircle: 'bg-[#3a3a3e] text-white',
+        chev: 'text-white/60',
+        calBtn: 'bg-[#1d1d1f] text-white/55',
+        sendDisabled: 'bg-[#2a2a2c] text-white/35',
+        sendEnabled: 'bg-white text-[#101010]',
+        backAmount: 'text-white',
+        dateInput: 'bg-white/10 text-white',
+        dateBtn: 'bg-white/10 text-white/80',
+      }
+    : {
+        page: '#f2f3f7',
+        page2: '#f7f8fa',
+        page3: '#f7f8fa',
+        card: '#ffffff',
+        text: 'text-[#16181d]',
+        sub: 'text-[#8e9297]',
+        divider: 'bg-black/[0.08]',
+        badgeBorder: '#ffffff',
+        star: '#c3c6cd',
+        pill: 'bg-white ring-1 ring-black/[0.06]',
+        pillCircle: 'bg-[#eceef2] text-[#16181d]',
+        chev: 'text-[#8e9297]',
+        calBtn: 'bg-[#eceef2] text-[#8e9297]',
+        sendDisabled: 'bg-[#d3d3d8] text-white',
+        sendEnabled: 'bg-[#101010] text-white',
+        backAmount: 'text-[#f0443b]',
+        dateInput: 'bg-[#eceef2] text-[#16181d]',
+        dateBtn: 'bg-[#eceef2] text-[#5b5e66]',
+      };
 
   /* перший показ: валюта = валюта картки-відправника */
   useEffect(() => {
@@ -781,18 +844,18 @@ export function TransferToCard({
 
   if (!sender) {
     return (
-      <div className="fixed inset-0 z-[90] bg-[#101010] fade-in">
-        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#101010]">
+      <div className={`fixed inset-0 z-[90] fade-in`} style={{ background: th.page }}>
+        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col" style={{ background: th.page }}>
           <div className="px-4 pt-[calc(8px+var(--safe-top))]">
             <button
               onClick={onBack}
               aria-label="Назад"
-              className="w-10 h-10 -ml-2 grid place-items-center text-white active:opacity-60 transition-opacity"
+              className={`w-10 h-10 -ml-2 grid place-items-center active:opacity-60 transition-opacity ${th.backAmount}`}
             >
               <Icon name="back" size={26} />
             </button>
           </div>
-          <div className="flex-1 grid place-items-center text-[15px] text-white/50">
+          <div className={`flex-1 grid place-items-center text-[15px] ${th.sub}`}>
             Немає карток для переказу
           </div>
         </div>
@@ -805,8 +868,8 @@ export function TransferToCard({
     const ownChips = visibleCards.filter((c) => c.id !== sender.id);
     const onlyDigitsQuery = /^\d[\d\s]*$/.test(q.trim());
     return (
-      <div className="fixed inset-0 z-[90] bg-[#050505] fade-in">
-        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#050505] overflow-y-auto no-scrollbar">
+      <div className={`fixed inset-0 z-[90] fade-in`} style={{ background: th.page }}>
+        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col overflow-y-auto no-scrollbar" style={{ background: th.page }}>
           {/* градієнтна шапка */}
           <div style={{ background: HEADER_GRADIENT }}>
             <div className="px-[18px] pt-[calc(12px+var(--safe-top))] flex items-center">
@@ -883,8 +946,8 @@ export function TransferToCard({
           <div className="px-[18px] pt-[23px] pb-[calc(20px+var(--safe-bottom))]">
             {/* пошук за номером: Знайдено */}
             {(isCardQuery || phoneMask) && (
-              <div className="rounded-[24px] bg-[#1b1b1d] px-[19px] pt-[19px] pb-[17px] fade-in">
-                <div className="text-[21px] font-[700] text-white">Знайдено</div>
+              <div className="rounded-[24px] px-[19px] pt-[19px] pb-[17px] fade-in" style={{ background: th.card }}>
+                <div className={`text-[21px] font-[700] ${th.text}`}>Знайдено</div>
                 {isCardQuery ? (
                   <button
                     onClick={() => pickCardNumber(digits, lookupBankSync(digits))}
@@ -897,9 +960,9 @@ export function TransferToCard({
                           <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
                         </svg>
                       </span>
-                      <BankBadge bank={lookupBankSync(digits)} size={30} />
+                      <BankBadge bank={lookupBankSync(digits)} size={30} border={th.badgeBorder} />
                     </span>
-                    <span className="min-w-0 text-[20px] font-[500] text-white truncate">
+                    <span className={`min-w-0 text-[20px] font-[500] ${th.text} truncate`}>
                       {maskCard(digits)}
                     </span>
                   </button>
@@ -916,11 +979,11 @@ export function TransferToCard({
                             <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
                           </svg>
                         </span>
-                        <span className="absolute rounded-full bg-[#0aa8a0] grid place-items-center" style={{ width: 30, height: 30, right: 0, bottom: -2, border: '3px solid #1b1b1d' }}>
+                        <span className="absolute rounded-full bg-[#0aa8a0] grid place-items-center" style={{ width: 30, height: 30, right: 0, bottom: -2, border: `3px solid ${th.badgeBorder}` }}>
                           <span className="text-white font-[700] leading-none text-[15px]">+</span>
                         </span>
                       </span>
-                      <span className="min-w-0 text-[20px] font-[500] text-white truncate">
+                      <span className={`min-w-0 text-[20px] font-[500] ${th.text} truncate`}>
                         {phoneMask}
                       </span>
                     </button>
@@ -932,7 +995,7 @@ export function TransferToCard({
             {/* звичайний режим: групові витрати + чипи + контакти */}
             {!isCardQuery && !phoneMask && (
               <>
-                <button className="w-full h-[80px] rounded-[24px] bg-[#1b1b1d] flex items-center gap-[14px] px-4 text-left active:opacity-80 transition-opacity">
+                <button className="w-full h-[80px] rounded-[24px] flex items-center gap-[14px] px-4 text-left active:opacity-80 transition-opacity" style={{ background: th.card }}>
                   <span className="w-[50px] h-[50px] rounded-full bg-[#1fc8c6] grid place-items-center shrink-0">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden>
                       <circle cx="8.6" cy="8.6" r="2.5" />
@@ -943,21 +1006,22 @@ export function TransferToCard({
                       <path d="M12.4 11.4c-.4 0-.8 0-1.1.1 1 .6 1.7 1.5 1.9 2.6h2.3v-.9c0-1.1-1.3-1.8-3.1-1.8z" />
                     </svg>
                   </span>
-                  <span className="text-[21px] text-white">Групові витрати</span>
+                  <span className={`text-[21px] ${th.text}`}>Групові витрати</span>
                 </button>
 
                 {ownChips.length > 0 && (
                   <>
-                    <div className="mt-[24px] h-px bg-white/10" />
+                    <div className={`mt-[24px] h-px ${th.divider}`} />
                     <div className="flex gap-[17px] overflow-x-auto no-scrollbar mt-[30px] -mx-[18px] px-[18px]">
                       {ownChips.map((c) => (
                         <button
                           key={c.id}
                           onClick={() => pickOwn(c)}
-                          className="shrink-0 h-[52px] rounded-[20px] bg-[#1b1b1d] flex items-center gap-[11px] px-[14px] active:opacity-80 transition-opacity"
+                          className="shrink-0 h-[52px] rounded-[20px] flex items-center gap-[11px] px-[14px] active:opacity-80 transition-opacity"
+                          style={{ background: th.card }}
                         >
                           <MBadge color={KIND_CIRCLE[c.kind]} size={36} />
-                          <span className="text-[17px] text-white whitespace-nowrap">
+                          <span className={`text-[17px] whitespace-nowrap ${th.text}`}>
                             На мою{' '}
                             {customIds.includes(c.id) ? c.name : KIND_ACC[c.kind]}
                           </span>
@@ -967,8 +1031,8 @@ export function TransferToCard({
                   </>
                 )}
 
-                <div className="mt-[30px] rounded-[24px] bg-[#1b1b1d] px-[16px] pt-[19px] pb-[6px]">
-                  <div className="text-[20px] font-[700] text-white">Контакти</div>
+                <div className="mt-[30px] rounded-[24px] px-[16px] pt-[19px] pb-[6px]" style={{ background: th.card }}>
+                  <div className={`text-[20px] font-[700] ${th.text}`}>Контакти</div>
                   {contactList.length === 0 ? (
                     <div className="py-8 text-center text-[15px] text-white/40">
                       Нічого не знайдено
@@ -982,8 +1046,8 @@ export function TransferToCard({
                             onClick={() => pickContact(c.name, c.color)}
                             className="flex-1 min-w-0 flex items-center gap-[13px] text-left active:opacity-70 transition-opacity"
                           >
-                            <ContactAvatar name={c.name} color={c.color} size={42} />
-                            <span className="text-[18px] text-white truncate">{c.name}</span>
+                            <ContactAvatar name={c.name} color={c.color} size={42} border={th.badgeBorder} />
+                            <span className={`text-[18px] truncate ${th.text}`}>{c.name}</span>
                           </button>
                           <button
                             onClick={() => toggleFav(c.name)}
@@ -995,7 +1059,7 @@ export function TransferToCard({
                               height="27"
                               viewBox="0 0 24 24"
                               fill={fav ? '#ffd645' : 'none'}
-                              stroke={fav ? '#ffd645' : 'rgba(255,255,255,0.8)'}
+                              stroke={fav ? '#ffd645' : th.star}
                               strokeWidth="1.5"
                               strokeLinejoin="round"
                               aria-hidden
@@ -1028,8 +1092,8 @@ export function TransferToCard({
           ? KIND_CIRCLE[recipient.card.kind]
           : '#4d9be8';
     return (
-      <div className="fixed inset-0 z-[90] bg-[#111112] fade-in">
-        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#111112]">
+      <div className={`fixed inset-0 z-[90] fade-in`} style={{ background: th.page2 }}>
+        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col" style={{ background: th.page2 }}>
           {/* банер «недостатньо коштів» */}
           {banner > 0 && (
             <div className="absolute inset-x-4 top-[calc(10px+var(--safe-top))] z-10">
@@ -1043,9 +1107,9 @@ export function TransferToCard({
             <button
               onClick={() => setStep('who')}
               aria-label="Назад"
-              className="w-11 h-11 -ml-2 grid place-items-center text-white active:opacity-60 transition-opacity"
+              className={`w-11 h-11 -ml-2 grid place-items-center active:opacity-60 transition-opacity ${th.backAmount}`}
             >
-              <Icon name="back" size={28} />
+              <Icon name="backLong" size={25} />
             </button>
           </div>
 
@@ -1054,7 +1118,7 @@ export function TransferToCard({
             {recipient?.type === 'own' ? (
               <MBadge color={KIND_CIRCLE[recipient.card.kind]} size={56} />
             ) : recipient?.type === 'contact' ? (
-              <ContactAvatar name={recipient.name} color={recipient.color} size={56} />
+              <ContactAvatar name={recipient.name} color={recipient.color} size={56} border={th.badgeBorder} />
             ) : recipient?.type === 'card' ? (
               <span className="relative shrink-0" style={{ width: 56, height: 56 }}>
                 <span className="w-full h-full rounded-full bg-[#3f8cff] grid place-items-center">
@@ -1063,15 +1127,15 @@ export function TransferToCard({
                     <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
                   </svg>
                 </span>
-                <BankBadge bank={recipient.bank} size={31} />
+                <BankBadge bank={recipient.bank} size={31} border={th.badgeBorder} />
               </span>
             ) : (
-              <PersonAvatar color={rc} size={56} />
+              <PersonAvatar color={rc} size={56} border={th.badgeBorder} />
             )}
             <span className="min-w-0">
               {recipient?.type === 'own' && (
                 <>
-                  <span className="block text-[20px] font-[600] text-white truncate">
+                  <span className={`block text-[20px] font-[600] truncate ${th.text}`}>
                     {recipientName}
                   </span>
                   <span className="mt-[2px] block text-[16px] text-[#8e8e93] truncate">
@@ -1080,13 +1144,13 @@ export function TransferToCard({
                 </>
               )}
               {recipient?.type === 'contact' && (
-                <span className="block text-[20px] font-[600] text-white truncate">
+                <span className={`block text-[20px] font-[600] truncate ${th.text}`}>
                   {recipient.name}
                 </span>
               )}
               {recipient?.type === 'card' && (
                 <>
-                  <span className="block text-[20px] font-[600] text-white truncate">
+                  <span className={`block text-[20px] font-[600] truncate ${th.text}`}>
                     {formatCardInput(recipient.digits)}
                   </span>
                   <span className="mt-[2px] block text-[16px] text-[#8e8e93] truncate">
@@ -1096,7 +1160,7 @@ export function TransferToCard({
               )}
               {recipient?.type === 'phone' && (
                 <>
-                  <span className="block text-[20px] font-[600] text-white truncate">
+                  <span className={`block text-[20px] font-[600] truncate ${th.text}`}>
                     {asPhone(recipient.digits)}
                   </span>
                   <span className="mt-[2px] block text-[16px] text-[#8e8e93]">Номер телефону</span>
@@ -1112,23 +1176,23 @@ export function TransferToCard({
                 buzz(8);
                 setCur((c) => (c === 'UAH' ? 'USD' : c === 'USD' ? 'EUR' : 'UAH'));
               }}
-              className="h-[46px] rounded-full bg-[#1f1f22] flex items-center gap-2 px-3 active:opacity-80 transition-opacity"
+              className={`h-[46px] rounded-full flex items-center gap-2 px-3 active:opacity-80 transition-opacity ${th.pill}`}
             >
-              <span className="w-7 h-7 rounded-full bg-[#3a3a3e] grid place-items-center text-white text-[14px] font-[600]">
+              <span className={`w-7 h-7 rounded-full grid place-items-center text-[14px] font-[600] ${th.pillCircle}`}>
                 {cur === 'UAH' ? '₴' : cur === 'USD' ? '$' : '€'}
               </span>
               {sameCur ? (
-                <span className="text-[16px] text-white">
+                <span className={`text-[16px] ${th.text}`}>
                   {cur === 'UAH' ? 'Гривня' : cur === 'USD' ? 'Долар' : 'Євро'}
                 </span>
               ) : (
-                <span className="text-[16px] text-white num">
+                <span className={`text-[16px] num ${th.text}`}>
                   {fmtDot(rateToSender(cur), '').trim()} {curSymbol(sender.currency)}
                 </span>
               )}
-              <Icon name="chevronDown" size={14} className="text-white/60" />
+              <Icon name="chevronDown" size={14} className={th.chev} />
             </button>
-            <div className="mt-6 flex items-start text-white font-[600] num leading-none">
+            <div className={`mt-6 flex items-start font-[600] num leading-none ${th.text}`}>
               <span className="text-[64px]">{displayRaw(raw)}</span>
               {cur === 'UAH' ? (
                 <MaskIcon name="hryvnia" size={44} className="ml-[6px] mt-[10px]" />
@@ -1138,7 +1202,7 @@ export function TransferToCard({
                 </span>
               )}
             </div>
-            <div className="mt-5 text-[17px] text-white/50">Немає комісії</div>
+            <div className={`mt-5 text-[17px] ${th.sub}`}>Немає комісії</div>
           </div>
 
           {/* дата + надіслати */}
@@ -1149,7 +1213,7 @@ export function TransferToCard({
               className={`w-[76px] h-[64px] rounded-[20px] grid place-items-center shrink-0 active:opacity-80 transition-all ${
                 date
                   ? 'text-white'
-                  : 'bg-[#1d1d1f] text-white/55'
+                  : th.calBtn
               }`}
               style={
                 date
@@ -1171,10 +1235,10 @@ export function TransferToCard({
               disabled={sendDisabled}
               className={`flex-1 h-[64px] rounded-[24px] text-[20px] font-[600] transition-all active:opacity-80 ${
                 sendDisabled
-                  ? 'bg-[#2a2a2c] text-white/35'
+                  ? th.sendDisabled
                   : insufficient
                     ? 'bg-[#f5483d] text-white'
-                    : 'bg-white text-[#101010]'
+                    : th.sendEnabled
               }`}
             >
               Надіслати
@@ -1189,22 +1253,22 @@ export function TransferToCard({
                   if (!e.target.value) return;
                   setDate(fromLocalInput(e.target.value));
                 }}
-                className="flex-1 h-12 rounded-[16px] bg-white/10 px-4 outline-none text-[15.5px] text-white [color-scheme:dark]"
-                style={{ colorScheme: 'dark' }}
+                className={`flex-1 h-12 rounded-[16px] px-4 outline-none text-[15.5px] ${th.dateInput}`}
+                style={{ colorScheme: dark ? 'dark' : 'light' }}
               />
               <button
                 onClick={() => {
                   setDate('');
                   setShowDate(false);
                 }}
-                className="h-12 rounded-[16px] bg-white/10 px-4 text-[14px] text-white/80 active:opacity-70 transition-opacity"
+                className={`h-12 rounded-[16px] px-4 text-[14px] active:opacity-70 transition-opacity ${th.dateBtn}`}
               >
                 Зараз
               </button>
             </div>
           )}
 
-          <CalcKeyboard onDigit={pressDigit} onComma={pressComma} onBack={pressBack} />
+          <CalcKeyboard onDigit={pressDigit} onComma={pressComma} onBack={pressBack} dark={dark} />
         </div>
       </div>
     );
@@ -1243,19 +1307,19 @@ export function TransferToCard({
         : '#3a3a3e';
 
   return (
-    <div className="fixed inset-0 z-[90] bg-[#0c0c0c] fade-in">
-      <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#0c0c0c]">
+    <div className={`fixed inset-0 z-[90] fade-in`} style={{ background: th.page3 }}>
+      <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col" style={{ background: th.page3 }}>
         <div className="pt-[calc(16px+var(--safe-top))]" />
         <div className="flex-1 flex flex-col items-center px-6">
           <div className="mt-[6vh]">
             <Avatar size={190} textClassName="text-[64px]" fontClassName="font-semibold" />
           </div>
-          <h1 className="mt-9 text-[34px] leading-[1.15] font-[600] text-white text-center">
+          <h1 className={`mt-9 text-[34px] leading-[1.15] font-[600] text-center ${th.text}`}>
             Платіж надіслано
           </h1>
           <div className="mt-8 flex items-center gap-4 max-w-full">
             <MiniCard color={miniColor} />
-            <span className="text-[19px] text-white leading-[26px]">
+            <span className={`text-[19px] leading-[26px] ${th.text}`}>
               <b className="font-[700]">{amtText}</b> {recipientLine}
             </span>
           </div>
