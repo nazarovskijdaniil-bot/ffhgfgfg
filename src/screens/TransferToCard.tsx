@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { CONTACTS } from '../data/mock';
 import type { Card, CardKind } from '../data/types';
 import { useBank } from '../bank';
@@ -261,18 +261,158 @@ function PersonAvatar({ color, size }: { color: string; size: number }) {
         </svg>
       </span>
       <span
-        className="absolute rounded-full bg-[#0d0d0d] grid place-items-center"
+        className="absolute rounded-full bg-[#0b0b0b] grid place-items-center"
         style={{
           width: size * 0.38,
           height: size * 0.38,
           right: -size * 0.02,
           bottom: -size * 0.02,
-          border: '2px solid #101010',
+          border: `${Math.max(2, size * 0.055)}px solid #1b1b1d`,
         }}
       >
         <span className="text-white font-[700] leading-none" style={{ fontSize: size * 0.2 }}>
           m
         </span>
+      </span>
+    </span>
+  );
+}
+
+/* ─────────── мультяшні коти-аватарки (як у mono-референсі) ─────────── */
+
+/** Кіт у короні й окулярах на гірчичному фоні (Альфред М.) */
+function CatAlfred({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
+      <circle cx="24" cy="24" r="24" fill="#d9a83f" />
+      {/* голова */}
+      <path d="M11 26c0-8 5-13 13-13s13 5 13 13-5 10-13 10-13-2-13-10z" fill="#fff" stroke="#111" strokeWidth="1.6" />
+      {/* вуха */}
+      <path d="M12 18l-2-7 7 3zM36 18l2-7-7 3z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
+      {/* корона */}
+      <path d="M16 9l3 4 5-5 5 5 3-4v7H16z" fill="#f4c531" stroke="#111" strokeWidth="1.4" strokeLinejoin="round" />
+      {/* окуляри */}
+      <rect x="14.5" y="23" width="8.4" height="5.4" rx="1.6" fill="#111" />
+      <rect x="25.1" y="23" width="8.4" height="5.4" rx="1.6" fill="#111" />
+      <path d="M22.9 25h2.2" stroke="#111" strokeWidth="1.6" />
+      {/* ніс і вуса */}
+      <path d="M23.2 31.6h1.6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M17 31l-5-1M17 33.4l-5 1M31 31l5-1M31 33.4l5 1" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Спокійний кіт у жовтому панамі на синьому фоні (Андрій М.) */
+function CatAndriy({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
+      <circle cx="24" cy="24" r="24" fill="#3f8cff" />
+      {/* голова */}
+      <path d="M11 27c0-8 5-13 13-13s13 5 13 13-5 10-13 10-13-2-13-10z" fill="#fff" stroke="#111" strokeWidth="1.6" />
+      {/* вуха */}
+      <path d="M12 19l-2-7 7 3zM36 19l2-7-7 3z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
+      {/* панама */}
+      <path d="M13 16c0-6 5-9 11-9s11 3 11 9z" fill="#f4c531" stroke="#111" strokeWidth="1.5" />
+      <path d="M10 16.5h28" stroke="#111" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 8.5l2-2 2 2" fill="none" stroke="#111" strokeWidth="1.3" strokeLinecap="round" />
+      {/* очі напівзаплющені */}
+      <path d="M17.5 26.5h4M26.5 26.5h4" stroke="#111" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M17.5 26.5c1-1.4 3-1.4 4 0M26.5 26.5c1-1.4 3-1.4 4 0" fill="none" stroke="#111" strokeWidth="1.2" />
+      {/* ніс і вуса */}
+      <path d="M23.2 31.6h1.6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M17 31l-5-1M17 33.4l-5 1M31 31l5-1M31 33.4l5 1" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Сердитий кіт на синьо-бузковому фоні (Аня Обшага) */
+function CatAnya({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
+      <circle cx="24" cy="24" r="24" fill="#7583e8" />
+      {/* голова */}
+      <path d="M11 27c0-8 5-13 13-13s13 5 13 13-5 10-13 10-13-2-13-10z" fill="#fff" stroke="#111" strokeWidth="1.6" />
+      {/* вуха */}
+      <path d="M12 19l-2-7 7 3zM36 19l2-7-7 3z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
+      {/* сердиті брови */}
+      <path d="M16 22.5l5 1.6M32 22.5l-5 1.6" stroke="#111" strokeWidth="1.8" strokeLinecap="round" />
+      {/* очі */}
+      <circle cx="19" cy="27" r="1.7" fill="#111" />
+      <circle cx="29" cy="27" r="1.7" fill="#111" />
+      {/* ніс і вуса */}
+      <path d="M23.2 32h1.6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M17 31.4l-5-1M17 33.8l-5 1M31 31.4l5-1M31 33.8l5 1" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const CAT_AVATARS: Record<string, (p: { size: number }) => ReactElement> = {
+  'Альфред М.': CatAlfred,
+  'Андрій М.': CatAndriy,
+  'Аня Обшага': CatAnya,
+};
+
+/** аватар контакта: кот (у деяких) або силует; бейдж «m» — чорний */
+function ContactAvatar({ name, color, size }: { name: string; color: string; size: number }) {
+  const Cat = CAT_AVATARS[name];
+  return (
+    <span className="relative shrink-0" style={{ width: size, height: size }}>
+      {Cat ? (
+        <Cat size={size} />
+      ) : (
+        <span
+          className="rounded-full grid place-items-center overflow-hidden"
+          style={{ width: size, height: size, background: color }}
+        >
+          <svg viewBox="0 0 24 24" style={{ width: size * 0.62, height: size * 0.62 }} fill="#fff">
+            <circle cx="12" cy="8.2" r="3.4" />
+            <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
+          </svg>
+        </span>
+      )}
+      <span
+        className="absolute rounded-full bg-[#0b0b0b] grid place-items-center"
+        style={{
+          width: size * 0.4,
+          height: size * 0.4,
+          right: -size * 0.03,
+          bottom: -size * 0.03,
+          border: `${Math.max(2, size * 0.06)}px solid #1b1b1d`,
+        }}
+      >
+        <span className="text-white font-[700] leading-none" style={{ fontSize: size * 0.21 }}>
+          m
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** кольори бейджів банків (детерміновано за назвою) */
+const BANK_BADGE_COLORS = ['#1ea748', '#e8792e', '#8a3ffc', '#2f6ce6', '#0aa8a0', '#d84a6b', '#b8860b'];
+const bankBadgeColor = (bank: string) => {
+  let h = 0;
+  for (let i = 0; i < bank.length; i++) h = (h * 31 + bank.charCodeAt(i)) >>> 0;
+  return BANK_BADGE_COLORS[h % BANK_BADGE_COLORS.length];
+};
+
+/** бейдж банку на аватарі отримувача (як кольоровий кружок із літерою) */
+function BankBadge({ bank, size }: { bank: string; size: number }) {
+  const color = bankBadgeColor(bank);
+  return (
+    <span
+      className="absolute rounded-full grid place-items-center"
+      style={{
+        width: size,
+        height: size,
+        right: 0,
+        bottom: -2,
+        background: color,
+        border: `${Math.max(2.5, size * 0.1)}px solid #1b1b1d`,
+      }}
+    >
+      <span className="text-white font-[700] leading-none" style={{ fontSize: size * 0.52 }}>
+        {bank.slice(0, 1).toLowerCase()}
       </span>
     </span>
   );
@@ -663,23 +803,24 @@ export function TransferToCard({
   /* ─────────── ЕКРАН 1: вибір отримувача ─────────── */
   if (step === 'who') {
     const ownChips = visibleCards.filter((c) => c.id !== sender.id);
+    const onlyDigitsQuery = /^\d[\d\s]*$/.test(q.trim());
     return (
-      <div className="fixed inset-0 z-[90] bg-[#0b0b0b] fade-in">
-        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#0b0b0b] overflow-y-auto no-scrollbar">
+      <div className="fixed inset-0 z-[90] bg-[#050505] fade-in">
+        <div className="relative mx-auto h-[100dvh] w-full max-w-[430px] flex flex-col bg-[#050505] overflow-y-auto no-scrollbar">
           {/* градієнтна шапка */}
-          <div style={{ background: HEADER_GRADIENT }} className="pb-6">
-            <div className="px-4 pt-[calc(10px+var(--safe-top))] flex items-center">
+          <div style={{ background: HEADER_GRADIENT }}>
+            <div className="px-[18px] pt-[calc(12px+var(--safe-top))] flex items-center">
               <button
                 onClick={onBack}
                 aria-label="Назад"
-                className="w-11 h-11 -ml-2 grid place-items-center text-white active:opacity-60 transition-opacity"
+                className="w-10 h-10 -ml-1 grid place-items-center text-white active:opacity-60 transition-opacity"
               >
-                <Icon name="back" size={28} />
+                <Icon name="backLong" size={25} />
               </button>
               <span className="flex-1" />
               <svg
-                width="26"
-                height="26"
+                width="23"
+                height="23"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -694,74 +835,93 @@ export function TransferToCard({
                 <path d="M10 13h4" />
               </svg>
             </div>
-            <h1 className="px-6 mt-3 text-[34px] leading-[1.1] font-[700] text-white">
+            <h1 className="px-[18px] mt-[10px] text-[28px] leading-[1.2] font-[700] text-white">
               Переказ на картку
             </h1>
-            <div className="px-4 mt-5">
-              <div className="flex items-center rounded-[16px] bg-white/[0.16] h-[54px] pl-5 pr-3">
+            <div className="px-[18px] mt-[13px]">
+              <div className="flex items-center rounded-[16px] bg-white/20 h-[52px] pl-[17px] pr-2">
                 <input
                   autoFocus
                   inputMode="text"
-                  value={formatCardInput(digits)}
+                  value={onlyDigitsQuery ? formatCardInput(digits) : q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Уведіть ім'я, номер картки або телефон"
-                  className="flex-1 min-w-0 bg-transparent outline-none text-[16.5px] text-white placeholder:text-white/55"
+                  className="flex-1 min-w-0 bg-transparent outline-none text-[17px] text-white placeholder:text-white/60"
                 />
-                <span className="w-10 h-10 grid place-items-center text-white shrink-0">
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden
+                {q ? (
+                  <button
+                    onClick={() => setQ('')}
+                    aria-label="Очистити"
+                    className="w-10 h-10 grid place-items-center text-white shrink-0 active:opacity-60 transition-opacity"
                   >
-                    <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
-                    <circle cx="12" cy="12" r="2.2" />
-                  </svg>
-                </span>
+                    <Icon name="x" size={20} />
+                  </button>
+                ) : (
+                  <span className="w-10 h-10 grid place-items-center text-white shrink-0">
+                    <svg
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
+                      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+                      <rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1" />
+                    </svg>
+                  </span>
+                )}
               </div>
             </div>
+            <div className="h-[17px]" />
           </div>
 
           {/* вміст під шапкою */}
-          <div className="px-4 pt-4 pb-[calc(20px+var(--safe-bottom))]">
+          <div className="px-[18px] pt-[23px] pb-[calc(20px+var(--safe-bottom))]">
             {/* пошук за номером: Знайдено */}
             {(isCardQuery || phoneMask) && (
-              <div className="rounded-[22px] bg-[#1d1d1f] px-4 pt-4 pb-4 fade-in">
-                <div className="text-[22px] font-[700] text-white">Знайдено</div>
+              <div className="rounded-[24px] bg-[#1b1b1d] px-[19px] pt-[19px] pb-[17px] fade-in">
+                <div className="text-[21px] font-[700] text-white">Знайдено</div>
                 {isCardQuery ? (
                   <button
                     onClick={() => pickCardNumber(digits, lookupBankSync(digits))}
-                    className="mt-2 w-full flex items-center gap-4 text-left active:opacity-70 transition-opacity"
+                    className="mt-[13px] w-full flex items-center gap-4 text-left active:opacity-70 transition-opacity"
                   >
-                    <PersonAvatar color="#4d9be8" size={56} />
-                    <span className="min-w-0">
-                      <span className="block text-[19px] font-[500] text-white truncate">
-                        {maskCard(digits)}
+                    <span className="relative shrink-0" style={{ width: 55, height: 55 }}>
+                      <span className="w-full h-full rounded-full bg-[#3f8cff] grid place-items-center">
+                        <svg viewBox="0 0 24 24" style={{ width: 34, height: 34 }} fill="#fff">
+                          <circle cx="12" cy="8.2" r="3.4" />
+                          <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
+                        </svg>
                       </span>
-                      <span className="mt-[2px] block text-[15.5px] text-[#8e8e93] truncate">
-                        {lookupBankSync(digits)}
-                      </span>
+                      <BankBadge bank={lookupBankSync(digits)} size={30} />
+                    </span>
+                    <span className="min-w-0 text-[20px] font-[500] text-white truncate">
+                      {maskCard(digits)}
                     </span>
                   </button>
                 ) : (
                   phoneMask && (
                     <button
                       onClick={() => pickPhone(digits)}
-                      className="mt-2 w-full flex items-center gap-4 text-left active:opacity-70 transition-opacity"
+                      className="mt-[13px] w-full flex items-center gap-4 text-left active:opacity-70 transition-opacity"
                     >
-                      <PersonAvatar color="#4d9be8" size={56} />
-                      <span className="min-w-0">
-                        <span className="block text-[19px] font-[500] text-white truncate">
-                          {phoneMask}
+                      <span className="relative shrink-0" style={{ width: 55, height: 55 }}>
+                        <span className="w-full h-full rounded-full bg-[#3f8cff] grid place-items-center">
+                          <svg viewBox="0 0 24 24" style={{ width: 34, height: 34 }} fill="#fff">
+                            <circle cx="12" cy="8.2" r="3.4" />
+                            <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
+                          </svg>
                         </span>
-                        <span className="mt-[2px] block text-[15.5px] text-[#8e8e93]">
-                          Номер телефону
+                        <span className="absolute rounded-full bg-[#0aa8a0] grid place-items-center" style={{ width: 30, height: 30, right: 0, bottom: -2, border: '3px solid #1b1b1d' }}>
+                          <span className="text-white font-[700] leading-none text-[15px]">+</span>
                         </span>
+                      </span>
+                      <span className="min-w-0 text-[20px] font-[500] text-white truncate">
+                        {phoneMask}
                       </span>
                     </button>
                   )
@@ -772,30 +932,32 @@ export function TransferToCard({
             {/* звичайний режим: групові витрати + чипи + контакти */}
             {!isCardQuery && !phoneMask && (
               <>
-                <button className="w-full h-[86px] rounded-[22px] bg-[#1d1d1f] flex items-center gap-4 px-4 text-left active:opacity-80 transition-opacity">
-                  <span className="w-[54px] h-[54px] rounded-full bg-[#20c5b6] grid place-items-center shrink-0">
+                <button className="w-full h-[80px] rounded-[24px] bg-[#1b1b1d] flex items-center gap-[14px] px-4 text-left active:opacity-80 transition-opacity">
+                  <span className="w-[50px] h-[50px] rounded-full bg-[#1fc8c6] grid place-items-center shrink-0">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden>
-                      <circle cx="9" cy="9" r="2.6" />
-                      <circle cx="15.5" cy="9.5" r="2.2" />
-                      <path d="M9 12.6c-2.8 0-4.8 1.5-4.8 3.5V18h9.6v-1.9c0-2-2-3.5-4.8-3.5z" />
-                      <path d="M15.5 12.9c-.6 0-1.2.1-1.7.3 1.3.7 2.2 1.8 2.2 3.3V18h3.8v-1.5c0-1.9-1.8-3.6-4.3-3.6z" />
+                      <circle cx="8.6" cy="8.6" r="2.5" />
+                      <circle cx="15.6" cy="9" r="2.1" />
+                      <circle cx="12.4" cy="7.2" r="1.7" />
+                      <path d="M8.6 12.3c-2.6 0-4.5 1.4-4.5 3.3v1.9h9v-1.9c0-1.9-1.9-3.3-4.5-3.3z" />
+                      <path d="M15.6 12.8c-.5 0-1 .1-1.4.2 1.1.6 1.9 1.6 1.9 2.9v1.6h3.6v-1.4c0-1.8-1.7-3.3-4.1-3.3z" />
+                      <path d="M12.4 11.4c-.4 0-.8 0-1.1.1 1 .6 1.7 1.5 1.9 2.6h2.3v-.9c0-1.1-1.3-1.8-3.1-1.8z" />
                     </svg>
                   </span>
-                  <span className="text-[19px] text-white">Групові витрати</span>
+                  <span className="text-[21px] text-white">Групові витрати</span>
                 </button>
 
                 {ownChips.length > 0 && (
                   <>
-                    <div className="mx-[-16px] mt-5 mb-5 h-px bg-white/10" />
-                    <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4">
+                    <div className="mt-[24px] h-px bg-white/10" />
+                    <div className="flex gap-[17px] overflow-x-auto no-scrollbar mt-[30px] -mx-[18px] px-[18px]">
                       {ownChips.map((c) => (
                         <button
                           key={c.id}
                           onClick={() => pickOwn(c)}
-                          className="shrink-0 h-[86px] rounded-[22px] bg-[#1d1d1f] flex items-center gap-3.5 px-4 active:opacity-80 transition-opacity"
+                          className="shrink-0 h-[52px] rounded-[20px] bg-[#1b1b1d] flex items-center gap-[11px] px-[14px] active:opacity-80 transition-opacity"
                         >
-                          <MBadge color={KIND_CIRCLE[c.kind]} size={48} />
-                          <span className="text-[19px] text-white whitespace-nowrap">
+                          <MBadge color={KIND_CIRCLE[c.kind]} size={36} />
+                          <span className="text-[17px] text-white whitespace-nowrap">
                             На мою{' '}
                             {customIds.includes(c.id) ? c.name : KIND_ACC[c.kind]}
                           </span>
@@ -805,8 +967,8 @@ export function TransferToCard({
                   </>
                 )}
 
-                <div className="mt-5 rounded-[22px] bg-[#1d1d1f] px-4 pt-4 pb-2">
-                  <div className="text-[24px] font-[700] text-white">Контакти</div>
+                <div className="mt-[30px] rounded-[24px] bg-[#1b1b1d] px-[16px] pt-[19px] pb-[6px]">
+                  <div className="text-[20px] font-[700] text-white">Контакти</div>
                   {contactList.length === 0 ? (
                     <div className="py-8 text-center text-[15px] text-white/40">
                       Нічого не знайдено
@@ -815,26 +977,26 @@ export function TransferToCard({
                     contactList.map((c) => {
                       const fav = favs.includes(c.name);
                       return (
-                        <div key={c.name} className="flex items-center h-[74px]">
+                        <div key={c.name} className="flex items-center h-[54px]">
                           <button
                             onClick={() => pickContact(c.name, c.color)}
-                            className="flex-1 min-w-0 flex items-center gap-4 text-left active:opacity-70 transition-opacity"
+                            className="flex-1 min-w-0 flex items-center gap-[13px] text-left active:opacity-70 transition-opacity"
                           >
-                            <PersonAvatar color={c.color} size={52} />
-                            <span className="text-[19px] text-white truncate">{c.name}</span>
+                            <ContactAvatar name={c.name} color={c.color} size={42} />
+                            <span className="text-[18px] text-white truncate">{c.name}</span>
                           </button>
                           <button
                             onClick={() => toggleFav(c.name)}
                             aria-label={fav ? 'Прибрати з обраних' : 'До обраних'}
-                            className="w-11 h-11 grid place-items-center shrink-0 active:opacity-60 transition-opacity"
+                            className="w-10 h-10 grid place-items-center shrink-0 active:opacity-60 transition-opacity"
                           >
                             <svg
-                              width="24"
-                              height="24"
+                              width="27"
+                              height="27"
                               viewBox="0 0 24 24"
                               fill={fav ? '#ffd645' : 'none'}
-                              stroke={fav ? '#ffd645' : 'rgba(255,255,255,0.75)'}
-                              strokeWidth="1.7"
+                              stroke={fav ? '#ffd645' : 'rgba(255,255,255,0.8)'}
+                              strokeWidth="1.5"
                               strokeLinejoin="round"
                               aria-hidden
                             >
@@ -892,7 +1054,17 @@ export function TransferToCard({
             {recipient?.type === 'own' ? (
               <MBadge color={KIND_CIRCLE[recipient.card.kind]} size={56} />
             ) : recipient?.type === 'contact' ? (
-              <PersonAvatar color={recipient.color} size={56} />
+              <ContactAvatar name={recipient.name} color={recipient.color} size={56} />
+            ) : recipient?.type === 'card' ? (
+              <span className="relative shrink-0" style={{ width: 56, height: 56 }}>
+                <span className="w-full h-full rounded-full bg-[#3f8cff] grid place-items-center">
+                  <svg viewBox="0 0 24 24" style={{ width: 35, height: 35 }} fill="#fff">
+                    <circle cx="12" cy="8.2" r="3.4" />
+                    <path d="M12 13c-3.9 0-6.4 2-6.4 4.6V21h12.8v-3.4C18.4 15 15.9 13 12 13z" />
+                  </svg>
+                </span>
+                <BankBadge bank={recipient.bank} size={31} />
+              </span>
             ) : (
               <PersonAvatar color={rc} size={56} />
             )}

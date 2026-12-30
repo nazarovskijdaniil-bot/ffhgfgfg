@@ -74,7 +74,8 @@ export type IconName =
   | 'cameraFill'
   | 'imageFill'
   | 'calendar'
-  | 'arrowsH';
+  | 'arrowsH'
+  | 'backLong';
 
 const P: Record<IconName, ReactElement> = {
   home: (
@@ -594,6 +595,12 @@ const P: Record<IconName, ReactElement> = {
     </>
   ),
   arrowsH: <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16" />,
+  backLong: (
+    <>
+      <path d="M20 12H4.5" strokeWidth="2.1" />
+      <path d="M11 4.5L3.5 12l7.5 7.5" strokeWidth="2.1" />
+    </>
+  ),
 };
 
 export function Icon({
