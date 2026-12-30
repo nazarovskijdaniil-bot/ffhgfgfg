@@ -907,7 +907,22 @@ export function TransferToCard({
                   autoFocus
                   inputMode="text"
                   value={onlyDigitsQuery ? formatCardInput(digits) : q}
-                  onChange={(e) => setQ(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    // максимум 16 цифр у номері картки: 17-ту і далі не приймаємо
+                    let count = 0;
+                    let cut = raw.length;
+                    for (let i = 0; i < raw.length; i++) {
+                      if (/\d/.test(raw[i])) {
+                        count++;
+                        if (count > 16) {
+                          cut = i;
+                          break;
+                        }
+                      }
+                    }
+                    setQ(cut === raw.length ? raw : raw.slice(0, cut));
+                  }}
                   placeholder="Уведіть ім'я, номер картки або телефон"
                   className="flex-1 min-w-0 bg-transparent outline-none text-[17px] text-white placeholder:text-white/60"
                 />
