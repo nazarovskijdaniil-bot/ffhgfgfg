@@ -6,11 +6,20 @@ import { useToast, useLayout } from '../state';
 import { useBank } from '../bank';
 import { Icon, type IconName } from './Icon';
 import { FlippableCard } from './CardVisual';
+import { sheetGradient } from './cardGradients';
 import { TxList } from './TxList';
 
 const LIMITS: Partial<Record<string, number>> = { black: 20_000, white: 5_000 };
 
-export function CardSheet({ card, onClose }: { card: Card; onClose: () => void }) {
+export function CardSheet({
+  card,
+  onClose,
+  dark = true,
+}: {
+  card: Card;
+  onClose: () => void;
+  dark?: boolean;
+}) {
   const toast = useToast();
   const { desktop } = useLayout();
   const { opsFor } = useBank();
@@ -38,7 +47,7 @@ export function CardSheet({ card, onClose }: { card: Card; onClose: () => void }
 
   /* ---------- мобильный полноэкранный вариант ---------- */
   if (light) {
-    return <MobileCardDetail card={card} onClose={onClose} copy={copy} />;
+    return <MobileCardDetail card={card} onClose={onClose} copy={copy} dark={dark} />;
   }
 
   /* ---------- десктопный вариант (тёмный bottom-sheet) ---------- */
@@ -150,10 +159,12 @@ function MobileCardDetail({
   card,
   onClose,
   copy,
+  dark,
 }: {
   card: Card;
   onClose: () => void;
   copy: (v: string, label: string) => void;
+  dark: boolean;
 }) {
   const { opsFor } = useBank();
   const [req, setReq] = useState(false);
@@ -197,38 +208,44 @@ function MobileCardDetail({
   );
 
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-y-auto no-scrollbar fade-in"
-      style={{
-        background: 'linear-gradient(180deg,#2e3552 0%,#2a3149 45%,#232a41 100%)',
-        paddingTop: 'calc(14px + var(--safe-top))',
-        paddingBottom: 'calc(32px + var(--safe-bottom))',
-      }}
-    >
-      <button
-        onClick={onClose}
-        className="w-11 h-11 grid place-items-center text-white ml-3 active:scale-95 transition-transform"
-      >
-        <Icon name="x" size={30} />
-      </button>
+    <div className="fixed inset-0 z-50">
+      {/* фон = градієнт цієї картки (як на головній): з'являється плавно, карти «підйом» не стосується */}
+      <div aria-hidden className="absolute inset-0 fade-in" style={{ background: sheetGradient(card.kind, dark) }} />
 
-      <div className="px-4 mt-2">
-        <div className="flex items-center justify-between px-1 pb-3">
-          <span className="text-[17px] font-semibold text-white">{card.name}</span>
-          <span className="text-[16px] font-semibold text-white num">
-            {fmtDot(card.balance, s)}
-          </span>
+      <div
+        className="absolute inset-0 overflow-y-auto no-scrollbar"
+        style={{
+          paddingTop: 'calc(14px + var(--safe-top))',
+          paddingBottom: 'calc(32px + var(--safe-bottom))',
+        }}
+      >
+        <div className="sheet-content-rise">
+          <button
+            onClick={onClose}
+            className="w-11 h-11 grid place-items-center text-white ml-3 active:scale-95 transition-transform"
+          >
+            <Icon name="x" size={30} />
+          </button>
         </div>
 
-        {/* карта нового образца: без номера, имя + VISA */}
-        <button
-          onClick={() => setReq((v) => !v)}
-          className="w-full aspect-[1.586] rounded-[24px] px-6 pt-6 pb-5 flex flex-col justify-between select-none active:scale-[0.99] transition-transform"
-          style={{
-            background: 'linear-gradient(165deg,#fdfdfe 0%,#eef0f3 55%,#dfe1e6 100%)',
-            boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
-          }}
-        >
+        <div className="px-4 mt-2">
+          <div className="sheet-content-rise flex items-center justify-between px-1 pb-3">
+            <span className="text-[17px] font-semibold text-white">{card.name}</span>
+            <span className="text-[16px] font-semibold text-white num">
+              {fmtDot(card.balance, s)}
+            </span>
+          </div>
+
+          {/* карта нового образца: без номера, имя + VISA; «піднімається» з позиції каруселі */}
+          <div className="card-rise" style={{ perspective: 1000 }}>
+            <button
+              onClick={() => setReq((v) => !v)}
+              className="w-full aspect-[1.586] rounded-[24px] px-6 pt-6 pb-5 flex flex-col justify-between select-none active:scale-[0.99] transition-transform"
+              style={{
+                background: 'linear-gradient(165deg,#fdfdfe 0%,#eef0f3 55%,#dfe1e6 100%)',
+                boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+              }}
+            >
           <span className="text-left">
             <span className="block font-extrabold text-[26px] tracking-tight leading-none text-[#1d1d22]">
               mono<span className="opacity-60">bank</span>
@@ -245,10 +262,14 @@ function MobileCardDetail({
               VISA
             </span>
           </span>
-        </button>
-        <div className="text-center text-[14px] text-white/55 mt-3">
-          {req ? 'Реквізити нижче ⬇' : 'Торкніться, щоб побачити реквізити'}
-        </div>
+          </button>
+          </div>
+
+          {/* решта контенту доїжджає слідом із затримкою */}
+          <div className="sheet-content-rise">
+            <div className="text-center text-[14px] text-white/55 mt-3">
+              {req ? 'Реквізити нижче ⬇' : 'Торкніться, щоб побачити реквізити'}
+            </div>
 
         {req && card.kind !== 'jar' && (
           <div className="bg-white/10 rounded-[26px] overflow-hidden divide-y divide-white/[0.06] mt-4">
@@ -330,6 +351,8 @@ function MobileCardDetail({
         ) : (
           <TxList variant="darkPanel" items={items} />
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

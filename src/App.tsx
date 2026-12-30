@@ -252,7 +252,7 @@ export default function App() {
           </div>
         )}
 
-        {openCard && <CardSheet card={openCard} onClose={() => setOpenCardId(null)} />}
+        {openCard && <CardSheet card={openCard} onClose={() => setOpenCardId(null)} dark={dark} />}
         </ToastCtx.Provider>
       </LayoutCtx.Provider>
       <ToastHost toasts={toasts} />
