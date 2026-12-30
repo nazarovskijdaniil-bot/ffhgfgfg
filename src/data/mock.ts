@@ -271,20 +271,7 @@ export const MARKET_PRODUCTS = [
   { emoji: '🛴', name: 'Електросамокат Xiaomi Pro 5', price: 14_999, per10: 1_500 },
 ];
 
-/** Контакти для «Переказ на картку» — вигадані, кольори кружків різні */
+/** Контакти для «Переказ на картку» — початково один, решту додають у ФОП-панелі */
 export const CONTACTS: { name: string; color: string }[] = [
-  { name: 'Альвіна', color: '#a03ee6' },
-  { name: 'Альфред М.', color: '#d8a648' },
   { name: 'Андрій М.', color: '#3f6fd8' },
-  { name: 'Аня Обшага', color: '#4a54c8' },
-  { name: 'Братець', color: '#8a52d8' },
-  { name: 'Валерій Ш.', color: '#3b4fd0' },
-  { name: 'Данило Р.', color: '#c85a9e' },
-  { name: 'Єгор Т.', color: '#4d9be8' },
-  { name: 'Ірина П.', color: '#b04ee0' },
-  { name: 'Катруся', color: '#e0789a' },
-  { name: 'Марʼяна', color: '#6a52d8' },
-  { name: 'Олесь В.', color: '#38a89d' },
-  { name: 'Тарас К.', color: '#5a68d8' },
-  { name: 'Юлія Д.', color: '#d8527e' },
 ];

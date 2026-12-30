@@ -630,7 +630,7 @@ export function FopPanel({ onBack }: { onBack: () => void }) {
   const [newName, setNewName] = useState('');
   const [newKind, setNewKind] = useState<CardKind2>('white');
   const [newCurrency, setNewCurrency] = useState<'UAH' | 'USD' | 'EUR'>('UAH');
-  /* ── вкладка «Контакти»: редагування имён/аватарок ── */
+  /* ── вкладка «Контакти»: редагування имён/аватарок (спочатку згорнута) ── */
   const [contactsOpen, setContactsOpen] = useState(false);
   const [newContactName, setNewContactName] = useState('');
   const [contactCrop, setContactCrop] = useState<{

@@ -193,11 +193,28 @@ function sanitize(raw: unknown): BankState {
   return { balances, ops, hidden, order, custom, merchants, contacts: sanitizeContacts(r.contacts) };
 }
 
+/** Старий дефолтний список контактів (до переходу на «один контакт») — для міграції */
+const LEGACY_CONTACT_NAMES = [
+  'Альвіна',
+  'Альфред М.',
+  'Андрій М.',
+  'Аня Обшага',
+  'Братець',
+  'Валерій Ш.',
+  'Данило Р.',
+  'Єгор Т.',
+  'Ірина П.',
+  'Катруся',
+  'Марʼяна',
+  'Олесь В.',
+  'Тарас К.',
+  'Юлія Д.',
+];
+
 /** контакти: валідація; якщо їх ще немає в сховищі — дефолтний список із mock */
 function sanitizeContacts(raw: unknown): Contact[] {
-  if (!Array.isArray(raw)) {
-    return CONTACTS.map((c, i) => ({ id: `ct${i + 1}`, name: c.name, color: c.color }));
-  }
+  const fallback = () => CONTACTS.map((c, i) => ({ id: `ct${i + 1}`, name: c.name, color: c.color }));
+  if (!Array.isArray(raw)) return fallback();
   const list = raw
     .filter(
       (c): c is Contact =>
@@ -221,7 +238,12 @@ function sanitizeContacts(raw: unknown): Contact[] {
           ? c.crop
           : undefined,
     }));
-  return list.length > 0 ? list : CONTACTS.map((c, i) => ({ id: `ct${i + 1}`, name: c.name, color: c.color }));
+  if (list.length === 0) return fallback();
+  // міграція: старі дефолтні 14 (без фото та змін) → новий дефолт (один контакт)
+  const untouched =
+    list.length === LEGACY_CONTACT_NAMES.length &&
+    list.every((c, i) => c.name === LEGACY_CONTACT_NAMES[i] && !c.photo);
+  return untouched ? fallback() : list;
 }
 
 function load(): BankState {
