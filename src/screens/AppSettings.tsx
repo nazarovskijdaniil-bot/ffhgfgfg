@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { useToast, type ThemeMode } from '../state';
+import { type ThemeMode } from '../state';
 
 type RowType = 'toggle' | 'arrow' | 'theme' | 'language';
 
@@ -166,7 +166,6 @@ export function AppSettings({
   themeMode: ThemeMode;
   onThemeMode: (mode: ThemeMode) => void;
 }) {
-  const toast = useToast();
   const [flags, setFlags] = useState(DEFAULT_FLAGS);
   const [themeOpen, setThemeOpen] = useState(false);
 
@@ -214,7 +213,6 @@ export function AppSettings({
                 onClick={() => {
                   if (row.type === 'toggle') toggle(row.id);
                   else if (isTheme) setThemeOpen(true);
-                  else toast('🙂', `${row.title} — демо`);
                 }}
                 className="w-full flex items-center gap-3 py-[16px] text-left active:opacity-60 transition-opacity"
               >

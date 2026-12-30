@@ -216,7 +216,7 @@ interface BankContextValue {
   opsFor: (cardId: string) => BankOp[];
   /** задати абсолютний баланс (з урахуванням створених операцій) */
   setBalance: (cardId: string, value: number) => void;
-  addOp: (op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => void;
+  addOp: (op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => string;
   removeOp: (id: string) => void;
   /** додати свій магазин у список вибору */
   addMerchant: (m: {
@@ -256,7 +256,7 @@ const BankCtx = createContext<BankContextValue>({
   balanceOf: (_id, fallback) => fallback,
   opsFor: () => [],
   setBalance: () => {},
-  addOp: () => {},
+  addOp: () => '',
   removeOp: () => {},
   addMerchant: () => {},
   removeMerchant: () => {},
@@ -338,10 +338,11 @@ export function BankProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addOp = useCallback((op: Omit<BankOp, 'id' | 'date'> & { date?: string }) => {
+    const id = `op${Date.now()}${Math.floor(Math.random() * 10_000)}`;
     setBank((s) => {
       const full: BankOp = {
         ...op,
-        id: `op${Date.now()}${Math.floor(Math.random() * 10_000)}`,
+        id,
         date: op.date ?? new Date().toISOString(),
       };
       // системні назви (перекази/поповнення) не додаємо у «свої магазини»
@@ -369,6 +370,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
           : s.merchants;
       return { ...s, ops: [full, ...s.ops].slice(0, OPS_LIMIT), merchants };
     });
+    return id;
   }, []);
 
   const removeOp = useCallback((id: string) => {

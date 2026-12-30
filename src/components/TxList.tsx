@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { Tx } from '../data/types';
 import { MERCHANT_LOGO, MERCHANT_GLYPH } from '../data/mock';
 import { dayLabel, fmtSigned, timeHM } from '../lib/format';
-import { useToast } from '../state';
 import { Icon, type IconName } from './Icon';
 import { MaskIcon } from './MaskIcon';
 
@@ -50,7 +49,6 @@ const BRAND: Record<string, { icon: IconName; light: string; dark: string }> = {
 };
 
 export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
-  const toast = useToast();
   const color = catColor(tx.category);
   const nameC = variant === 'light' ? 'text-[#16181d]' : 'text-white';
   const subC =
@@ -64,14 +62,7 @@ export function TxItem({ tx, variant }: { tx: Tx; variant: TxVariant }) {
 
   return (
     <button
-      onClick={() =>
-        toast(
-          tx.declined ? '⚠️' : tx.emoji,
-          tx.declined
-            ? `${tx.merchant} — відхилено: недостатньо коштів (демо)`
-            : `${tx.merchant} · ${tx.category} — демо-операція`,
-        )
-      }
+      onClick={() => {}}
       className={`w-full flex items-center gap-3.5 px-5 py-3 text-left transition-colors ${
         variant === 'card'
           ? 'hover:bg-surface2/50 active:bg-surface2'

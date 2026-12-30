@@ -1,11 +1,9 @@
 import { DEPOSITS, JAR_GOAL } from '../data/mock';
 import { fmt } from '../lib/format';
-import { useToast } from '../state';
 import { useBank } from '../bank';
 import { Progress } from '../components/Widgets';
 
 export function Deposits() {
-  const toast = useToast();
   const { balanceOf } = useBank();
   const d = DEPOSITS[0];
   const jarBalance = balanceOf('jar', 8450);
@@ -41,13 +39,13 @@ export function Deposits() {
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
-            onClick={() => toast('🤑', 'Демо: поповнення депозиту')}
+            onClick={() => {}}
             className="h-12 rounded-full bg-white text-black text-[15px] font-semibold active:scale-[0.98] transition-transform"
           >
             Поповнити
           </button>
           <button
-            onClick={() => toast('🙂', 'Демо: зняття недоступне')}
+            onClick={() => {}}
             className="h-12 rounded-full bg-surface2 text-[15px] font-semibold active:scale-[0.98] transition-transform"
           >
             Зняти
@@ -73,7 +71,7 @@ export function Deposits() {
           </div>
         </div>
         <button
-          onClick={() => toast('🍯', 'Демо: поповнення скарбнички')}
+          onClick={() => {}}
           className="mt-4 w-full h-12 rounded-full bg-surface2 text-[15px] font-semibold active:scale-[0.98] transition-transform"
         >
           Поповнити скарбничку
@@ -81,7 +79,7 @@ export function Deposits() {
       </div>
 
       <button
-        onClick={() => toast('🙂', 'Демо: відкриття нового депозиту')}
+        onClick={() => {}}
         className="mt-4 w-full h-16 rounded-[24px] border-2 border-dashed border-line text-txt2 hover:text-white hover:border-txt2 text-[15px] font-medium transition-colors"
       >
         + Відкрити новий депозит

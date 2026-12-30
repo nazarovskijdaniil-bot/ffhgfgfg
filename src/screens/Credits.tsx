@@ -1,6 +1,5 @@
 import { DEPOSITS, JAR_GOAL, MARKET_PRODUCTS } from '../data/mock';
 import { fmtDot } from '../lib/format';
-import { useToast } from '../state';
 import { useBank } from '../bank';
 import { Icon } from '../components/Icon';
 
@@ -16,7 +15,6 @@ function Title({ children }: { children: string }) {
 }
 
 export function Credits() {
-  const toast = useToast();
   return (
     <div className="min-h-screen bg-[#f2f3f7] pb-[calc(110px+env(safe-area-inset-bottom))]">
       <Title>Кредити</Title>
@@ -26,7 +24,7 @@ export function Credits() {
         <div className="mt-1 text-[26px] font-bold tracking-tight">До 100 000 ₴</div>
         <div className="mt-1 text-[13px] text-white/80">від 0,01 % на день · до 62 днів</div>
         <button
-          onClick={() => toast('🤑', 'Демо: кредит не видаємо — ти й так міліонер')}
+          onClick={() => {}}
           className="mt-4 w-full h-12 rounded-full bg-white text-[#5b4bb5] text-[15px] font-semibold active:scale-[0.98] transition-transform"
         >
           Взяти кредит
@@ -40,7 +38,7 @@ export function Credits() {
         {MARKET_PRODUCTS.slice(0, 3).map((p, i) => (
           <button
             key={p.name}
-            onClick={() => toast('🐾', 'Демо: розстрочка')}
+            onClick={() => {}}
             className={`w-full flex items-center gap-3.5 px-4 py-3.5 text-left active:bg-[#f4f4f8] ${
               i > 0 ? 'border-t border-[#f0f0f4]' : ''
             }`}
@@ -65,7 +63,6 @@ export function Credits() {
 }
 
 export function Savings() {
-  const toast = useToast();
   const { balanceOf } = useBank();
   const jarBalance = balanceOf('jar', 8450);
   const d = DEPOSITS[0];
@@ -97,7 +94,7 @@ export function Savings() {
           {Math.round((jarBalance / JAR_GOAL) * 100)}% цілі — {fmtDot(JAR_GOAL)}
         </div>
         <button
-          onClick={() => toast('🍯', 'Демо: поповнення скарбнички')}
+          onClick={() => {}}
           className="mt-3 w-full h-11 rounded-full bg-[#f0f1f5] text-[#16181d] text-[14px] font-semibold active:scale-[0.98] transition-transform"
         >
           Поповнити
@@ -129,7 +126,7 @@ export function Savings() {
       </div>
 
       <button
-        onClick={() => toast('🙂', 'Демо: нове накопичення')}
+        onClick={() => {}}
         className="mx-4 mt-3 w-[calc(100%-32px)] h-14 rounded-[22px] border-[1.5px] border-dashed border-[#c9ccd4] text-[#8e9297] text-[14px] font-medium active:bg-white"
       >
         + Створити накопичення

@@ -3,7 +3,8 @@ import { RATES, TXS, USER, DEPOSITS } from '../data/mock';
 import { useBank } from '../bank';
 
 import { curSymbol, fmt } from '../lib/format';
-import { useLayout, useToast, type Screen } from '../state';
+import { useLayout, type Screen } from '../state';
+
 import { useProfile } from '../profile';
 import { CardCarousel } from '../components/CardVisual';
 import { Avatar } from '../components/Avatar';
@@ -57,7 +58,6 @@ export function Home({
   onOpenCard: (id: string) => void;
   go: (s: Screen) => void;
 }) {
-  const toast = useToast();
   const { desktop } = useLayout();
   const { profile } = useProfile();
   const { cards, visibleCards, balanceOf, ops } = useBank();
@@ -106,7 +106,7 @@ export function Home({
           <div className="text-[12px] text-txt2">Особистий рахунок</div>
         </div>
         <button
-          onClick={() => toast('🔔', 'Нових повідомлень немає')}
+          onClick={() => {}}
           className="w-10 h-10 rounded-full bg-surface grid place-items-center text-txt2 hover:text-white transition-colors"
         >
           <Icon name="bell" size={20} />
@@ -140,7 +140,7 @@ export function Home({
         {ACTS.map((a) => (
           <button
             key={a.label}
-            onClick={() => toast('🙂', `Демо: «${a.label}» недоступно`)}
+            onClick={() => {}}
             className="shrink-0 flex flex-col items-center gap-2 active:scale-[0.94] transition-transform"
           >
             <span className="w-[58px] h-[58px] rounded-full bg-surface grid place-items-center hover:bg-surface2 transition-colors">
@@ -157,7 +157,7 @@ export function Home({
           cards={visibleCards.filter((c) => c.kind !== 'jar')}
           hidden={hidden}
           onOpen={(c) => onOpenCard(c.id)}
-          onNew={() => toast('🙂', 'Демо: нова картка недоступна')}
+          onNew={() => {}}
         />
       </div>
 

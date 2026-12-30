@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useProfile } from '../profile';
 import { Avatar } from '../components/Avatar';
-import { useToast } from '../state';
 import { Icon, type IconName } from '../components/Icon';
 
 function Switch({ on, onChange, disabled }: { on: boolean; onChange?: () => void; disabled?: boolean }) {
@@ -75,10 +74,8 @@ export function More({
   setFull: (v: boolean) => void;
   onLogout: () => void;
 }) {
-  const toast = useToast();
   const { profile } = useProfile();
   const [push, setPush] = useState(true);
-  const demo = () => toast('🙂', 'Демо: розділ недоступний');
 
   return (
     <div className="min-h-screen bg-[#f2f3f7] pb-[calc(110px+env(safe-area-inset-bottom))]">
@@ -112,13 +109,13 @@ export function More({
       </div>
 
       <div className="mx-4 mt-3 bg-white rounded-[22px] overflow-hidden">
-        <Row icon="lock" label="Безпека" onClick={demo} />
+        <Row icon="lock" label="Безпека" onClick={() => {}} />
         <div className="h-px bg-[#f0f0f4] ml-[60px]" />
-        <Row icon="card" label="Мої картки" onClick={demo} />
+        <Row icon="card" label="Мої картки" onClick={() => {}} />
         <div className="h-px bg-[#f0f0f4] ml-[60px]" />
-        <Row icon="history" label="Виписки та довідки" onClick={demo} />
+        <Row icon="history" label="Виписки та довідки" onClick={() => {}} />
         <div className="h-px bg-[#f0f0f4] ml-[60px]" />
-        <Row icon="star" label="Умови і тарифи" onClick={demo} />
+        <Row icon="star" label="Умови і тарифи" onClick={() => {}} />
       </div>
 
       <div className="mx-4 mt-3 bg-white rounded-[22px] overflow-hidden">

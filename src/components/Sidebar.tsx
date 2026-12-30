@@ -1,8 +1,7 @@
 import { Icon, type IconName } from './Icon';
-import { useToast } from '../state';
+import { useProfile } from '../profile';
 import type { Screen } from '../state';
 import { USER } from '../data/mock';
-import { useProfile } from '../profile';
 import { Avatar } from './Avatar';
 
 const NAV: { id: Screen; icon: IconName; label: string }[] = [
@@ -27,7 +26,6 @@ export function Sidebar({
   setFull: (v: boolean) => void;
   narrow: boolean;
 }) {
-  const toast = useToast();
   const { profile } = useProfile();
   return (
     <nav className="w-64 shrink-0 sticky top-0 h-screen overflow-y-auto no-scrollbar border-r border-line/50 px-3 py-5 flex flex-col gap-1">
@@ -67,7 +65,7 @@ export function Sidebar({
         )}
 
         <button
-          onClick={() => toast('🤝', 'Демо: запросити друга не вийде — друг уже знає')}
+          onClick={() => {}}
           className="mx-1 rounded-3xl p-4 text-left bg-gradient-to-br from-[#7b61ff] to-[#4b3bbd] active:scale-[0.98] transition-transform"
         >
           <div className="text-[15px] font-semibold">Запросити друга</div>

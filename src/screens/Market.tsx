@@ -1,10 +1,8 @@
 import { MARKET_CATS, MARKET_PRODUCTS } from '../data/mock';
 import { fmtDot } from '../lib/format';
-import { useToast } from '../state';
 import { Icon } from '../components/Icon';
 
 export function Market() {
-  const toast = useToast();
   return (
     <div className="min-h-screen bg-[#f2f3f7] pb-[calc(110px+env(safe-area-inset-bottom))]">
       <h1
@@ -26,7 +24,7 @@ export function Market() {
         {MARKET_CATS.map((c) => (
           <button
             key={c.name}
-            onClick={() => toast(c.emoji, `«${c.name}» — демо-категорія`)}
+            onClick={() => {}}
             className="bg-white rounded-[18px] py-3 flex flex-col items-center gap-1.5 active:scale-[0.96] transition-transform"
           >
             <span className="text-[24px]">{c.emoji}</span>
@@ -44,7 +42,7 @@ export function Market() {
         {MARKET_PRODUCTS.map((p) => (
           <button
             key={p.name}
-            onClick={() => toast(p.emoji, 'Демо-товар: гроші не справжні, як і товар')}
+            onClick={() => {}}
             className="w-[150px] shrink-0 bg-white rounded-[20px] p-3 text-left active:scale-[0.97] transition-transform"
           >
             <span className="block w-full aspect-square rounded-[14px] bg-[#f0f1f5] grid place-items-center text-[44px]">

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { USER } from '../data/mock';
 import { useProfile } from '../profile';
-import { useToast } from '../state';
 import { Icon, type IconName } from '../components/Icon';
 import { Avatar } from '../components/Avatar';
 
@@ -71,10 +70,8 @@ export function Settings({
   setFull: (v: boolean) => void;
   onLogout: () => void;
 }) {
-  const toast = useToast();
   const { profile } = useProfile();
   const [push, setPush] = useState(true);
-  const demo = () => toast('🙂', 'Демо: розділ недоступний');
 
   return (
     <div className="screen-in px-4 pb-24 max-w-2xl">
@@ -109,10 +106,10 @@ export function Settings({
       </div>
 
       <div className="mt-4 bg-surface rounded-[24px] overflow-hidden">
-        <Row icon="lock" label="Безпека" sub="Face ID, пароль, пристрої" onClick={demo} />
-        <Row icon="card" label="Мої картки" onClick={demo} />
-        <Row icon="refresh" label="Виписка та довідки" onClick={demo} />
-        <Row icon="user" label="Особисті дані" onClick={demo} />
+        <Row icon="lock" label="Безпека" sub="Face ID, пароль, пристрої" onClick={() => {}} />
+        <Row icon="card" label="Мої картки" onClick={() => {}} />
+        <Row icon="refresh" label="Виписка та довідки" onClick={() => {}} />
+        <Row icon="user" label="Особисті дані" onClick={() => {}} />
       </div>
 
       <div className="mt-4 bg-surface rounded-[24px] overflow-hidden">

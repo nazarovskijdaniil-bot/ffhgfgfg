@@ -76,7 +76,7 @@ export function CardSheet({ card, onClose }: { card: Card; onClose: () => void }
             {ACT.map((a) => (
               <button
                 key={a.label}
-                onClick={() => toast('🙂', `Демо: «${a.label}» недоступно`)}
+                onClick={() => {}}
                 className="flex flex-col items-center gap-1.5 py-3 rounded-2xl bg-surface hover:bg-surface2 active:scale-[0.97] transition-all"
               >
                 <Icon name={a.icon} size={22} />
@@ -155,7 +155,6 @@ function MobileCardDetail({
   onClose: () => void;
   copy: (v: string, label: string) => void;
 }) {
-  const toast = useToast();
   const { opsFor } = useBank();
   const [req, setReq] = useState(false);
   const items = [...opsFor(card.id), ...TXS.filter((t) => t.cardId === card.id)].sort(
@@ -178,7 +177,7 @@ function MobileCardDetail({
       {rows.map((r) => (
         <button
           key={r.title}
-          onClick={() => toast('🙂', `Демо: «${r.title}»`)}
+          onClick={() => {}}
           className="w-full flex items-center gap-4 px-4 py-3.5 text-left active:bg-white/[0.06]"
         >
           <span className="text-white w-7 grid place-items-center shrink-0">
@@ -294,7 +293,7 @@ function MobileCardDetail({
         )}
 
         <button
-          onClick={() => toast('🙂', 'Демо: налаштування оплат')}
+          onClick={() => {}}
           className="w-full bg-black/25 rounded-full px-5 py-3.5 flex items-center gap-4 text-left mt-5 active:bg-black/35"
         >
           <span className="text-white shrink-0">

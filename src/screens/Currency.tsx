@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { RATES } from '../data/mock';
 import { fmt } from '../lib/format';
-import { useToast } from '../state';
 
 export function Currency() {
-  const toast = useToast();
   const [uah, setUah] = useState('1000');
   const amount = parseFloat(uah.replace(',', '.')) || 0;
 
@@ -64,7 +62,7 @@ export function Currency() {
           </div>
         </div>
         <button
-          onClick={() => toast('💱', 'Демо: обмін валюти недоступний')}
+          onClick={() => {}}
           className="mt-4 w-full h-12 rounded-full bg-white text-black text-[15px] font-semibold active:scale-[0.98] transition-transform"
         >
           Обміняти

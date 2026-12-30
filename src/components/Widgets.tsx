@@ -66,7 +66,6 @@ export function RatesCard({ go }: { go?: (s: Screen) => void }) {
 }
 
 export function JarWidget({ go }: { go?: (s: Screen) => void }) {
-  const toast = useToast();
   const { balanceOf } = useBank();
   const jar = { name: 'Скарбничка «Відпустка»', amount: balanceOf('jar', 8450) };
   return (
@@ -74,7 +73,7 @@ export function JarWidget({ go }: { go?: (s: Screen) => void }) {
       title="Скарбничка"
       action={
         <button
-          onClick={() => toast('🍯', 'Демо: поповнення скарбнички')}
+          onClick={() => {}}
           className="text-[13px] text-txt2 hover:text-white"
         >
           Поповнити

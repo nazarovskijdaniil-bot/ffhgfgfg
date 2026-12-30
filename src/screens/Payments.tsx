@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SERVICES, TXS } from '../data/mock';
 import { useBank } from '../bank';
-import { useLayout, useToast } from '../state';
+import { useLayout } from '../state';
 import { TxList } from '../components/TxList';
 import { Icon } from '../components/Icon';
 
@@ -12,7 +12,6 @@ const RECENT = [
 ];
 
 export function Payments() {
-  const toast = useToast();
   const { desktop } = useLayout();
   const [q, setQ] = useState('');
   const list = SERVICES.filter((s) => s.name.toLowerCase().includes(q.toLowerCase()));
@@ -38,7 +37,7 @@ export function Payments() {
         {list.map((s) => (
           <button
             key={s.name}
-            onClick={() => toast(s.emoji, `«${s.name}» — демо-платіж 🙂`)}
+            onClick={() => {}}
             className="bg-surface hover:bg-surface2 hover:-translate-y-0.5 rounded-[20px] py-4 px-2 flex flex-col items-center gap-2 active:scale-[0.97] transition-all"
           >
             <span className="w-12 h-12 rounded-full bg-surface2 grid place-items-center text-[22px]">
@@ -60,7 +59,7 @@ export function Payments() {
           {RECENT.map((r) => (
             <button
               key={r.name}
-              onClick={() => toast(r.emoji, `«${r.name}» — демо-платіж 🙂`)}
+              onClick={() => {}}
               className="w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface2/50 text-left"
             >
               <span className="w-11 h-11 rounded-full bg-surface2 grid place-items-center text-[20px]">

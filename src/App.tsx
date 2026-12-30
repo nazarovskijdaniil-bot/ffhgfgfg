@@ -19,6 +19,7 @@ import { More } from './screens/More';
 import { PersonalData } from './screens/PersonalData';
 import { AppSettings } from './screens/AppSettings';
 import { FopPanel } from './screens/FopPanel';
+import { TransferToCard } from './screens/TransferToCard';
 import { Sidebar } from './components/Sidebar';
 import { TabBar } from './components/TabBar';
 import { CardSheet } from './components/CardSheet';
@@ -44,6 +45,7 @@ const MOBILE_ONLY: Screen[] = [
   'personal',
   'appSettings',
   'fop',
+  'transferCard',
 ];
 const DESKTOP_ONLY: Screen[] = ['home', 'payments', 'deposits', 'cashback', 'currency', 'settings'];
 
@@ -111,10 +113,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktop]);
 
-  const isSubScreen = screen === 'personal' || screen === 'appSettings' || screen === 'fop';
+  const isSubScreen =
+    screen === 'personal' || screen === 'appSettings' || screen === 'fop' || screen === 'transferCard';
 
-  const go = useCallback((s: Screen) => {
-    if (s === 'personal' || s === 'appSettings' || s === 'fop') setSubPhase('enter');
+  const [transferFromId, setTransferFromId] = useState<string | null>(null);
+  const go = useCallback((s: Screen, fromCardId?: string) => {
+    if (s === 'personal' || s === 'appSettings' || s === 'fop' || s === 'transferCard')
+      setSubPhase('enter');
+    if (s === 'transferCard') setTransferFromId(fromCardId ?? null);
     setScreen(s);
   }, []);
 
@@ -179,6 +185,8 @@ export default function App() {
       />
     ) : screen === 'fop' ? (
       <FopPanel onBack={closeSub} />
+    ) : screen === 'transferCard' ? (
+      <TransferToCard onBack={closeSub} fromCardId={transferFromId} />
     ) : null;
 
   const desktopNode = (() => {

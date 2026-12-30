@@ -15,6 +15,7 @@ export type Screen =
   | 'personal'
   | 'appSettings'
   | 'fop'
+  | 'transferCard'
   | 'home'
   | 'payments'
   | 'deposits'

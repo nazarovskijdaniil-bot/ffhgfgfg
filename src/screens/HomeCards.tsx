@@ -146,7 +146,7 @@ export function HomeCards({
   dark,
 }: {
   onOpenCard: (id: string) => void;
-  go: (s: Screen) => void;
+  go: (s: Screen, cardId?: string) => void;
   dark: boolean;
 }) {
   const toast = useToast();
@@ -491,16 +491,17 @@ export function HomeCards({
         )}
         <HomeHeader
           onProfile={() => setProfileOpen(true)}
-          onTelegram={() => toast('✈️', 'Telegram-бот: нові повідомлення (демо)')}
-          onGift={() => toast('🎁', 'Кешбэк нараховується щомісяця (демо)')}
-          onCat={() => toast('🐱', 'Мяу. Це демо')}
+          onTelegram={() => {}}
+          onGift={() => {}}
+          onCat={() => {}}
           onChart={() => setHidden((v) => !v)}
         />
 
         {/* Баланс */}
         <div className="mt-[118px] flex items-center justify-center gap-3 px-4">
           <button
-            onClick={() => toast('🙂', 'Демо: поповнення недоступне')}
+            onClick={() => {}}
+            aria-label="Поповнити"
             className="w-8 h-8 rounded-full grid place-items-center active:scale-95 transition-transform shrink-0"
           >
             <img
@@ -592,7 +593,7 @@ export function HomeCards({
               key={a.key}
               onClick={() => {
                 buzz(14);
-                toast('🙂', 'Демо: платіж недоступний');
+                if (a.key === 'transfer') go('transferCard', card.id);
               }}
               className="flex flex-col items-center gap-3 active:scale-[0.95] transition-transform"
             >
@@ -658,7 +659,7 @@ export function HomeCards({
               Операції
             </span>
             <button
-              onClick={() => toast('🙂', 'Повна виписка — демо')}
+              onClick={() => {}}
               className={`absolute right-[15px] -top-[2px] h-[25px] flex items-center gap-[5.5px] rounded-full px-[16px] text-[13.2px] font-medium active:scale-95 transition-transform ${
                 dark ? 'bg-[#32323a] text-[#b8b6f2]' : 'bg-[#e9ebf5] text-[#5b4bb5]'
               }`}
@@ -676,18 +677,10 @@ export function HomeCards({
                 </span>
               </div>
             ) : (
-              items.map((tx, i) => (
+              items.map((tx) => (
                 <button
                   key={tx.id}
-                  onClick={() => {
-                    buzz(10);
-                    toast(
-                      tx.declined ? '⚠️' : tx.emoji,
-                      tx.declined
-                        ? `${tx.merchant} — відхилено: недостатньо коштів (демо)`
-                        : `${tx.merchant} · ${tx.category} — демо-операція`,
-                    );
-                  }}
+                  onClick={() => buzz(10)}
                   className="w-full h-[74px] flex items-start pl-[16px] pr-[17px] text-left active:opacity-70"
                 >
                   <span
@@ -796,7 +789,7 @@ export function HomeCards({
         >
           <div className={`h-full rounded-[20px] grid grid-cols-2 items-center ${th.card}`}>
             <button
-              onClick={() => toast('🏦', 'Ліміти та обмеження — демо')}
+              onClick={() => {}}
               className="flex h-full items-center pl-[36.7px] pr-[6px] text-left active:opacity-70"
             >
               <Icon name="bank" size={26} className="text-[#a13dff] shrink-0 -translate-y-[2px]" />
@@ -805,7 +798,7 @@ export function HomeCards({
               </span>
             </button>
             <button
-              onClick={() => toast('🌍', 'Тим, хто за кордоном — демо')}
+              onClick={() => {}}
               className="relative flex h-full items-center pl-[12.1px] pr-[6px] text-left active:opacity-70"
             >
               <span className={`absolute left-0 top-1/2 h-[37px] w-px -translate-y-1/2 ${th.line}`} />
@@ -877,7 +870,7 @@ export function HomeCards({
             ).map((t) => (
               <button
                 key={t.label}
-                onClick={() => toast('🙂', `${t.label} — демо`)}
+                onClick={() => {}}
                 className={`h-[124.6px] rounded-[17px] flex flex-col items-center pt-[21.2px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
                 <span style={{ color: t.color }}>
@@ -900,7 +893,7 @@ export function HomeCards({
             ).map((t) => (
               <button
                 key={t.label}
-                onClick={() => toast('📄', `${t.label} — демо`)}
+                onClick={() => {}}
                 className={`h-[75.4px] rounded-[17px] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
                 <img
@@ -929,7 +922,7 @@ export function HomeCards({
             {CATEGORIES.map((c) => (
               <button
                 key={c.label}
-                onClick={() => toast('🛍', `${c.label.replace('\n', ' ')} — демо`)}
+                onClick={() => {}}
                 className="w-[61.4px] flex flex-col items-center active:scale-[0.97] transition-transform"
               >
                 {c.img ? (
@@ -960,7 +953,7 @@ export function HomeCards({
             {PRODUCTS.map((p) => (
               <button
                 key={p.img}
-                onClick={() => toast('🛒', 'Демо-товар: гроші не справжні, як і товар')}
+                onClick={() => {}}
                 className="w-[145.2px] shrink-0 text-left active:scale-[0.98] transition-transform"
               >
                 <span className="relative block h-[123.3px] w-full overflow-hidden rounded-[13px] bg-white">
@@ -1088,7 +1081,7 @@ export function HomeCards({
             style={{ paddingBottom: 'calc(30px + var(--safe-bottom))' }}
           >
             <button
-              onClick={() => toast('🙂', 'Демо: нову картку не відкриваємо — ти й так міліонер')}
+              onClick={() => {}}
               className="h-[58px] rounded-full bg-white flex items-center gap-3 pl-2 pr-7 shadow-[0_14px_40px_rgba(0,0,0,0.45)] active:scale-[0.97] transition-transform"
             >
               <span className="w-[42px] h-[42px] rounded-full bg-[#111114] grid place-items-center text-white">
