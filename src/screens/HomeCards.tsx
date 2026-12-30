@@ -18,6 +18,120 @@ const ACT_IMGS: Record<string, string> = {
   other: 'img/mono/ic-act-other.webp',
 };
 
+/* ── категорії маркету: у світлій темі частина фото має тьмяний студійний фон,
+   тому для них малюємо плоскі векторні іконки на світлій плитці ── */
+const LIGHT_PHOTO_CATS = new Set(['cat-phone.webp', 'cat-laptops.webp']);
+const LIGHT_SVG_CATS = new Set([
+  'cat-appliances.webp',
+  'cat-power.webp',
+  'cat-sport.webp',
+  'cat-tv.webp',
+  'cat-tires.webp',
+]);
+const LIGHT_SVG_TILES = new Set(['ic-receipts.webp', 'ic-tariffs.webp']);
+
+function LightArt({ img }: { img: string }) {
+  if (img === 'cat-appliances.webp') {
+    // пральна машина
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden>
+        <rect x="11" y="6" width="26" height="36" rx="5" fill="#e2e7f0" stroke="#c6cdd9" strokeWidth="1.6" />
+        <path d="M11 15h26" stroke="#c6cdd9" strokeWidth="1.6" />
+        <circle cx="17.5" cy="10.5" r="1.9" fill="#8b93a3" />
+        <rect x="22" y="9" width="11" height="3.2" rx="1.6" fill="#aab2c2" />
+        <circle cx="24" cy="28" r="9.6" fill="#c9d2e0" />
+        <circle cx="24" cy="28" r="6.6" fill="#3f8cff" />
+        <path d="M19 29.5c1.8-2 3.6-2 5 0s3.2 2 5 0" stroke="#fff" strokeWidth="1.7" fill="none" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (img === 'cat-power.webp') {
+    // зарядна станція
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden>
+        <rect x="19" y="4" width="10" height="5" rx="2.5" fill="#8b93a3" />
+        <rect x="13" y="8" width="22" height="34" rx="4.5" fill="#39404d" />
+        <rect x="16" y="13" width="10" height="7" rx="1.6" fill="#1fc8c6" />
+        <circle cx="30.5" cy="16.5" r="2.1" fill="#f4c531" />
+        <rect x="16" y="24" width="16" height="3.4" rx="1.7" fill="#59616e" />
+        <circle cx="19" cy="34" r="1.7" fill="#f4c531" />
+        <circle cx="24" cy="34" r="1.7" fill="#d7dbe2" />
+        <circle cx="29" cy="34" r="1.7" fill="#d7dbe2" />
+      </svg>
+    );
+  }
+  if (img === 'cat-sport.webp') {
+    // бігова доріжка
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden>
+        <rect x="8" y="33" width="30" height="6" rx="3" fill="#39404d" />
+        <rect x="10" y="31.4" width="26" height="2.2" rx="1.1" fill="#59616e" />
+        <path d="M34 31V17a4 4 0 0 0-4-4h-6" stroke="#8b93a3" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+        <rect x="17" y="8" width="9" height="6" rx="2" fill="#3f8cff" />
+        <circle cx="12" cy="36" r="3" fill="#59616e" />
+        <circle cx="34.5" cy="36" r="3" fill="#59616e" />
+      </svg>
+    );
+  }
+  if (img === 'cat-tv.webp') {
+    // телевізор
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden>
+        <rect x="6" y="9" width="36" height="23" rx="3" fill="#232a33" />
+        <rect x="8.5" y="11.5" width="31" height="18" rx="1.6" fill="#3f8cff" />
+        <circle cx="31" cy="17.5" r="2.6" fill="#ffe9a8" />
+        <path d="M8.5 29.5l9.5-10 6 6.5 5.5-6.5 10 10z" fill="#2aa8a0" />
+        <rect x="20" y="34" width="8" height="4.5" fill="#59616e" />
+        <rect x="13" y="38.5" width="22" height="2.6" rx="1.3" fill="#8b93a3" />
+      </svg>
+    );
+  }
+  if (img === 'cat-tires.webp') {
+    // шина + аптечка
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden>
+        <circle cx="21" cy="25" r="13.5" fill="#2b2f36" />
+        <circle cx="21" cy="25" r="9" fill="#d7dbe2" />
+        <circle cx="21" cy="25" r="3.2" fill="#8b93a3" />
+        {[0, 72, 144, 216, 288].map((a) => (
+          <circle
+            key={a}
+            cx={21 + 6.2 * Math.cos((a * Math.PI) / 180)}
+            cy={25 + 6.2 * Math.sin((a * Math.PI) / 180)}
+            r="1.5"
+            fill="#8b93a3"
+          />
+        ))}
+        <rect x="30" y="29" width="13" height="11" rx="2.6" fill="#e8442e" />
+        <path d="M36.5 31.8v5.4M33.8 34.5h5.4" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (img === 'ic-receipts.webp') {
+    // виписки
+    return (
+      <svg width="22" height="24" viewBox="0 0 24 24" aria-hidden>
+        <rect x="3.5" y="2" width="17" height="20" rx="4.5" fill="#f43f7f" />
+        <path d="M7.5 8h9M7.5 12h9M7.5 16h5.5" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (img === 'ic-tariffs.webp') {
+    // умови і тарифи
+    return (
+      <svg width="22" height="24" viewBox="0 0 24 24" aria-hidden>
+        <rect x="3.5" y="2" width="17" height="20" rx="4.5" fill="#31c859" />
+        <path d="M7.5 7.5h9M7.5 11.5h5" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" />
+        <circle cx="15.5" cy="16" r="3.4" fill="#fff" />
+        <circle cx="14.4" cy="15" r="0.95" fill="#31c859" />
+        <circle cx="16.6" cy="17.1" r="0.95" fill="#31c859" />
+        <path d="M14.2 17.3l2.6-2.6" stroke="#31c859" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return null;
+}
+
 const CATEGORIES = [
   { img: 'cat-phone.webp', label: 'Смартфони та\nгаджети' },
   { img: 'cat-appliances.webp', label: 'Побутова\nтехніка' },
@@ -896,13 +1010,17 @@ export function HomeCards({
                 onClick={() => {}}
                 className={`h-[75.4px] rounded-[17px] flex flex-col items-center pt-[11.7px] active:scale-[0.98] transition-transform ${th.tile}`}
               >
-                <img
-                  src={`img/mono/${t.img}`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[24px] w-auto object-contain"
-                />
+                {dark || !LIGHT_SVG_TILES.has(t.img) ? (
+                  <img
+                    src={`img/mono/${t.img}`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[24px] w-auto object-contain"
+                  />
+                ) : (
+                  <LightArt img={t.img} />
+                )}
                 <span className={`mt-[8px] text-[15px] font-medium leading-[18px] text-center ${th.text}`}>
                   {t.label}
                 </span>
@@ -926,14 +1044,24 @@ export function HomeCards({
                 className="w-[61.4px] flex flex-col items-center active:scale-[0.97] transition-transform"
               >
                 {c.img ? (
-                  <img
-                    src={`img/mono/${c.img}`}
-                    alt=""
-                    draggable={false}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
-                  />
+                  !dark && LIGHT_SVG_CATS.has(c.img) ? (
+                    <span className="h-[61.8px] w-[61.4px] rounded-[14px] bg-[#eef0f5] grid place-items-center overflow-hidden shrink-0">
+                      <LightArt img={c.img} />
+                    </span>
+                  ) : (
+                    <img
+                      src={
+                        !dark && LIGHT_PHOTO_CATS.has(c.img)
+                          ? `img/mono/${c.img.replace('.webp', '-light.webp')}`
+                          : `img/mono/${c.img}`
+                      }
+                      alt=""
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-[61.4px] h-[61.8px] rounded-[14px] object-cover"
+                    />
+                  )
                 ) : (
                   <span className={`h-[61.8px] w-[61.4px] rounded-[14px] ${th.tile}`} />
                 )}
